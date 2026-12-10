@@ -1,0 +1,14 @@
+{
+  "label": "SANITY_9_4_S3wrS3",
+  "n": 9,
+  "d": 4,
+  "exponent": 1.5849625007211563,
+  "beats_kushilevitz": false,
+  "cert_sha256": "f87f6ae61f7693fd3ba607d815998c42f866ebc1805467b09f567ced72c58883",
+  "monomial_coeffs": {
+    "(0, 0, 2)|0": -1,
+    "(0, 1, 1)|0": -1,
+    "(0, 1, 2)|0": 1,
+    "(0, 2, 2)|0": -1
+  }
+}

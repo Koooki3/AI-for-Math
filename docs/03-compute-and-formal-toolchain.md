@@ -4,13 +4,12 @@
 
 ## 1. 本机 Windows（当前工作区 `d:\AI for Math`）
 
-- **硬件**：20 逻辑 CPU，无本机 PyTorch CUDA（`torch.cuda.is_available() == False`）。
+- **硬件**：20 逻辑 CPU + 本地 NVIDIA RTX 4060 Laptop GPU（8 GiB VRAM，在 `kooki` 环境下 `torch.cuda.is_available() == True` 实测通过）。
 - **已验证工具**：
-  - `python`：`C:\anaconda\python.exe`（Python 3.12.8）
+  - 主科研 Python 环境：`C:\anaconda\envs\kooki\python.exe`（Python 3.12.9，`numpy 2.2.6`、`scipy 1.15.2` 含 HiGHS LP/MILP、`sympy`、`torch` CUDA、`numba`、`pytest 9.0.2`、`ruff`）。注：base `C:\anaconda\python.exe` 存在 `scipy 1.18.0` 与 `numpy 1.26.4` 不兼容问题，所有求解与实验统一使用 `kooki` 环境。
   - `git`：`C:\Git\cmd\git.exe`
-  - Python 数学/工程库：`numpy`、`scipy 1.18.0`（内置 HiGHS 精确 LP/MILP 求解器 `scipy.optimize.linprog` / `milp`）、`sympy 1.14.0`、`numba 0.65.1`（CPU JIT 加速）、`pycosat 0.6.6`（PicoSAT）、`torch 2.13.0`、`pytest 9.0.3`、`ruff 0.15.1`、`mypy 1.20.2`。
   - EI 脚本：`D:\codex\engineering-infrastructure\windows\runtime\engineering-workflow-kit\engineering-workflow\scripts\ewk.py`（沙箱内实测可执行）。
-  - RI 源码：`d:\桌面\Research Infrastructure`（`0.5.4.dev0` @ `3104d95c`；注：Windows AppContainer 沙箱内默认无法直接读 `d:\桌面`，运行 RI 账本脚本时需通过 `RI_ROOT` 指向可访问位置或在授权环境下运行）。
+  - RI 运行时：只读缓存于工作区 `.ri/runtime`（固定 `Koooki3/Research-Infrastructure` `0.5.4.dev0` @ `fbb7dacff4a73696b0243026e82e03a9a15e8e1d`，沙箱内 `SCORE_REPLAY_VERIFIED` 实测通过）。
 - **缺失项**：`lean`、`lake`、`elan`、`z3`、`pysat`、`ortools`、`cvxpy`、`gcc/cl` 均未在 Windows 宿主机安装。
 
 ## 2. 本机 WSL2（`Ubuntu-26.04`）
