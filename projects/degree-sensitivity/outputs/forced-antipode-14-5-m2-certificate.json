@@ -1,0 +1,129 @@
+{
+  "step1a_S2_eq_91": {
+    "ok": true,
+    "proven_lb_str": "242993/244491",
+    "proven_lb_float": 0.993872985099656,
+    "strict_lb_str": "90/91",
+    "gap_str": "8321/1711437",
+    "nnz_multipliers": 25,
+    "num_psd_cuts_used": 0
+  },
+  "step1b_S13_eq_0": {
+    "ok": true,
+    "proven_lb_str": "-321/8120",
+    "proven_lb_float": -0.0395320197044335,
+    "strict_lb_str": "-1/14",
+    "gap_str": "37/1160",
+    "nnz_multipliers": 13,
+    "num_psd_cuts_used": 0
+  },
+  "step2a_S3_ge_224": {
+    "ok": true,
+    "proven_lb_str": "1634964215/2659065708",
+    "proven_lb_float": 0.6148641645375993,
+    "strict_lb_str": "223/364",
+    "gap_str": "10362122/4653364989",
+    "nnz_multipliers": 102,
+    "num_psd_cuts_used": 0
+  },
+  "step2b_S3_le_224": {
+    "ok": true,
+    "proven_lb_str": "-434423/704028",
+    "proven_lb_float": -0.6170535830961269,
+    "strict_lb_str": "-225/364",
+    "gap_str": "2657/2464098",
+    "nnz_multipliers": 97,
+    "num_psd_cuts_used": 0
+  },
+  "step3_rigidity_psd": {
+    "ok": true,
+    "proven_lb_str": "-321737270126638724075/2509330083059981849811",
+    "proven_lb_float": -0.1282164001853032,
+    "strict_lb_str": "-6161/48048",
+    "gap_str": "893773650202612533/93681656434239322392944",
+    "nnz_multipliers": 170,
+    "num_psd_cuts_used": 2,
+    "integer_psd_vectors": [
+      {
+        "k": 2,
+        "w_int": [
+          0,
+          -15,
+          -83,
+          -170,
+          -150,
+          -49,
+          -70,
+          -191,
+          -200,
+          -94,
+          -17
+        ]
+      },
+      {
+        "k": 3,
+        "w_int": [
+          -23,
+          -112,
+          -200,
+          -147,
+          -33,
+          -38,
+          -91,
+          -65,
+          -15
+        ]
+      },
+      {
+        "k": 2,
+        "w_int": [
+          0,
+          6,
+          27,
+          31,
+          -23,
+          -50,
+          61,
+          200,
+          190,
+          83,
+          14
+        ]
+      },
+      {
+        "k": 1,
+        "w_int": [
+          0,
+          0,
+          4,
+          28,
+          72,
+          76,
+          -24,
+          -162,
+          -200,
+          -125,
+          -41,
+          -6,
+          0
+        ]
+      },
+      {
+        "k": 3,
+        "w_int": [
+          -19,
+          -100,
+          -200,
+          -177,
+          -38,
+          38,
+          15,
+          -8,
+          -4
+        ]
+      }
+    ]
+  },
+  "all_steps_m2_exact_certified": true,
+  "elapsed_sec": 0.9029262000003655
+}

@@ -88,5 +88,37 @@ def test_b4_exact_elementary_obstruction() -> None:
 def test_lean_challenge_static_hygiene() -> None:
     lean_dir = Path(__file__).resolve().parents[1] / "lean"
     audit = audit_lean_directory(lean_dir)
-    assert audit.files_scanned >= 1
+    assert audit.files_scanned >= 4
     assert audit.static_clean is True, audit.findings
+
+
+def test_weighted_comp_r2026_and_exact_lp_farkas_nogo() -> None:
+    from degsens.weighted_comp import r2026_outer_g8, solve_weighted_outer_milp
+    from mri.certificates import verify_weighted_outer_witness
+
+    tt, w, d = r2026_outer_g8()
+    v = verify_weighted_outer_witness(tt, w, claimed_max_wdeg=d)
+    assert v.valid and v.weighted_degree == 7 and v.sensitivity_origin == 8
+
+    # Exact rational Farkas infeasibility on w=(3,2,2,1,1), D=5 (M2_EXACT_CERTIFIED)
+    res = solve_weighted_outer_milp((3, 2, 2, 1, 1), 5, time_limit_sec=5.0, certify_lp_farkas=True)
+    assert res.status == "LP_EXACT_INFEASIBLE"
+    assert res.math_tier == "M2_EXACT_CERTIFIED"
+
+
+def test_forced_antipode_14_5_certificate_integrity() -> None:
+    import json
+
+    cert_path = Path(__file__).resolve().parents[1] / "outputs" / "forced-antipode-14-5-m2-certificate.json"
+    data = json.loads(cert_path.read_text(encoding="utf-8"))
+    assert data["all_steps_m2_exact_certified"] is True
+    assert data["step1a_S2_eq_91"]["ok"] is True
+    assert data["step1b_S13_eq_0"]["ok"] is True
+    assert data["step2a_S3_ge_224"]["ok"] is True
+    assert data["step2b_S3_le_224"]["ok"] is True
+    assert data["step3_rigidity_psd"]["ok"] is True
+    # Exact SOS threshold arithmetic check: 48048 * (5/39) = 6160; threshold 6161/48048 gives SOS < 1 => 0
+    assert Fraction(48048) * Fraction(5, 39) == 6160
+    ub = -Fraction(data["step3_rigidity_psd"]["proven_lb_str"])
+    assert ub < Fraction(6161, 48048)
+    assert Fraction(48048) * ub - 6160 < 1

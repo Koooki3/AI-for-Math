@@ -1,40 +1,37 @@
-# AI for Math 可恢复研究状态与下一步行动计划
+# AI for Math 可恢复研究状态与下一步行动（Tier-1 里程碑）
 
-- **最后更新**：2026-12-10
-- **当前分支 / 提交基线**：`main`（工作区 `d:\AI for Math`，纯私有本地仓库，无公开 remote）
-- **当前阶段**：Project A (`DegreeSensitivity`) **Tier-0 闭环完成**（基础设施落地 + 文献/算力审计 + 精确验证/对偶/群搜索/GPU RRR/增量扩张首轮完成 + RI v0.5.4 `SCORE_REPLAY_VERIFIED` 通过），准备进入 **Tier-1（MLDA 64 核集群 + 高阶对偶/构造突破）**。
+- **更新时间**：2026-12-10
+- **当前主线**：**Project A — DegreeSensitivity**（按第三方专家审意见 100% 聚焦 Project A，暂不启动 B/C）
+- **仓库状态**：本地 `main` 干净；未配置远程，严格私有（未经明确授权不推送/不公开/不投稿）。
 
-## 1. 已验证完成的里程碑
+---
 
-1. **专家项目意见登记完成**：[`docs/00-expert-proposal-registry.md`](00-expert-proposal-registry.md)（6 题优先级、对抗排除清单、45/30/25 分配、LMS/SIAM AI 披露规则）。
-2. **AI for Math 本地研究范式（MRI）与项目级 EI/RI 更新完成**：
-   - EI：`.ewk.json`（严格指令清单 `<=128B`）、`AGENTS.md`、`ewk.py guard`、`ruff`、`pytest` 全通过。
-   - RI：固定 `Koooki3/Research-Infrastructure` `0.5.4.dev0` @ `fbb7dacf` 只读运行于 `.ri/runtime`，不改动上游源码；`projects/degree-sensitivity/experiments/run_tier0_ri_study.py` 导出并验证通过 DB-free **`SCORE_REPLAY_VERIFIED`**。
-   - Autoresearch：`mri/autoresearch_loop.py` 5 列 `results.tsv` + JSONL 伴随日志就位。
-   - MRI 数学门禁：`mri/certificates.py`（纯整数 Möbius + 纯 `Fraction` Farkas）与 `mri/lean_gate.py` 就位。
-3. **Project A (`DegreeSensitivity`) Tier-0 科学产物就位**：
-   - 详见 [`projects/degree-sensitivity/outputs/01-tier0-audit-and-evidence-report.md`](../projects/degree-sensitivity/outputs/01-tier0-audit-and-evidence-report.md)。
-   - 已冻结 Tier-1 MLDA 预注册协议：[`projects/degree-sensitivity/outputs/tier1-mlda-preregistered-protocol.json`](../projects/degree-sensitivity/outputs/tier1-mlda-preregistered-protocol.json)。
+## 1. Tier-1 已完成里程碑（全部绑定真实运行与证书证据）
 
-## 2. 竞争性假设最新状态（2026-12-10）
+1. **一手文献与竞争仓库源码级审计**：
+   - 完成 `exusiaiwei/degree-sensitivity-lean`、`rexmhall09/c37-degree7-sensitivity22` (`verify22.py -> VALID`)、`DennisKoshta/c37-degree-sensitivity-certificate` 与 Tao #37a 逐文件审计，落盘 [`03-primary-source-audit-wei26-tao37a.md`](file:///d:/AI%20for%20Math/projects/degree-sensitivity/docs/03-primary-source-audit-wei26-tao37a.md)。
+2. **MRI 治理升级与 Tier-0 勘误**：
+   - 将单轴信任梯升级为三正交维度 `(E, M, N)`（`mri/governance.py`）；新增纯自然数 Kushilevitz 有理括号证书验证器与加权外层函数零浮点验证器（`mri/certificates.py`）；修复 `group_search.py` `res.status == 2` 状态码映射。
+   - 保留历史 Tier-0 报告不覆盖，追加勘误表 [`01-tier0-audit-errata.md`](file:///d:/AI%20for%20Math/projects/degree-sensitivity/outputs/01-tier0-audit-errata.md)（重分类 $B_4=9$ 为 `N1/N2`，更新 $d=7$ 基线为 `22`，降级无证书 MILP 为 `M1_SOLVER_REPORTED`）。
+3. **Lean 4 (`v4.35.0-rc2`) 部署与独立复现（MLDA）**：
+   - 用户级安装 `elan 4.5.0` + `Lean 4.35.0-rc2` 于 MLDA `~/zihao/cache/elan`；
+   - 独立复现 `exusiaiwei/degree-sensitivity-lean` 全量 `2805/2805` 构建并通过 `scripts/verify-comparator.sh`（`con-ron` + `nanoda` + `Lean default kernel` 三内核全部通过！）；
+   - 构建并内核验证本项目 4 个纯 Lean 4 模块（`Challenge.lean`、`RationalBracket.lean`、`WeightedNoGo.lean`、`ForcedAntipodeGraph.lean`，9/9 jobs，零 `sorry`、零 `native_decide`、仅标准公理）。
+4. **Tier-1 核心原创进展 — `(14, 5)` 强制对跖定理（Forced Antipode Theorem）**：
+   - 证明任意正规化 `(14, 5)` 布尔函数必满足 $f(1^{14}) = 1$：
+     - Steps 1A/1B/2A/2B/3 全部通过零浮点精确 `Fraction` + 5 整数 PSD 向量验证（`M2_EXACT_CERTIFIED`，见 [`forced-antipode-14-5-m2-certificate.json`](file:///d:/AI%20for%20Math/projects/degree-sensitivity/outputs/forced-antipode-14-5-m2-certificate.json)）；
+     - Step 4 核心 13 顶点非正则图障碍 `no_trifree_2k2free_13_deg45` 已在 Lean 4 内核严格证毕（`M4_KERNEL_VERIFIED`，见 [`ForcedAntipodeGraph.lean`](file:///d:/AI%20for%20Math/projects/degree-sensitivity/lean/ForcedAntipodeGraph.lean)）。
+5. **加权复合精确禁止定理与 MLDA 20 核四轨攻关**：
+   - 精确筛查 4,342 个加权配置（含 1,742 个自递归 $\Phi_{\mathrm{Kush}} > 1$ 配置），并以精确 `Fraction` Farkas 认证（`M2`）证明了 $D=5$（6/6，确立 `w=(2,1^{11})` 为唯一非平凡 LP 可行加权配置）与 $D=6$（35/35）的完整 LP 禁止边界；
+   - MLDA 20 核四轨 297 任务完成（`243.57s`，0 GPU），报告汇总于 [`02-tier1-findings-and-forced-antipode-report.md`](file:///d:/AI%20for%20Math/projects/degree-sensitivity/outputs/02-tier1-findings-and-forced-antipode-report.md)。
 
-| 假设 | 状态 | 最新证据 |
-|---|---|---|
-| **H1** ($d=5$: 存在 $(14,5)$ 破 Kushilevitz) | `OPEN (NARROWED)` | 35+ 高对称/圈积/多块/几何群（含 `PSL(2,13)`, `Heawood(336)`, `RhombicDodec Oh`）已精确证明不可行；2 种 $(12,5)$ 经典复合不可扩张至 13；待查中低对称群（`C14, D14, O`）与无对称束搜索。 |
-| **H2** ($d=4,5$: 精确上界 $B_4=9$, 瞄准 $B_5=13$) | `PARTIALLY_SUPPORTED` | 已独立完成 8 行精确证明 $B_4=9$（`L2` 验证）；已证实单纯 2-点 Terwilliger SDP 在 $(10,4),(15,5)$ 上可行，攻克 $(15,5)\to(14,5)$ 需耦合 3-点/子立方体/整除性或禁用子图障碍。 |
-| **H3** ($d\ge 6$: 对称/块结构破 Kushilevitz) | `OPEN (NARROWED)` | 60+ 高对称/圈积/多块族在 $(19,6),(20,6),(24,7),(25,7),(30,8),(37,9)$ 被精确证明不可行；待在 MLDA 上完结 `Z19xZ6`, `Johnson J(6,3) S6/A6`, `Dodecahedron I_h` 及非独立对角块结构。 |
-| **H4** ($d\ge 6$: 更紧上界 $B_6\le 19$ 等) | `OPEN` | 已完成一元精确 Farkas 证书直至 $d=9$；已修复 HiGHS presolve 假不可行陷阱；下一步构建无误判纯有理数 3-点/局部子立方体对偶。 |
-| **H5** (非平凡复合与 $B_7, B_8$ 下界) | `PARTIALLY_SUPPORTED` | 已构建 $(21,7)$ 非三角形代入见证；下一步结合已知 $(13,5)$ 精确结构探索 $d=7,8$ 新下界。 |
+---
 
-## 3. 阻塞与需人工决策项（Human-in-the-Loop Gate）
+## 2. Tier-2 下一步高优先级路线
 
-1. **Lean 4 (`elan` / `lake`) 安装授权（`L3` 形式化阻塞）**：
-   - 现状：本机 Windows、WSL2（`Ubuntu-26.04`）与 MLDA（`gpu51`）均未安装 `elan`/`lean`/`lake`。
-   - 需求：如需推进 `L3: LEAN4_KERNEL_VERIFIED` 端到端 `lake build` 与 Comparator 验证，请确认是否授权在 WSL2（或 MLDA）中安装 `elan` 及 Mathlib 缓存（放到 `D:` 或 MLDA `/usr1`）。
-2. **Tier-1 MLDA 64 核集群计算启动确认**：
-   - 预注册协议 `tier1-mlda-preregistered-protocol.json` 已就绪，MLDA `gpu51` 实测 64 核 / 243 GiB RAM / 4×A5000 全空闲。下一轮可直接同步代码并在 MLDA 上并行跑：
-     - `T1-A`：64 核并发无对称增量扩张束搜索（$d=5: 10\to 11\to 12\to 13\to 14$）+ $(13,5)$ 见证结构逆向；
-     - `T1-B`：完结 8 个本机超时中对称 MILP 群（`C13, D14, C14, Z19xZ6, Johnson J(6,3)` 等）；
-     - `T1-C`：构建针对 $(15,5)$ 与 $(14,5)$ 的精确 3-点/子立方体/整除性障碍证明器。
-3. **参考文献原仓库核验**：
-   - 建议允许拉取/阅读 `exusiaiwei/degree-sensitivity-lean` 的公开源码，精确核对 $(13,5)$ 见证结构及 $B_5\le 14, B_6\le 20$ 的确切 Terwilliger 证明细节，以避免重复劳动并直接在其前沿之上突破。
+1. **端到端 Lean 4 形式化闭环（最高学术产出确定性）**：
+   - 将 `(14, 5)` 强制对跖定理的 Steps 1–3（5 组有理/整数 PSD 证书）接入 Mathlib `TerwilligerPSD` / `RigidityMoments` + 已证毕的 `ForcedAntipodeGraph.no_trifree_2k2free_13_deg45`，实现单定理 `M4_KERNEL_VERIFIED` + `lake comparator`（`con-ron` + `nanoda`）验收。
+2. **向 $B_5 = 13$ 精确极值定理推进（Route B 主线）**：
+   - 在已证 $S_{14} = 1$ 的基础上，优先攻克边界分支 $S_2 = 85$（LP 已唯一钉死 $S_3 = 186, S_{13} = 0$！）与 $S_2 = 91$（$S_{14} = 1$）；探索 3 点关联矩与离散导数 $\partial_i f \in \{-1, 0, 1\}$（$\deg \le 4$）约束以消去剩余 $S_2 \in \{86..90\}$。
+3. **定向 SAT/PB 攻关剩余 4 个未决加权突破目标（Route A/C）**：
+   - 针对 MLDA MILP 超时的 4 个高价值目标（`D=8 m=11 (3,2^6,1^4)`、`D=5 m=12 (2,1^{11})`、`D=8 m=14 (2^8,1^6)`、`D=12 m=13 (3^6,2^7)`），引入 CaDiCaL/Kissat + 伪布尔编码或分支定界并导出可校验 DRAT/VIPR 证书。

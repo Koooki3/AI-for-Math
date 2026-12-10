@@ -1,6 +1,6 @@
 name = "DegreeSensitivityMRI"
 version = "0.1.0"
-defaultTargets = ["Challenge", "RationalBracket", "WeightedNoGo"]
+defaultTargets = ["Challenge", "RationalBracket", "WeightedNoGo", "ForcedAntipodeGraph"]
 
 [[lean_lib]]
 name = "Challenge"
@@ -13,3 +13,7 @@ roots = ["RationalBracket"]
 [[lean_lib]]
 name = "WeightedNoGo"
 roots = ["WeightedNoGo"]
+
+[[lean_lib]]
+name = "ForcedAntipodeGraph"
+roots = ["ForcedAntipodeGraph"]
