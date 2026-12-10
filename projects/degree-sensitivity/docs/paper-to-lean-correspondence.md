@@ -1,10 +1,10 @@
 # Paper-to-Lean Correspondence & Tier-6 Mathematical Errata Audit
 
-**Last Updated:** 2026-12-11 (Tier-6 — 15 Theorems 3-Kernel `M4` Verified; 4 New Tier-6 Theorems Formalized, Final 19-Theorem 3-Kernel Run Pending MLDA VPN Reconnection)
+**Last Updated:** 2026-12-11 (Tier-6 — **All 19 Exported Theorems 3-Kernel `M4` Verified!**)
 **Lean 4 Trusted Surface:** [`lean-m4/Challenge.lean`](../lean-m4/Challenge.lean) (19 exported theorems)
-**Independent Kernels:** Lean `v4.35.0-rc2`, `nanoda`, `con-ron` (standard axioms `[propext, Classical.choice, Quot.sound]` only; zero `sorry`, zero `native_decide`).
-- **Verified 3-Kernel `M4` Baseline:** 15 theorems (`work/tier5-lean/mlda_3kernel_tier5.log`, `TIER5_3KERNEL_ALL_15_PASSED`).
-- **Tier-6 Lean 4 Status:** `general_heterogeneous_recursive_separation`, `local_parseval_energy_identity`, and `universal_weighted_euler_derivative_identity` compiled cleanly on MLDA (`Lean v4.35.0-rc2`, zero errors); `weighted_d6_no_2_3_1_10_poly` had its sole `dualWeight13` match-splitter recursion fixed locally and awaits MLDA VPN reconnection for the final `lake exe comparator` 19-theorem 3-kernel run (`work/tier6-lean/run_mlda_lean6.sh`).
+**Independent Kernels:** Lean `v4.35.0-rc2`, `nanoda` (`nanoda_bin`), `con-ron` (`20,921` declarations accepted `--verified`); standard axioms `[propext, Classical.choice, Quot.sound]` only; zero `sorry`, zero `native_decide`.
+- **Full Tier-6 3-Kernel `M4` Verification Log:** `work/tier6-lean/mlda_3kernel_tier6.log` (`TIER6_3KERNEL_ALL_19_PASSED`, `Your solution is okay!`, generated via `work/tier6-lean/run_mlda_lean6.sh` using Palomar `lake comparator`).
+- **Historical Tier-5 15-Theorem Baseline:** `work/tier5-lean/mlda_3kernel_tier5.log` (`TIER5_3KERNEL_ALL_15_PASSED`, `17,585` `con-ron` declarations).
 
 ---
 
@@ -41,8 +41,8 @@ Every mathematical issue identified in the AI-assisted review of the Tier-5 draf
 | Thm. 4.2 | Isolated Clean Pair existence on $S_2 = 90$ | `s2_eq_90_exists_isolated_clean_pair` | `DegreeSensitivity/CleanPairRigidity.lean` | `M4` |
 | Thm. 4.3 | Low-Anomaly Pair existence ($R_{ij} \le 2$, $\ge 42$ pairs if all $\ge 2$) on $S_2 = 91$ | `s2_eq_91_exists_low_anomaly_pair` | `DegreeSensitivity/CleanPairRigidity.lean` | `M4` |
 | Thm. 4.4 | Clean Pair 2-Manifold ($\chi(K) = 2$) & Euler Derivative Identity | `clean_pair_euler_derivative_identity` | `DegreeSensitivity/CleanPairRigidity.lean` | `M4` |
-| **Thm. 4.5 (Tier-6)** | **Corrected Universal Weighted Euler Derivative Identity** (with $\varepsilon_{ik} + \varepsilon_{jk}$) | `universal_weighted_euler_derivative_identity` | `DegreeSensitivity/CleanPairRigidity.lean` | `M3` (Lean 4.35 built; 3-kernel pending VPN) |
-| **Thm. 4.6 (Tier-6)** | **Local Parseval Energy Identity** ($E_i = 54 + 8\delta_i + 6p_i + R_i$) | `local_parseval_energy_identity` | `DegreeSensitivity/CleanPairRigidity.lean` | `M3` (Lean 4.35 built; 3-kernel pending VPN) |
+| **Thm. 4.5 (Tier-6)** | **Corrected Universal Weighted Euler Derivative Identity** (with $\varepsilon_{ik} + \varepsilon_{jk}$) | `universal_weighted_euler_derivative_identity` | `DegreeSensitivity/CleanPairRigidity.lean` | `M4` |
+| **Thm. 4.6 (Tier-6)** | **Local Parseval Energy Identity** ($E_i = 54 + 8\delta_i + 6p_i + R_i$) | `local_parseval_energy_identity` | `DegreeSensitivity/CleanPairRigidity.lean` | `M4` |
 | Prop. 5.1 | Closed 2-Manifold link classification ($2n_4 + n_5 = 12$, 7 isomorphism types) | Partial (`clean_pair_euler_derivative_identity` + $2n_4+n_5=12$ lemma; full enumeration verified in Python) | `DegreeSensitivity/CleanPairRigidity.lean` + `experiments/` | `M3` / `M4` (partial) |
 | Comp. 5.2 | Computer-assisted exclusions: $S_2=89$ (`676`), full-covering $S_2=90$ (`56`), full-covering $S_2=91$ (`14`) | `VeriPB 3.0.2` verified `.opb`/`.pbp` proofs (semantic OPB-to-Lean bridge open) | `work/tier4-pb/`, `work/tier5-pb/` | `M2_CERTIFIED` |
 
@@ -50,10 +50,10 @@ Every mathematical issue identified in the AI-assisted review of the Tier-5 draf
 
 | Paper B Reference | Mathematical Statement | Lean 4 `Challenge.lean` Symbol | Implementation Module | Evidence Level |
 | :--- | :--- | :--- | :--- | :---: |
-| **Thm. 2.1 (Tier-6)** | **General Arbitrary-Ratio Budget-Tree Recursive Separation** ($\sum r_i^\alpha = 1 \implies S(B) \ge (B/C)^\alpha$) | `general_heterogeneous_recursive_separation` | `DegreeSensitivity/WeightedNoGoAndRecursive.lean` | `M3` (Lean 4.35 built; 3-kernel pending VPN) |
+| **Thm. 2.1 (Tier-6)** | **General Arbitrary-Ratio Budget-Tree Recursive Separation** ($\sum r_i^\alpha = 1 \implies S(B) \ge (B/C)^\alpha$) | `general_heterogeneous_recursive_separation` | `DegreeSensitivity/WeightedNoGoAndRecursive.lean` | `M4` |
 | Prop. 2.2 | Exact rational certificate for $\rho^3 - 9\rho - 2 = 0$ ($\log_3 6 < \frac{67}{41} < \log_2 \frac{621}{200} < \log_2 \rho$) | `recursive_d8_rational_exponent_cert` | `DegreeSensitivity/WeightedNoGoAndRecursive.lean` | `M4` |
 | Prop. 2.3 | Inductive growth $9 s_{k+1} + 2 s_k \le s_{k+3} \implies s_k \ge c (621/200)^k$ | `heterogeneous_recurrence_growth` | `DegreeSensitivity/WeightedNoGoAndRecursive.lean` | `M4` |
 | **Thm. 3.2** | **Unconditional Weighted No-Go for $D = 8, w = (2^9, 1^k)$** (and $D = 12, w = (3^9, 1^k)$) | `weighted_d8_no_2_9_1_poly` | `DegreeSensitivity/WeightedNoGoAndRecursive.lean` | `M4` |
-| **Thm. 4.2 (Tier-6)** | **Unconditional Weighted Granular No-Go for $D = 6, w = (2^3, 1^{10})$** (`1024 ≥ 1102`) | `weighted_d6_no_2_3_1_10_poly` | `DegreeSensitivity/WeightedGranularNoGo.lean` | `M2` Exact-$\mathbb{Q}$ (`M4` pending VPN) |
+| **Thm. 4.2 (Tier-6)** | **Unconditional Weighted Granular No-Go for $D = 6, w = (2^3, 1^{10})$** (`1024 ≥ 1102`) | `weighted_d6_no_2_3_1_10_poly` | `DegreeSensitivity/WeightedGranularNoGo.lean` | `M4` |
 | Prop. 5.1 | Exact rational bi-graded Farkas No-Go for $D = 12, w = (3^6, 2^7)$ ($\frac{4093}{5899} \le F(\mathbf{1}^{13}) \le \frac{53}{70}$) | Exact-$\mathbb{Q}$ Python verifier (`audit_tier5_farkas_3_6_2_7.py`) | `experiments/audit_tier5_farkas_3_6_2_7.py` | `M2_CERTIFIED` |
 | Tab. 5.2 | Floating-point LP screening of `2,183` 3-block configs & 4 remaining live candidates | Clearly flagged as `M1` numerical screening (not exact proof) | `experiments/screen_tier5_3block_lp.py`, `experiments/audit_tier6_weighted_granular.py` | `M1_SCREENED` |

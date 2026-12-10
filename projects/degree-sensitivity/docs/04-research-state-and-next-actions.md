@@ -1,7 +1,7 @@
 # Project A — DegreeSensitivity: Research State & Next Actions
 
-- **Last Updated**: 2026-12-11 (Tier-6 Checkpoint — All Errata Resolved, Split Paper A & Paper B Compiled, Weighted Granular `D=6 w=(2^3,1^{10})` Certified, 19-Theorem Lean 4 Suite Authored [15 `M4` Verified + 3 Built in Lean 4.35 + 1 Ready Pending MLDA VPN Reconnection])
-- **Active Stage**: Tier-6 Local Verification Complete; Final 19-Theorem 3-Kernel `comparator` Run Pending MLDA VPN Reconnection (`gpu51.dynip.ntu.edu.sg`)
+- **Last Updated**: 2026-12-11 (Tier-6 Complete — All Errata Resolved, Split Paper A & Paper B Compiled, **All 19 Exported Lean 4 Theorems 3-Kernel `M4` Verified** [`con-ron` 20,921 decls + `nanoda` + Lean 4.35])
+- **Active Stage**: Tier-6 Complete (`TIER6_3KERNEL_ALL_19_PASSED`), Ready for Tier-7 Research Attack on $S_2 = 90, 91$ & Track B `D = 5, w = (2^1, 1^{11})`
 - **Privacy Boundary**: Strictly Private Local Repository (NO public push, NO remote sync, NO submission)
 - **Compute Priority**: `1. MLDA (gpu51 via wsl -- ssh mlda) > 2. Google Colab > 3. ROSE Cluster 02 (FREE rose QoS) > 4. Local Windows/WSL2`
 
@@ -10,7 +10,7 @@
 ## 1. Current Verified State (`E, M, N` Orthogonal Summary)
 
 ### A. Formally Verified in Lean 4 (`lean-m4/`)
-- **15 Unconditional 3-Kernel `M4` Theorems** (`con-ron` [17,585 decls] + `nanoda` + `Lean v4.35.0-rc2`, axioms `[propext, Classical.choice, Quot.sound]` only, zero `sorry`, zero `native_decide`; archived in `work/tier5-lean/mlda_3kernel_tier5.log`):
+- **All 19 Unconditional 3-Kernel `M4` Theorems** (`con-ron` [20,921 decls `--verified`] + `nanoda` + `Lean v4.35.0-rc2`, axioms `[propext, Classical.choice, Quot.sound]` only, zero `sorry`, zero `native_decide`; archived in `work/tier6-lean/mlda_3kernel_tier6.log`, `TIER6_3KERNEL_ALL_19_PASSED`):
   1. `layer2_ge_85_deg5_dim14` — **`M4`**
   2. `forced_antipode_deg5_dim14` — **`M4`**
   3. `antipodal_defect_sum_le_two_deg5_dim14` — **`M4`**
@@ -26,11 +26,10 @@
   13. `s2_eq_90_exists_isolated_clean_pair` — **`M4`**
   14. `s2_eq_91_exists_low_anomaly_pair` — **`M4`**
   15. `clean_pair_euler_derivative_identity` — **`M4`**
-- **4 New Tier-6 Theorems Exported in `Challenge.lean` / `Solution.lean` / `comparator.json` (15 → 19)**:
-  16. `general_heterogeneous_recursive_separation` (`WeightedNoGoAndRecursive.lean`) — **Compiled cleanly in Lean 4.35 on MLDA**; 3-kernel `comparator` pending MLDA VPN reconnection.
-  17. `local_parseval_energy_identity` (`CleanPairRigidity.lean`: $E_i = 54 + 8\delta_i + 6p_i + R_i$ and $|\{x : f(x) \ne f(x \oplus e_i)\}| = 64 E_i$) — **Compiled cleanly in Lean 4.35 on MLDA**; 3-kernel `comparator` pending MLDA VPN reconnection.
-  18. `universal_weighted_euler_derivative_identity` (`CleanPairRigidity.lean`: defect-corrected $\chi_r(S)$ with $\varepsilon_{ik} + \varepsilon_{jk}$ and universal $2 \mid d_r(e)$) — **Compiled cleanly in Lean 4.35 on MLDA**; 3-kernel `comparator` pending MLDA VPN reconnection.
-  19. `weighted_d6_no_2_3_1_10_poly` (`WeightedGranularNoGo.lean`: pure-integer $M = 1296$ Weighted Fourier Granularity No-Go for $D = 6, w = (2^3, 1^{10})$) — **`M2_CERTIFIED` in exact-$\mathbb{Q}$ Python (`1024 ≥ 1102`)**; Lean 4 module fixed after removing `dualWeight13` match splitter and ready for MLDA build + 3-kernel `comparator` once VPN reconnects (`work/tier6-lean/run_mlda_lean6.sh`).
+  16. `general_heterogeneous_recursive_separation` (`WeightedNoGoAndRecursive.lean`: arbitrary-ratio budget-tree recursive separation $\sum r_i^\alpha = 1 \implies S(B) \ge (B/C)^\alpha$) — **`M4`**
+  17. `weighted_d6_no_2_3_1_10_poly` (`WeightedGranularNoGo.lean`: pure-integer $M = 1296$ Weighted Fourier Granularity No-Go for $D = 6, w = (2^3, 1^{10})$, `1024 ≥ 1102`) — **`M4`**
+  18. `local_parseval_energy_identity` (`CleanPairRigidity.lean`: $E_i = 54 + 8\delta_i + 6p_i + R_i$ and $|\{x : f(x) \ne f(x \oplus e_i)\}| = 64 E_i$) — **`M4`**
+  19. `universal_weighted_euler_derivative_identity` (`CleanPairRigidity.lean`: defect-corrected $\chi_r(S)$ with $\varepsilon_{ik} + \varepsilon_{jk}$ and universal $2 \mid d_r(e)$) — **`M4`**
 
 ### B. Exact Rational, Combinatorial, and `VeriPB` Certified Results (`M2_CERTIFIED` / `M3`)
 - **Weighted Granular Parseval–Farkas Exclusion of $D = 6, w = (2^3, 1^{10})$ (`M2_CERTIFIED`)**: Independently verified all 15 dual weights, all 16 bi-graded Krawtchouk block identities, pure-integer multiplier `M = 1296`, and exact contradiction `1024 ≥ 1408 - 306 = 1102` (`experiments/audit_tier6_weighted_granular.py`).
@@ -63,7 +62,7 @@
 
 ---
 
-## 3. Immediate Next Actions (Upon MLDA VPN Reconnection → Tier-7)
-1. **Immediate (2 min upon VPN reconnect)**: Run `work/tier6-lean/run_mlda_lean6.sh` on MLDA to finish compiling `WeightedGranularNoGo.lean` and obtain the full 19-theorem 3-kernel (`con-ron` + `nanoda` + Lean 4.35) verification transcript `work/tier6-lean/mlda_3kernel_tier6.log` (promoting Theorems 16–19 to full `M4`!).
-2. **Track A ($S_2 = 90$ Clean Pair 4-Component Walsh Lift)**: Exploit the 45 `(Manifold K, Defect Edge)` orbits + 4-component Booleanity (`A, B, C, D` with `D` fixed by `K`, locked `|D|=1` 4-tuples, and `E_i = 54 + 8 δ_i + 6 p_i + R_i`) to attack $S_2 = 90$ directly!
-3. **Track B (Resolve `D = 5, w = (2^1, 1^{11})`)**: Only 7 coupled integer slice profiles remain with `n = 11` cubic difference $\Delta = F_1 - F_0$ (`∑ u_T^2 ≤ 36`), making `D = 5, w = (2^1, 1^{11})` directly attackable via integer-spectral PB/SAT certification or witness search!
+## 3. Immediate Next Actions (Tier-7 Research Agenda)
+1. **Track A ($S_2 = 90$ Clean Pair 4-Component Walsh Lift)**: Exploit the 45 `(Manifold K, Defect Edge)` orbits + 4-component Booleanity (`A, B, C, D` with `D` fixed by `K`, locked `|D|=1` 4-tuples, and `E_i = 54 + 8 δ_i + 6 p_i + R_i`) to attack $S_2 = 90$ directly with VeriPB certificates!
+2. **Track B (Resolve `D = 5, w = (2^1, 1^{11})`)**: Only 7 coupled integer slice profiles remain with `n = 11` cubic difference $\Delta = F_1 - F_0$ (`∑ u_T^2 ≤ 36`), making `D = 5, w = (2^1, 1^{11})` directly attackable via integer-spectral PB/SAT certification or witness search!
+3. **Track A ($S_2 = 91$ Low-Anomaly Pair $R_{ij} \le 2$ Perturbation)**: Classify single-anomaly ($R_{ij} = 2$) degree-3 and degree-5 manifold perturbations on the empty defect graph $E_{14}$.

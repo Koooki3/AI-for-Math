@@ -288,9 +288,7 @@ candidate `α ≈ 1.6566` via weighted Fourier granularity `2^a ∣ z_T` and the
 `1024 ≥ 1408 - 306 = 1102`). -/
 theorem weighted_d6_no_2_3_1_10_poly :
     ∀ (F : BooleanFun 13) (P : MvPolynomial (Fin 13) ℝ),
-      (∀ m ∈ P.support,
-        (∑ i : Fin 3, 2 * m ⟨i.val, by omega⟩) +
-        (∑ j : Fin 10, m ⟨3 + j.val, by omega⟩) ≤ 6) →
+      (∀ m ∈ P.support, (∑ i : Fin 13, (if i.val < 3 then 2 else 1) * m i) ≤ 6) →
       (∀ x : Fin 13 → Bool,
         MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if F x then 1 else 0) →
       F (fun _ => false) = false →

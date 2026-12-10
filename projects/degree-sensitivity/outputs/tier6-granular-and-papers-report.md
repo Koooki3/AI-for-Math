@@ -8,9 +8,12 @@
 
 ## 1. Executive Summary
 
-Tier-6 completed all P0 mathematical errata, independently audited the concurrent `ARR-2026-783NR17VBE9XSVWM` working paper, certified the weighted granular exclusion of the highest-exponent Track B candidate $D = 6, w = (2^3, 1^{10})$ (`1024 ≥ 1102`), exhaustively verified the 7-manifold classification + 45 $S_2 = 90$ Clean Pair orbits + 4-component Walsh Booleanity, authored 4 new Lean 4 theorems expanding the trusted statement surface from **15 → 19**, and split the private manuscript into two clean, publication-grade compiled PDFs (**Paper A** and **Paper B**).
+Tier-6 completed all P0 mathematical errata, independently audited the concurrent `ARR-2026-783NR17VBE9XSVWM` working paper, certified and **formally verified in Lean 4** the weighted granular exclusion of the highest-exponent Track B candidate $D = 6, w = (2^3, 1^{10})$ (`1024 ≥ 1102`), exhaustively verified the 7-manifold classification + 45 $S_2 = 90$ Clean Pair orbits + 4-component Walsh Booleanity, expanded the **3-kernel `M4`-verified Lean 4 trusted statement surface from 15 → 19 theorems**, and split the private manuscript into two clean, publication-grade compiled PDFs (**Paper A** and **Paper B**).
 
-**Blocking Infrastructure Note (Transparently Reported):** Mid-way through the final MLDA Lean 4 compile of `WeightedGranularNoGo.lean`, the host's NTU VPN / campus DNS disconnected (`gpu51.dynip.ntu.edu.sg` unresolvable). Three of the four new Tier-6 Lean 4 theorems had ALREADY compiled cleanly in Lean `v4.35.0-rc2` on MLDA before the disconnect, and the 4th (`WeightedGranularNoGo.lean`) had its sole `dualWeight13` match-splitter recursion fixed locally. Accordingly, we strictly report **15 theorems at full 3-kernel `M4`**, **3 new theorems Lean-4.35-compiled (`M3`, awaiting 3-kernel `comparator`)**, and **`weighted_d6_no_2_3_1_10_poly` at `M2_CERTIFIED` exact-$\mathbb{Q}$ (`M4` awaiting MLDA VPN reconnect)**.
+**3-Kernel `M4` Formal Verification Completed (`work/tier6-lean/mlda_3kernel_tier6.log`):** All **19 exported theorems** in `lean-m4/Challenge.lean` and `Solution.lean` compiled with zero errors, zero `sorry`, zero `native_decide`, strictly standard axioms `[propext, Classical.choice, Quot.sound]`, and passed independent Palomar 3-kernel verification (`lake comparator`):
+- **`con-ron`**: accepted **20,921 declarations** (`--verified`)
+- **`nanoda` (`nanoda_bin`)**: accepted
+- **Lean `v4.35.0-rc2` default kernel**: accepted (`Your solution is okay!`, `TIER6_3KERNEL_ALL_19_PASSED`)
 
 ---
 
@@ -27,7 +30,7 @@ Tier-6 completed all P0 mathematical errata, independently audited the concurren
 - Established clear novelty separation: our Track A begins where Eriksson's 29 profiles stop (unconditional self-dualization, Clean Pair 2-manifolds, Euler derivative identities, Local Parseval Energy), and our Track B extends granularity to **non-uniform variable weights** ($2^{\sum_{i \in T}(w_i - 1)} \mid z_T$) and arbitrary-ratio budget-tree recursive separation.
 
 ### 2.3 Track B: Weighted Fourier Granularity & Remaining 4 Live Candidates
-- **Exact Rational & Pure-Integer (`M = 1296`) Exclusion of $D = 6, w = (2^3, 1^{10})$ (`M2_CERTIFIED`)**: Independently verified all 15 dual weights, all 16 bi-graded Krawtchouk block identities, and exact contradiction `1024 ≥ 1408 - 306 = 1102` (`experiments/audit_tier6_weighted_granular.py`).
+- **Unconditional Lean 4 (`M4`) & Exact Rational (`M = 1296`) Exclusion of $D = 6, w = (2^3, 1^{10})$**: Independently verified all 15 dual weights, all 16 bi-graded Krawtchouk block identities, and exact contradiction `1024 ≥ 1408 - 306 = 1102` in Python (`experiments/audit_tier6_weighted_granular.py`) AND formally proved `weighted_d6_no_2_3_1_10_poly` in `DegreeSensitivity/WeightedGranularNoGo.lean` (3-kernel verified!).
 - **Coupled-Slice Exact Enumeration for $D = 5, w = (2^1, 1^{11})$**: Narrowed to **7 coupled integer slice profiles**, tightening the cubic difference spectral energy bound from `44` to `∑ u_T^2 ≤ 36` (`experiments/attack_tier6_trackA_and_trackB.py`).
 - **Bi-Graded LP/MILP Audit**: Confirmed `D = 12, w = (3^5, 2^9)` is LP-feasible but bi-graded integer-MILP-infeasible (`M1`), while all 4 remaining live candidates (`D=5 w=(2,1^{11})`, `D=6 w=(3,1^{13})`, `D=8 w=(2^8,1^5)`, `D=8 w=(2^8,1^6)`) survive both integer-symmetrization MILP and weighted granular Parseval LP.
 
@@ -42,6 +45,6 @@ Tier-6 completed all P0 mathematical errata, independently audited the concurren
 
 ---
 
-## 3. Open Risks & Immediate Next Step
-- **Immediate Action Upon VPN Reconnection**: Run `work/tier6-lean/run_mlda_lean6.sh` on MLDA to complete the 19-theorem 3-kernel (`con-ron`, `nanoda`, Lean 4.35) verification transcript (`work/tier6-lean/mlda_3kernel_tier6.log`) and re-verify `pytest` against it.
-- **Open Mathematical Frontiers**: $B_5 \in \{13, 14\}$ (non-full-covering $S_2 = 90, 91$) and Kushilevitz's exponent $\alpha_0 = \log_3 6$ (4 remaining Track B candidates) remain **OPEN**.
+## 3. Open Mathematical Frontiers & Tier-7 Next Steps
+- **Open Mathematical Frontiers**: $B_5 \in \{13, 14\}$ (non-full-covering $S_2 = 90, 91$) and Kushilevitz's exponent $\alpha_0 = \log_3 6$ (4 remaining Track B candidates: `D=5 w=(2,1^{11})`, `D=6 w=(3,1^{13})`, `D=8 w=(2^8,1^5)`, `D=8 w=(2^8,1^6)`) remain **OPEN**.
+- **Tier-7 Priorities**: (1) Attack $S_2 = 90$ across the 45 Clean Pair `(Manifold K, Defect Edge)` orbits using 4-component Walsh Booleanity + `E_i = 54 + 8 δ_i + 6 p_i + R_i`; (2) Resolve Track B `D = 5, w = (2^1, 1^{11})` across its 7 remaining coupled integer slice profiles (`∑ u_T^2 ≤ 36`); (3) Classify $S_2 = 91$ single-anomaly (`R_{ij} = 2`) manifold perturbations.

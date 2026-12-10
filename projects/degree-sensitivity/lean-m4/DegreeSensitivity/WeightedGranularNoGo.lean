@@ -133,9 +133,7 @@ private lemma alt_sum_zero_13 (U : Finset (Fin 13)) (g : Finset (Fin 13) → ℝ
 Möbius coefficient `mobiusCoeff F U` with `wdeg13 U > 6` vanishes. -/
 private lemma mobiusCoeff_eq_zero_of_wdeg13_gt6
     (F : BooleanFun 13) (P : MvPolynomial (Fin 13) ℝ)
-    (hwdeg : ∀ m ∈ P.support,
-      (∑ i : Fin 3, 2 * m ⟨i.val, by omega⟩) +
-      (∑ j : Fin 10, m ⟨3 + j.val, by omega⟩) ≤ 6)
+    (hwdeg : ∀ m ∈ P.support, (∑ i : Fin 13, (if i.val < 3 then 2 else 1) * m i) ≤ 6)
     (hrep : ∀ x : Fin 13 → Bool,
       MvPolynomial.eval (fun i => boolToReal (x i)) P = boolToReal (F x))
     {U : Finset (Fin 13)} (hU : 6 < wdeg13 U) :
@@ -170,56 +168,34 @@ private lemma mobiusCoeff_eq_zero_of_wdeg13_gt6
   let suppM : Finset (Fin 13) := Finset.univ.filter (fun i : Fin 13 => m i ≠ 0)
   have hsuppW : wdeg13 suppM ≤ 6 := by
     have hw := hwdeg m hm
-    have hH_le : 2 * heavyCard13 suppM ≤ ∑ i : Fin 3, 2 * m ⟨i.val, by omega⟩ := by
-      unfold heavyCard13
-      have hcard_eq : (suppM.filter (fun i : Fin 13 => i.val < 3)).card =
-          (Finset.univ.filter (fun i : Fin 3 => m ⟨i.val, by omega⟩ ≠ 0)).card := by
-        refine Finset.card_bij (fun i hi => ⟨i.val, (Finset.mem_filter.mp hi).2⟩) ?_ ?_ ?_
-        · intro i hi
-          have h1 := (Finset.mem_filter.mp (Finset.mem_filter.mp hi).1).2
-          exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, h1⟩
-        · intro i₁ _ i₂ _ hEq; ext; exact congrArg (Fin.val : Fin 3 → ℕ) hEq
-        · intro i hi
-          refine ⟨⟨i.val, by omega⟩, ?_, by ext; rfl⟩
-          exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
-            ⟨Finset.mem_univ _, (Finset.mem_filter.mp hi).2⟩, i.isLt⟩
-      rw [hcard_eq]
-      calc 2 * (Finset.univ.filter (fun i : Fin 3 => m ⟨i.val, by omega⟩ ≠ 0)).card
-          = ∑ _ ∈ Finset.univ.filter (fun i : Fin 3 => m ⟨i.val, by omega⟩ ≠ 0), 2 := by
-            rw [Finset.sum_const, smul_eq_mul]; ring
-        _ ≤ ∑ i ∈ Finset.univ.filter (fun i : Fin 3 => m ⟨i.val, by omega⟩ ≠ 0),
-              2 * m ⟨i.val, by omega⟩ :=
-            Finset.sum_le_sum (fun i hi => by
-              have := Nat.pos_of_ne_zero (Finset.mem_filter.mp hi).2; omega)
-        _ ≤ ∑ i : Fin 3, 2 * m ⟨i.val, by omega⟩ :=
-            Finset.sum_le_univ_sum_of_nonneg (fun _ => Nat.zero_le _)
-    have hL_le : lightCard13 suppM ≤ ∑ j : Fin 10, m ⟨3 + j.val, by omega⟩ := by
-      unfold lightCard13
-      have hcard_eq : (suppM.filter (fun i : Fin 13 => 3 ≤ i.val)).card =
-          (Finset.univ.filter (fun j : Fin 10 => m ⟨3 + j.val, by omega⟩ ≠ 0)).card := by
-        refine Finset.card_bij (fun i hi => ⟨i.val - 3, by have := (Finset.mem_filter.mp hi).2; omega⟩) ?_ ?_ ?_
-        · intro i hi
-          have h1 := (Finset.mem_filter.mp (Finset.mem_filter.mp hi).1).2
-          have h2 := (Finset.mem_filter.mp hi).2
-          have hidx : (⟨3 + (i.val - 3), by omega⟩ : Fin 13) = i := by ext; dsimp; omega
-          exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, by rwa [hidx]⟩
-        · intro i₁ hi₁ i₂ hi₂ hEq
-          have h1 := (Finset.mem_filter.mp hi₁).2
-          have h2 := (Finset.mem_filter.mp hi₂).2
-          have hv := congrArg Fin.val hEq; dsimp at hv; ext; omega
-        · intro j hj
-          refine ⟨⟨3 + j.val, by omega⟩, ?_, by ext; dsimp; omega⟩
-          exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
-            ⟨Finset.mem_univ _, (Finset.mem_filter.mp hj).2⟩, by dsimp; omega⟩
-      rw [hcard_eq]
-      calc (Finset.univ.filter (fun j : Fin 10 => m ⟨3 + j.val, by omega⟩ ≠ 0)).card
-          = ∑ _ ∈ Finset.univ.filter (fun j : Fin 10 => m ⟨3 + j.val, by omega⟩ ≠ 0), 1 := by simp
-        _ ≤ ∑ j ∈ Finset.univ.filter (fun j : Fin 10 => m ⟨3 + j.val, by omega⟩ ≠ 0),
-              m ⟨3 + j.val, by omega⟩ :=
-            Finset.sum_le_sum (fun j hj => Nat.pos_of_ne_zero (Finset.mem_filter.mp hj).2)
-        _ ≤ ∑ j : Fin 10, m ⟨3 + j.val, by omega⟩ :=
-            Finset.sum_le_univ_sum_of_nonneg (fun _ => Nat.zero_le _)
-    unfold wdeg13; omega
+    have hw_eq : wdeg13 suppM = ∑ i ∈ suppM, (if i.val < 3 then 2 else 1) := by
+      have hsplit : ∑ i ∈ suppM, (if i.val < 3 then 2 else 1) =
+          (∑ i ∈ suppM.filter (fun i : Fin 13 => i.val < 3), (if i.val < 3 then 2 else 1)) +
+          (∑ i ∈ suppM.filter (fun i : Fin 13 => ¬ i.val < 3), (if i.val < 3 then 2 else 1)) :=
+        (Finset.sum_filter_add_sum_filter_not suppM (fun i : Fin 13 => i.val < 3) _).symm
+      rw [hsplit]
+      have h1 : ∑ i ∈ suppM.filter (fun i : Fin 13 => i.val < 3), (if i.val < 3 then 2 else 1) =
+          2 * heavyCard13 suppM := by
+        rw [Finset.sum_congr rfl (fun i hi => by rw [if_pos (Finset.mem_filter.mp hi).2]),
+          Finset.sum_const, smul_eq_mul, heavyCard13]; ring
+      have h2 : ∑ i ∈ suppM.filter (fun i : Fin 13 => ¬ i.val < 3), (if i.val < 3 then 2 else 1) =
+          lightCard13 suppM := by
+        have hflt : suppM.filter (fun i : Fin 13 => ¬ i.val < 3) =
+            suppM.filter (fun i : Fin 13 => 3 ≤ i.val) := by
+          ext i; simp only [Finset.mem_filter, not_lt]
+        rw [hflt, Finset.sum_congr rfl (fun i hi => by
+            have := (Finset.mem_filter.mp hi).2; rw [if_neg (by omega)]),
+          Finset.sum_const, smul_eq_mul, mul_one, lightCard13]
+      rw [h1, h2]; rfl
+    calc wdeg13 suppM
+        = ∑ i ∈ suppM, (if i.val < 3 then 2 else 1) := hw_eq
+      _ ≤ ∑ i ∈ suppM, (if i.val < 3 then 2 else 1) * m i := by
+          apply Finset.sum_le_sum; intro i hi
+          have hpos : 1 ≤ m i := Nat.pos_of_ne_zero (Finset.mem_filter.mp hi).2
+          exact Nat.le_mul_of_pos_right _ hpos
+      _ ≤ ∑ i : Fin 13, (if i.val < 3 then 2 else 1) * m i :=
+          Finset.sum_le_univ_sum_of_nonneg (fun _ => Nat.zero_le _)
+      _ ≤ 6 := hw
   have hne : (U \ suppM).Nonempty := by
     by_contra hemp
     rw [Finset.not_nonempty_iff_eq_empty, Finset.sdiff_eq_empty_iff_subset] at hemp
@@ -845,9 +821,9 @@ private lemma phi_lb_arith (x00 x01 x02 x08 x010 x10 x11 x19 x20 x23 x210 x30 x3
     (hb30 : -32 ≤ x30 ∧ x30 ≤ 32) (hb32 : -1440 ≤ x32 ∧ x32 ≤ 1440)
     (hb35 : -8064 ≤ x35 ∧ x35 ≤ 8064) (hb38 : -1440 ≤ x38 ∧ x38 ≤ 1440) :
     1824768 ≤
-      119313 * x00 + (-20412 * x01 + (1918 * x02 + (107 * x08 + (-5184 * x010 +
-      (-54270 * x10 + (5778 * x11 + (216 * x19 + (16308 * x20 + (-81 * x23 +
-      (1026 * x210 + (243 * x30 + (-676 * x32 + (135 * x35 + (-161 * x38 + 0)))))))))))))) := by
+      119313 * x00 + ((-20412) * x01 + (1918 * x02 + (107 * x08 + ((-5184) * x010 +
+      ((-54270) * x10 + (5778 * x11 + (216 * x19 + (16308 * x20 + ((-81) * x23 +
+      (1026 * x210 + (243 * x30 + ((-676) * x32 + (135 * x35 + ((-161) * x38 + 0)))))))))))))) := by
   linarith
 
 private lemma sum_constCost_13 :
@@ -906,39 +882,55 @@ private lemma sum_constCost_13 :
 private def phiSum13 (F : BooleanFun 13) : ℤ :=
   (activeKL.map (fun p => p.2.2 * Lsum F p.1 p.2.1)).sum
 
+private lemma Lsum_bound_of_eq (F : BooleanFun 13) (k l : ℕ) (B : ℤ)
+    (hB : 32 * (Nat.choose 3 k * Nat.choose 10 l : ℤ) = B) :
+    -B ≤ Lsum F k l ∧ Lsum F k l ≤ B := by
+  have h := Lsum_bounds F k l
+  rw [hB] at h
+  exact h
+
+private lemma activeKL_map_sum (g : ℕ → ℕ → ℤ) :
+    (activeKL.map (fun p => p.2.2 * g p.1 p.2.1)).sum =
+      119313 * g 0 0 + ((-20412) * g 0 1 + (1918 * g 0 2 + (107 * g 0 8 +
+      ((-5184) * g 0 10 + ((-54270) * g 1 0 + (5778 * g 1 1 + (216 * g 1 9 +
+      (16308 * g 2 0 + ((-81) * g 2 3 + (1026 * g 2 10 + (243 * g 3 0 +
+      ((-676) * g 3 2 + (135 * g 3 5 + ((-161) * g 3 8 + 0)))))))))))))) := by
+  unfold activeKL
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
+
+private lemma phiSum13_unfold (F : BooleanFun 13) :
+    phiSum13 F =
+      119313 * Lsum F 0 0 + ((-20412) * Lsum F 0 1 + (1918 * Lsum F 0 2 + (107 * Lsum F 0 8 +
+      ((-5184) * Lsum F 0 10 + ((-54270) * Lsum F 1 0 + (5778 * Lsum F 1 1 + (216 * Lsum F 1 9 +
+      (16308 * Lsum F 2 0 + ((-81) * Lsum F 2 3 + (1026 * Lsum F 2 10 + (243 * Lsum F 3 0 +
+      ((-676) * Lsum F 3 2 + (135 * Lsum F 3 5 + ((-161) * Lsum F 3 8 + 0)))))))))))))) :=
+  activeKL_map_sum (Lsum F)
+
 private lemma phiSum13_lb (F : BooleanFun 13)
     (hF0 : F (fun _ => false) = false)
     (hF1 : ∀ i : Fin 13, F (fun j => decide (j = i)) = true) :
     1824768 ≤ phiSum13 F := by
+  have hch := choose_3_10_vals
   have h00 := Lsum_0_0 F hF0
   have h10 := Lsum_1_0 F hF1
   have h01 := Lsum_0_1 F hF1
-  have hb02 := Lsum_bounds F 0 2
-  have hb08 := Lsum_bounds F 0 8
-  have hb010 := Lsum_bounds F 0 10
-  have hb11 := Lsum_bounds F 1 1
-  have hb19 := Lsum_bounds F 1 9
-  have hb20 := Lsum_bounds F 2 0
-  have hb23 := Lsum_bounds F 2 3
-  have hb210 := Lsum_bounds F 2 10
-  have hb30 := Lsum_bounds F 3 0
-  have hb32 := Lsum_bounds F 3 2
-  have hb35 := Lsum_bounds F 3 5
-  have hb38 := Lsum_bounds F 3 8
-  have hch := choose_3_10_vals
-  simp only [hch.1, hch.2.1, hch.2.2.1, hch.2.2.2.1, hch.2.2.2.2.1,
-    hch.2.2.2.2.2.1, hch.2.2.2.2.2.2.1, hch.2.2.2.2.2.2.2.1, hch.2.2.2.2.2.2.2.2.1,
-    hch.2.2.2.2.2.2.2.2.2.1, hch.2.2.2.2.2.2.2.2.2.2.1, hch.2.2.2.2.2.2.2.2.2.2.2] at hb02 hb08 hb010 hb11 hb19 hb20 hb23 hb210 hb30 hb32 hb35 hb38
-  norm_num at hb02 hb08 hb010 hb11 hb19 hb20 hb23 hb210 hb30 hb32 hb35 hb38
-  have hPhi_eq : phiSum13 F =
-      119313 * Lsum F 0 0 + (-20412 * Lsum F 0 1 + (1918 * Lsum F 0 2 + (107 * Lsum F 0 8 +
-      (-5184 * Lsum F 0 10 + (-54270 * Lsum F 1 0 + (5778 * Lsum F 1 1 + (216 * Lsum F 1 9 +
-      (16308 * Lsum F 2 0 + (-81 * Lsum F 2 3 + (1026 * Lsum F 2 10 + (243 * Lsum F 3 0 +
-      (-676 * Lsum F 3 2 + (135 * Lsum F 3 5 + (-161 * Lsum F 3 8 + 0)))))))))))))) := by
-    unfold phiSum13 activeKL
-    simp only [List.map, List.sum_cons, List.sum_nil]
-  rw [hPhi_eq]
-  exact phi_lb_arith _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ h00 h10 h01 hb02 hb08 hb010 hb11 hb19 hb20 hb23 hb210 hb30 hb32 hb35 hb38
+  have hb02 := Lsum_bound_of_eq F 0 2 1440 (by rw [hch.1, hch.2.2.2.2.2.2.1]; norm_num)
+  have hb08 := Lsum_bound_of_eq F 0 8 1440 (by rw [hch.1, hch.2.2.2.2.2.2.2.2.2.1]; norm_num)
+  have hb010 := Lsum_bound_of_eq F 0 10 32 (by rw [hch.1, hch.2.2.2.2.2.2.2.2.2.2.2]; norm_num)
+  have hb11 := Lsum_bound_of_eq F 1 1 960 (by rw [hch.2.1, hch.2.2.2.2.2.1]; norm_num)
+  have hb19 := Lsum_bound_of_eq F 1 9 960 (by rw [hch.2.1, hch.2.2.2.2.2.2.2.2.2.2.1]; norm_num)
+  have hb20 := Lsum_bound_of_eq F 2 0 96 (by rw [hch.2.2.1, hch.2.2.2.2.1]; norm_num)
+  have hb23 := Lsum_bound_of_eq F 2 3 11520 (by rw [hch.2.2.1, hch.2.2.2.2.2.2.2.1]; norm_num)
+  have hb210 := Lsum_bound_of_eq F 2 10 96 (by rw [hch.2.2.1, hch.2.2.2.2.2.2.2.2.2.2.2]; norm_num)
+  have hb30 := Lsum_bound_of_eq F 3 0 32 (by rw [hch.2.2.2.1, hch.2.2.2.2.1]; norm_num)
+  have hb32 := Lsum_bound_of_eq F 3 2 1440 (by rw [hch.2.2.2.1, hch.2.2.2.2.2.2.1]; norm_num)
+  have hb35 := Lsum_bound_of_eq F 3 5 8064 (by rw [hch.2.2.2.1, hch.2.2.2.2.2.2.2.2.1]; norm_num)
+  have hb38 := Lsum_bound_of_eq F 3 8 1440 (by rw [hch.2.2.2.1, hch.2.2.2.2.2.2.2.2.2.1]; norm_num)
+  rw [phiSum13_unfold F]
+  exact phi_lb_arith (Lsum F 0 0) (Lsum F 0 1) (Lsum F 0 2) (Lsum F 0 8) (Lsum F 0 10)
+    (Lsum F 1 0) (Lsum F 1 1) (Lsum F 1 9) (Lsum F 2 0) (Lsum F 2 3) (Lsum F 2 10)
+    (Lsum F 3 0) (Lsum F 3 2) (Lsum F 3 5) (Lsum F 3 8)
+    h00 h10 h01 hb02 hb08 hb010 hb11 hb19 hb20 hb23 hb210 hb30 hb32 hb35 hb38
 
 private lemma phiSum13_eq_fourier (F : BooleanFun 13)
     (hzero : ∀ U : Finset (Fin 13), 6 < wdeg13 U → mobiusCoeff F U = 0) :
@@ -1019,9 +1011,7 @@ multivariate polynomial representation of weighted degree `≤ 6` under weights 
 theorem weighted_d6_no_2_3_1_10_poly_proof
     (F : BooleanFun 13)
     (P : MvPolynomial (Fin 13) ℝ)
-    (hwdeg : ∀ m ∈ P.support,
-      (∑ i : Fin 3, 2 * m ⟨i.val, by omega⟩) +
-      (∑ j : Fin 10, m ⟨3 + j.val, by omega⟩) ≤ 6)
+    (hwdeg : ∀ m ∈ P.support, (∑ i : Fin 13, (if i.val < 3 then 2 else 1) * m i) ≤ 6)
     (hrep : ∀ x : Fin 13 → Bool,
       MvPolynomial.eval (fun i => boolToReal (x i)) P = boolToReal (F x))
     (hF0 : F (fun _ => false) = false)
