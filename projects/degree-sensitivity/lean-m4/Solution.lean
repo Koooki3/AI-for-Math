@@ -68,4 +68,23 @@ theorem layer2_eq_89_forces_self_dual_deg5_dim14 :
       ∀ x : Fin 14 → Bool, f (fun j => !x j) = !(f x) :=
   layer2_eq_89_forces_self_dual_deg5_dim14_proof
 
+theorem layer13_le_one_deg5_dim14 :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ i : Fin 14, f (fun j => decide (j = i)) = true) →
+      (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 13 ∧ f x = true)).card ≤ 1 :=
+  layer13_le_one_deg5_dim14_proof
+
+theorem full_self_dual_reduction_deg5_dim14 :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ i : Fin 14, f (fun j => decide (j = i)) = true) →
+      ∃ F : BooleanFun 14,
+        polyDegree F ≤ 5 ∧
+        F (fun _ => false) = false ∧
+        (∀ i : Fin 14, F (fun j => decide (j = i)) = true) ∧
+        (∀ x : Fin 14 → Bool, F (fun j => !x j) = !(F x)) :=
+  full_self_dual_reduction_deg5_dim14_proof
+
 end DegreeSensitivity

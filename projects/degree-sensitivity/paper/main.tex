@@ -30,15 +30,20 @@
 \maketitle
 
 \begin{abstract}
-Let $B_d$ denote the maximum sensitivity $s(f)$ of a Boolean function $f:\{0,1\}^n\to\{0,1\}$ of real multilinear polynomial degree at most $d$. While $B_3=6$ (Kushilevitz) and $B_4=9$ are sharp, the degree-five extremal value remains open in the narrow interval $13 \le B_5 \le 14$, where a $(14,5)$ construction would surpass the Kushilevitz separation exponent $\log_3 6 \approx 1.63093$.
+Let $B_d$ denote the maximum sensitivity $s(f)$ of a Boolean function $f:\{0,1\}^n\to\{0,1\}$ of real multilinear polynomial degree at most $d$. While $B_3=6$ (Kushilevitz) and $B_4=9$ are sharp, the degree-five extremal value remains open in the narrow interval $13 \le B_5 \le 14$, where any $(14,5)$ construction would surpass the Kushilevitz separation exponent $\log_3 6 \approx 1.63093$.
 
-We establish a unified, machine-checked structural rigidity theory for normalized degree-five Boolean functions on $14$ variables ($f(0)=0$, $f(e_i)=1$ for all $i\in[14]$, $\degR(f)\le 5$). First, combining rational Terwilliger PSD certificates with an elementary link-graph obstruction, we prove the \emph{Forced Antipode Theorem}: every such function must satisfy $f(\one)=1$. Second, passing to the scaled integral Walsh--Fourier coefficients $z_T = 16\,\widehat{1-2f}(T)\in\Z$, we derive an exact closed-form \emph{Antipodal Spectral Rigidity Identity}:
-\[
-  12\bigl((91 - S_2(f)) + S_{13}(f)\bigr) + (A_0 - 1)(A_0 - 2) + R(f) = 30,
-\]
-where $S_k(f)$ counts true inputs of Hamming weight $k$, $A_0 = z_\emptyset$, and $R(f)\ge 0$ is an explicit integer spectral slack. This unconditionally forces $(91 - S_2(f)) + S_{13}(f) \le 2$ (hence $S_2(f) \ge 89$ and $S_{13}(f) \le 2$), reducing the defect graph $G_f$ to at most two edges ($E_{14}, K_2, 2K_2, P_3$) and the $240$ base integer layer profiles to $29$. Third, an elementary \emph{Even-Spectrum Triangle Inequality} and \emph{Local Antipodal Incidence Bound} compress these $29$ profiles purely algebraically to exactly $12$, force automatic pointwise self-duality ($f(\one-x)=1-f(x)$) on the entire $S_2=89$ branch via a Walsh--Schwartz--Zippel support bound, and leave only two profiles with $S_{13}=2$ (one of which, $A_0=0$, is further excluded by combining the Kasami--Tokura weight spectrum of $\mathrm{RM}(4,14)$ with an $8$-edge simple-graph degree obstruction).
-
-All six core structural theorems---including Forced Antipode, the Antipodal Spectral Rigidity bound $89 + S_{13}(f) \le S_2(f)$, $S_2(f)\ge 89$, automatic pointwise self-duality at $S_2=89$, and an existence-preserving odd-degree self-dualization reduction for $S_{13}(f)\le 1$ (attributed to Towell)---are formally verified end-to-end in Lean~4 using only the three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry} and zero \texttt{native\_decide}, and independently accepted by three distinct kernels (\texttt{con-ron}, \texttt{nanoda}, and the default Lean~4 kernel). We also analyze the unique unresolved degree-$5$ weighted-composition target $w=(2,1^{11})$ via an exact cubic-derivative Fourier energy bound $\sum u_T^2 \le 44$. The existence of a $(14,5)$ Boolean function remains open.
+We establish a self-contained, premise-free, machine-checked structural reduction of the $(14,5)$ existence problem. For any normalized degree-five Boolean function on $14$ variables ($f(0)=0$, $f(e_i)=1$ for all $i\in[14]$, $\degR(f)\le 5$), we prove:
+\begin{enumerate}
+  \item \textbf{Forced Antipode:} $f(\one)=1$, via rational Terwilliger PSD certificates and a kernel-checked link-graph obstruction.
+  \item \textbf{Antipodal Spectral Rigidity:} Passing to the scaled integral Walsh--Fourier coefficients $z_T = 16\,\widehat{1-2f}(T)\in\Z$,
+  \[
+    12\bigl((91 - S_2(f)) + S_{13}(f)\bigr) + (A_0 - 1)(A_0 - 2) + R(f) = 30,
+  \]
+  forcing $(91 - S_2(f)) + S_{13}(f) \le 2$, $S_2(f)\ge 89$, and $S_{13}(f)\le 2$.
+  \item \textbf{Unconditional Self-Dualization Reduction:} Combining an Even-Spectrum Triangle Inequality, a Local Antipodal Incidence Bound, a self-contained Lean~4 proof of the Kasami--Tokura low-weight dichotomy for Reed--Muller codes ($0 < \mathrm{wt}(h) < \frac{7}{4}\cdot 2^{n-r}$), an $8$-edge simple-graph degree obstruction ($a=0$), and $2$-dimensional Fourier coset rigidity ($a=1$), we eliminate all $S_{13}(f)=2$ profiles unconditionally, proving $S_{13}(f)\le 1$ and hence that a normalized $(14,5)$ Boolean function exists \emph{if and only if} a pointwise self-dual normalized $(14,5)$ Boolean function ($f(\one-x)=1-f(x)$) exists, with $S_2(f)\in\{89,90,91\}$ and $S_{13}(f)=0$.
+  \item \textbf{Self-Dual $2$-Adic Homology, $7$-Manifold Link Classification, and Certified Elimination of $S_2=89$:} For pointwise self-dual candidates, we formalize exact local vertex/pair incidence equations and the $2$-adic divisibility $\sum_{T\supseteq U} z_T \equiv 0 \pmod{2^{5-|U|}}$, yielding the $\F_2$-cycle condition $\partial_4 C = 0$. In any anomaly-free isolated coordinate derivative, this forces every triple degree $d_t \le 2$ and classifies every isolated vertex link into \emph{exactly seven} closed triangulated $2$-manifolds ($\chi=+2$, vertex degrees in $\{4,5\}$): six triangulated $2$-spheres ($v\in\{6,7,8,9,10,12\}$) plus $K_6 \sqcup K_6$ ($\R P^2 \sqcup \R P^2$). Using \texttt{RoundingSat} and independently verified \texttt{VeriPB}~3.0.2 certificates ($690/690$ \texttt{s VERIFIED UNSATISFIABLE}), we certify that no anomaly-free coordinate exists on $E_{14}$ ($14/14$ UNSAT) and completely eliminate the entire $S_2=89$ branch ($189/189$ $P_3$ orbits, $337/337$ $2K_2$ Case~A orbits, and $150/150$ $2K_2$ Case~B orbits via a $2$-line degree identity and sparse weight-$5$ ternary derivative bounds), compressing the open existence problem to just two self-dual branches: $S_2=90$ ($K_2$) and $S_2=91$ ($E_{14}$).
+\end{enumerate}
+All eight headline theorems---through $S_{13}(f)\le 1$ and the unconditional self-dualization reduction---are formally verified end-to-end in Lean~4 using only the three standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}, zero \texttt{native\_decide}, and zero external coding-theory assumptions, and independently accepted by three distinct proof-checking kernels (\texttt{con-ron}, \texttt{nanoda}, and the default Lean~4 kernel). The existence of a $(14,5)$ Boolean function remains open.
 \end{abstract}
 
 \section{Introduction and Main Results}
@@ -47,7 +52,7 @@ For a Boolean function $f:\{0,1\}^n\to\{0,1\}$, its \emph{sensitivity} is
 \[
   s(f) = \max_{x\in\{0,1\}^n}\sum_{i=1}^n \mathbf{1}[f(x)\ne f(x\oplus e_i)],
 \]
-and its \emph{real polynomial degree} $\degR(f)$ is the total degree of the unique multilinear polynomial $P\in\R[x_1,\dots,x_n]$ agreeing with $f$ on $\{0,1\}^n$. Nisan and Szegedy~\cite{NisanSzegedy1994} proved $s(f) \le 2\,\degR(f)^2$, later sharpened to $s(f)\le \degR(f)^2$ in light of Huang's proof of the Sensitivity Conjecture~\cite{Huang2019}, while Kushilevitz's $(6,3)$ construction~\cite{NisanWigderson1995} yields via iterated composition an infinite family with $s(f) = \degR(f)^{\alpha_0}$ where $\alpha_0 = \log_3 6 \approx 1.63093$. Determining whether the supremum exponent $\alpha^*$ strictly exceeds $\alpha_0$ is an active open problem~\cite{EpochFrontierMathDegreeSensitivity,TaoOptConst37a}.
+and its \emph{real polynomial degree} $\degR(f)$ is the total degree of the unique multilinear polynomial $P\in\R[x_1,\dots,x_n]$ agreeing with $f$ on $\{0,1\}^n$. Nisan and Szegedy~\cite{NisanSzegedy1994} proved $s(f) \le 2\,\degR(f)^2$, later sharpened to $s(f)\le \degR(f)^2$ via Huang's proof of the Sensitivity Conjecture~\cite{Huang2019}, while Kushilevitz's $(6,3)$ construction~\cite{NisanWigderson1995} yields via iterated composition an infinite family with $s(f) = \degR(f)^{\alpha_0}$ where $\alpha_0 = \log_3 6 \approx 1.63093$. Determining whether the supremum exponent $\alpha^*$ strictly exceeds $\alpha_0$ is an active open problem~\cite{EpochFrontierMathDegreeSensitivity,TaoOptConst37a}.
 
 Define $B_d := \max\{s(f) : \degR(f)\le d\}$. Known exact values are $B_1=1$, $B_2=3$, $B_3=6$, and $B_4=9$~\cite{Wei2026DegreeSensitivityLean}. For $d=5$, Wei~\cite{Wei2026DegreeSensitivityLean} formally verified $13 \le B_5 \le 14$. Since $6^{11} = 362{,}797{,}056 < 387{,}420{,}489 = 3^{18}$ and $5^{18} = 3{,}814{,}697{,}265{,}625 < 4{,}049{,}565{,}169{,}664 = 14^{11}$, we have the exact rational separation
 \[
@@ -65,7 +70,7 @@ Denote by $S_k(f) := |\{x\in\{0,1\}^{14} : |x|=k,\; f(x)=1\}|$ the $k$-th Hammin
 Smotrovs and Zaicevs~\cite{SmotrovsZaicevs2026} (crediting I.~Stepanovs for earlier layer-statistic computations) studied layer profiles of $(14,5)$ candidates. Wei~\cite{Wei2026DegreeSensitivityLean} developed Lean~4 Terwilliger PSD machinery proving $B_4=9$ and $B_5\le 14$. Concurrently, Towell~\cite{Towell2026BooleanDegreeSensitivity} investigated integral Walsh--Fourier rigidity ($\sum z_T^2 = 256$) and produced extensive SAT/LRAT exclusions inside the self-dual empty-pair branch ($f(\one-x)=1-f(x)$, $S_2=91$), along with an odd-degree self-dualization lemma (\texttt{selfdualization.md}), while explicitly noting that his program carries no proof-assistant formalization and inherits the initial layer-profile reduction as an un-replayed premise.
 
 \paragraph{Main theorems.}
-Our primary contribution is a self-contained, premise-free, machine-checked structural reduction of~\eqref{eq:norm} from raw Boolean definitions.
+Our primary formally verified contribution is a self-contained, premise-free, three-kernel-checked reduction of~\eqref{eq:norm} from raw Boolean definitions to the pointwise self-dual regime.
 
 \begin{theorem}[Forced Antipode]\label{thm:forced-antipode}
 Every normalized $(14,5)$ Boolean function $f$ satisfies $f(\one) = 1$.
@@ -85,153 +90,161 @@ For every normalized $(14,5)$ Boolean function $f$, with $e = 91 - S_2(f)$, $t =
 \begin{equation}\label{eq:rigidity-id}
   12(e + t) + (a - 1)(a - 2) + R(f) = 30.
 \end{equation}
-Consequently,
-\begin{equation}\label{eq:et-bound}
-  e + t \le 2 \qquad \bigl(\text{equivalently } 89 + S_{13}(f) \le S_2(f)\bigr),
-\end{equation}
-so $S_2(f) \ge 89$, $S_{13}(f) \le 2$, the defect graph $G_f$ belongs to $\{E_{14}, K_2, 2K_2, P_3\}$, and whenever $e+t=2$, $R(f)\le 6$ (at most three non-constant Fourier coefficients depart from the standard ranges $\{1,2\}$ for $|T|=1$, $\{-1,0\}$ for $|T|\in\{2,3\}$, and $\{0,1\}$ for $|T|\in\{4,5\}$).
+Consequently, $e + t \le 2$ (equivalently $89 + S_{13}(f) \le S_2(f)$), so $S_2(f) \ge 89$, $S_{13}(f) \le 2$, and the defect graph $G_f$ belongs to $\{E_{14}, K_2, 2K_2, P_3\}$.
 \end{theorem}
 
-\begin{theorem}[Even-Spectrum Rigidity and Automatic Self-Duality at $S_2=89$]\label{thm:even-rigidity}
+\begin{theorem}[Unconditional Self-Dualization Reduction]\label{thm:full-selfdual}
 For every normalized $(14,5)$ Boolean function $f$:
 \begin{enumerate}
-  \item \textbf{Even-Spectrum Triangle Bound:}
-  \begin{equation}\label{eq:even-tri}
-    16|a| + \mathbf{1}[a>0 \wedge t\ge 1] \le 28 + 6a - 12e - 4t.
-  \end{equation}
-  \item \textbf{Local Antipodal Incidence Bound:} If $t = S_{13}(f) \ge 1$, then
-  \begin{equation}\label{eq:local-inc}
-    16 \le 2A_4 + R(f), \qquad \text{equivalently } a^2 - 5a + 12e + 4t \le 12.
-  \end{equation}
-  \item \textbf{Pure-Algebra $240 \to 29 \to 12$ Collapse:} Inequalities~\eqref{eq:rigidity-id}, \eqref{eq:even-tri}, and~\eqref{eq:local-inc} eliminate $228$ of the $240$ base integer layer profiles, leaving exactly $12$ admissible profiles.
-  \item \textbf{Automatic Pointwise Self-Duality at $S_2=89$:} If $S_2(f) = 89$, then $t=0$, $a=0$ (unique profile $(89,218,258,268)$), and $f$ is automatically pointwise self-dual: $f(\one-x) = 1 - f(x)$ for all $x\in\{0,1\}^{14}$.
-  \item \textbf{Two-Profile Collapse for $S_{13}=2$:} If $S_{13}(f) = 2$, then $S_2(f) = 91$ and $a\in\{0,1\}$, leaving only $(91,231,287,274)$ ($a=1, R\le 6$) and $(91,232,296,310)$ ($a=0, R\le 4$).
+  \item If $S_2(f) = 89$, then $f$ is automatically pointwise self-dual: $f(\one-x) = 1 - f(x)$ for all $x\in\{0,1\}^{14}$.
+  \item Unconditionally, $S_{13}(f) \le 1$ (both $S_{13}=2$ profiles, $(91,232,296,310)$ with $a=0$ and $(91,231,287,274)$ with $a=1$, are impossible).
+  \item Consequently, a normalized $(14,5)$ Boolean function exists if and only if there exists a \emph{pointwise self-dual} normalized $(14,5)$ Boolean function $F$ ($F(\one-x) = 1 - F(x)$ for all $x\in\{0,1\}^{14}$, hence $S_{13}(F) = 0$ and $S_2(F)\in\{89,90,91\}$).
 \end{enumerate}
 \end{theorem}
 
-\begin{proposition}[Elimination of the $(91,232,296,310)$ Profile]\label{prop:p21}
-No normalized $(14,5)$ Boolean function attains the $S_{13}=2, a=0$ profile $(91,232,296,310)$.
-\end{proposition}
-
-Together with our Lean~4 formalization of the odd-degree self-dualization lemma~\cite{Towell2026BooleanDegreeSensitivity} ($S_{13}(f)\le 1 \implies \exists$ self-dual normalized $(14,5)$ function), the sole unclosed non-self-dual obstacle to reducing all of~\eqref{eq:norm} to the three self-dual profiles $S_2\in\{89,90,91\}$ is the single $S_{13}=2, a=1$ profile $(91,231,287,274)$ (which our Reed--Muller audit further pins to exact even spectral energy $E_{\mathrm{even}} = 24$, $R_2 + R_4 = 4$, $R_{\mathrm{odd}} \le 2$).
-
-\section{Integral Walsh--Fourier Representation}
-
-Let $c_U \in \Z$ ($U\subseteq[14]$) denote the M\"obius inversion coefficients of $f$, so $f(x) = \sum_{|U|\le 5} c_U \prod_{i\in U} x_i$. Substituting $x_i = (1 - \chi_i(x))/2$, where $\chi_T(x) := \prod_{i\in T}(-1)^{x_i}$, yields
-\[
-  32\,f(x) = \sum_{|U|\le 5} 2^{5-|U|} c_U \sum_{T\subseteq U} (-1)^{|T|} \chi_T(x).
-\]
-Hence $16\,h(x) = 16(1 - 2f(x)) = \sum_{|T|\le 5} z_T \chi_T(x)$ with explicit integer coefficients
-\[
-  z_T = 16\,\mathbf{1}[T=\emptyset] - (-1)^{|T|} \sum_{\substack{U\supseteq T\\ |U|\le 5}} 2^{5-|U|} c_U \in \Z.
-\]
-Squaring and summing over $\{0,1\}^{14}$ using Walsh orthogonality $\sum_x \chi_S(x)\chi_T(x) = 2^{14}\mathbf{1}[S=T]$ and $h(x)^2 = 1$ gives the exact integer Parseval identity
-\begin{equation}\label{eq:parseval}
-  \sum_{|T|\le 5} z_T^2 = 256.
-\end{equation}
-
-\section{Forced Antipodal Structure}
-
-We briefly summarize the machine-checked proof of Theorem~\ref{thm:forced-antipode} (full certificate data and kernel-checked proofs are in \texttt{lean-m4/DegreeSensitivity/ForcedAntipodeTheorem.lean}). Suppose for contradiction that $f(\one) = 0$.
+\begin{theorem}[Self-Dual Local Incidence and $2$-Adic Homology]\label{thm:sd-homology}
+Let $f$ be a pointwise self-dual normalized $(14,5)$ Boolean function ($f(\one-x)=1-f(x)$). Then $z_T = 0$ for all even $|T|$, $R(f) = 28 - 12e(f)$, and:
 \begin{enumerate}
-  \item \textbf{Exact Layer Locking (Rational Farkas Certificates 1A--2B):} Formulating the symmetrized bivariate Terwilliger LP in the binomial basis, two verified rational Farkas certificates force $S_2(f)=91$ and $S_{13}(f)=0$; two further certificates then lock $S_3(f)=224$, which via $\Delta^6 p(k) = 0$ uniquely fixes all $15$ layer counts.
-  \item \textbf{Rigidity Moment Inequality (Rational PSD Certificate 3):} Five explicit integer vectors in the Terwilliger PSD blocks certify $m(3,3,2) - m(3,4,3) < 6161/48048$. Combining this with exact double-counting identities yields
+  \item \textbf{$2$-Adic Divisibility and $\F_2$-Cycle Condition:} For every $U\subseteq[14]$ with $1\le |U|\le 5$,
   \[
-    \sum_{|P|=2} (d_P - 7)(d_P - 8) + 3\sum_{|Q|=4} (2f(Q) - q_Q + 2)^2 < 1,
+    \sum_{T\supseteq U} z_T = (-1)^{|U|+1} 2^{5-|U|} c_U \equiv 0 \pmod{2^{5-|U|}}.
   \]
-  where $d_P$ counts weight-$3$ true inputs containing $P$ and $q_Q$ counts weight-$3$ true inputs inside $Q$. By integrality, $d_P \in \{7,8\}$ for every pair $P$ and $q_Q = 2 + 2f(Q)$ for every quadruple $Q$.
-  \item \textbf{Link-Graph Obstruction:} Fix coordinate $13$ and define a $13$-vertex graph $H$ on $\{0,\dots,12\}$ with $\{u,v\}\in E(H) \iff f(e_u+e_v+e_{13}) = 0$. The rigidity equations imply that every vertex of $H$ has degree $12 - d_{\{u,13\}} \in \{4,5\}$, while $q_{\{u,v,w,13\}} \in \{2,4\}$ forbids both triangles ($q_Q=0$) and induced $2K_2$ (checked via a second quadruple or degree-sum exhaustion). A finite kernel-verified case analysis (\texttt{ForcedAntipodeGraph.lean}) proves that no $13$-vertex triangle-free, induced-$2K_2$-free graph has all degrees in $\{4,5\}$.
+  In particular, for every $4$-set $U$, $\sum_{k\notin U} z_{U\cup\{k\}} \equiv 0 \pmod 2$, so the odd quintic support forms a $4$-cycle $\partial_4 C = 0$ over $\F_2$.
+  \item \textbf{Local Vertex and Pair Incidence:} Writing $p_i = z_{\{i\}}$, $U_i = \sum_{|T|=3,\,i\in T} z_T$, $V_i = \sum_{|T|=5,\,i\in T} z_T$, and $\delta_i = \deg_{G_f}(i)$,
+  \[
+    p_i + U_i + V_i = 16, \qquad V_i = 36 + 4\delta_i + p_i, \qquad U_i = -20 - 4\delta_i - 2p_i,
+  \]
+  and for every pair $i\ne j$, $\sum_{T\supseteq\{i,j\}} z_T = 8 + 8\,\mathbf{1}[\{i,j\}\in E_f]$.
 \end{enumerate}
+\end{theorem}
 
-\section{Antipodal Spectral Rigidity Identity}
+All four theorems above are formally verified in Lean~4 without unproved premises (Table~\ref{tab:lean}). Pushing Theorem~\ref{thm:sd-homology} further into the self-dual regime yields an exact $7$-manifold link classification and \texttt{VeriPB}-certified exclusions (Section~\ref{sec:manifolds}).
 
-\begin{proof}[Proof of Theorem~\ref{thm:rigidity}]
-Evaluating $16\,h(x) = \sum_{|T|\le 5} z_T \chi_T(x)$ at five point sets---$x=0$, all $14$ unit vectors $e_i$, all $182$ ordered pairs $e_i+e_k$ ($i\ne k$), the antipode $x=\one$ (using Theorem~\ref{thm:forced-antipode}, $h(\one)=-1$), and all $14$ weight-$13$ vectors $\one\oplus e_i$---yields five exact linear identities for $A_j = \sum_{|T|=j} z_T$:
+\section{Integral Walsh--Fourier Representation and Forced Antipode}
+
+Let $c_U \in \Z$ ($U\subseteq[14]$) denote the M\"obius inversion coefficients of $f$, so $f(x) = \sum_{|U|\le 5} c_U \prod_{i\in U} x_i$. Substituting $x_i = (1 - \chi_i(x))/2$, where $\chi_T(x) := \prod_{i\in T}(-1)^{x_i}$, yields $16\,h(x) = \sum_{|T|\le 5} z_T \chi_T(x)$ with explicit integer coefficients
 \[
-\begin{aligned}
-  \sum_{j=0}^5 A_j &= 16, &
-  \sum_{j=0}^5 (14-2j)A_j &= -224, &
-  \sum_{j=0}^5 (182-56j+4j^2)A_j &= 64e - 2912, \\
-  \sum_{j=0}^5 (-1)^j A_j &= -16, &
-  \sum_{j=0}^5 (-1)^j(14-2j)A_j &= 224 - 32t.
-\end{aligned}
+  z_T = 16\,\mathbf{1}[T=\emptyset] - (-1)^{|T|} \sum_{\substack{U\supseteq T\\ |U|\le 5}} 2^{5-|U|} c_U \in \Z, \qquad \sum_{|T|\le 5} z_T^2 = 256.
 \]
-Solving for $A_1,\dots,A_5$ in terms of $a = A_0$, $e$, and $t$ gives:
+Conversely, expanding $\chi_T(x) = \prod_{i\in T}(1-2x_i) = \sum_{U\subseteq T}(-2)^{|U|}\prod_{i\in U} x_i$ equates the coefficient of $\prod_{i\in U} x_i$ in $16(1-2f(x))$ for every nonempty $U$:
+\[
+  (-2)^{|U|} \sum_{T\supseteq U} z_T = -32\,c_U \implies \sum_{T\supseteq U} z_T = (-1)^{|U|+1} 2^{5-|U|} c_U \equiv 0 \pmod{2^{5-|U|}},
+\]
+which proves Theorem~\ref{thm:sd-homology}(1) directly (\texttt{SelfDualHomology.lean}).
+
+\paragraph{Proof overview of Theorem~\ref{thm:forced-antipode}.}
+Assuming $f(\one)=0$, four rational Farkas certificates on the symmetrized bivariate Terwilliger LP force $S_2(f)=91$, $S_{13}(f)=0$, and $S_3(f)=224$, locking all $15$ layer counts. A rational PSD certificate (five integer vectors in the Terwilliger PSD blocks) proves $m(3,3,2) - m(3,4,3) < 6161/48048$, which combines with exact double counting to force
+\[
+  \sum_{|P|=2} (d_P - 7)(d_P - 8) + 3\sum_{|Q|=4} (2f(Q) - q_Q + 2)^2 < 1.
+\]
+By integrality, fixing coordinate $13$ defines a $13$-vertex graph $H$ ($\{u,v\}\in E(H) \iff f(e_u+e_v+e_{13})=0$) with all degrees in $\{4,5\}$ that is both triangle-free and induced-$2K_2$-free; a kernel-checked exhaustion (\texttt{ForcedAntipodeGraph.lean}) proves no such graph exists.
+
+\section{Antipodal Spectral Rigidity and Even-Spectrum Bounds}
+
+Evaluating $16\,h(x) = \sum_{|T|\le 5} z_T \chi_T(x)$ at $x=0$, all $14$ unit vectors $e_i$, all $182$ ordered pairs $e_i+e_k$, $x=\one$ (using Theorem~\ref{thm:forced-antipode}), and all $14$ vectors $\one\oplus e_i$ solves $A_1,\dots,A_5$ uniquely in terms of $a = A_0$, $e$, and $t$:
 \begin{equation}\label{eq:Aj}
 \begin{aligned}
   A_1 &= 16 - a + 2e + 2t, &\quad A_2 &= -2a - 4t, &\quad A_3 &= -104 + 2a - 4e, \\
   A_4 &= a + 4t, &\quad A_5 &= 104 - a + 2e - 2t.
 \end{aligned}
 \end{equation}
-Expanding the nonnegative integer slack~\eqref{eq:slack} and adding $(a-1)(a-2) = a^2 - 3a + 2$ using Parseval~\eqref{eq:parseval} yields
-\[
-  (a-1)(a-2) + R(f) = 256 + 2 + 28 - 3a - 3A_1 + A_2 + A_3 - A_4 - A_5.
-\]
-Substituting~\eqref{eq:Aj} simplifies the right-hand side identically to $30 - 12(e+t)$, proving~\eqref{eq:rigidity-id}. Since $(a-1)(a-2)\ge 0$ and $R(f)\ge 0$ for all $a, z_T\in\Z$, we obtain $12(e+t)\le 30$, hence $e+t\le 2$. When $e+t=2$, $R(f) = 6 - (a-1)(a-2)\le 6$; each integer coefficient outside the standard ranges contributes at least $2$ to $R(f)$, so at most three non-constant coefficients can be anomalous.
-\end{proof}
-
-\section{Even-Spectrum Rigidity, Automatic Self-Duality, and the $S_{13}=2$ Profiles}
+Expanding $(a-1)(a-2) + R(f)$ via Parseval gives $256 + 30 - 3a - 3A_1 + A_2 + A_3 - A_4 - A_5 = 30 - 12(e+t)$, proving Theorem~\ref{thm:rigidity}.
 
 Define the scaled complement-even part
 \[
-  E(x) := 8\bigl(h(x) + h(\one-x)\bigr) = 16\bigl(1 - f(x) - f(\one-x)\bigr) = \sum_{|T|\in\{0,2,4\}} z_T \chi_T(x).
+  E(x) := 16\bigl(1 - f(x) - f(\one-x)\bigr) = \sum_{|T|\in\{0,2,4\}} z_T \chi_T(x) \in \{-16,0,16\},
 \]
-Notice that $E(x)\in\{-16, 0, +16\}$ for every $x\in\{0,1\}^{14}$, and write $E_{\mathrm{even}} := \sum_{|T|\in\{0,2,4\}} z_T^2$.
-
-\begin{proof}[Proof of Theorem~\ref{thm:even-rigidity}]
-By~\eqref{eq:Aj} and~\eqref{eq:rigidity-id}, writing $R_{\mathrm{even}} = R_2 + R_4 \le R(f)$, the even spectral energy satisfies
+with even spectral energy $E_{\mathrm{even}} := \sum_{|T|\in\{0,2,4\}} z_T^2$. By~\eqref{eq:Aj} and~\eqref{eq:rigidity-id},
 \begin{equation}\label{eq:E-even-ub}
-  E_{\mathrm{even}} = a^2 - A_2 + A_4 + R_{\mathrm{even}} = a^2 + 3a + 8t + R_{\mathrm{even}} \le 28 + 6a - 12e - 4t,
+  E_{\mathrm{even}} = a^2 + 3a + 8t + R_{\mathrm{even}} \le 28 + 6a - 12e - 4t,
 \end{equation}
-where the quadratic $a^2$ terms cancel identically!
+where $R_{\mathrm{even}} = R_2 + R_4 \le R(f)$. Pointwise $E(x)^2 \ge \pm 16 E(x)$ (strict at $x=e_{i_0}$ when $t\ge 1$) yields the \emph{Even-Spectrum Triangle Bound} $16|a| + \mathbf{1}[a>0\wedge t\ge 1] \le 28 + 6a - 12e - 4t$. Together with the \emph{Local Antipodal Incidence Bound} $16 \le 2A_4 + R(f)$ (for $t\ge 1$), this compresses the $240$ base integer profiles purely algebraically to $12$:
+\begin{itemize}
+  \item At $S_2=89$ ($e=2$): $t=0$, $a=0$, and $E_{\mathrm{even}}\le 4 < 16$. Since any nonzero degree-$\le 4$ integer Walsh polynomial on $14$ bits has $|\supp(E)|\ge 2^{14-4} = 1024$ (hence $E_{\mathrm{even}}\ge 16$), $E\equiv 0$ pointwise (Theorem~\ref{thm:full-selfdual}(1)).
+  \item At $S_{13}=2$ ($t=2$): $e=0$ ($S_2=91$) and $a\in\{0,1\}$, leaving only two profiles:
+    \begin{itemize}
+      \item \textbf{P21 ($a=0$):} $E_{\mathrm{even}} = 16 + R_{\mathrm{even}} \in \{16, 18, 20\}$, so $|\supp(g)| = 64 E_{\mathrm{even}} \in \{1024, 1152, 1280\}$.
+      \item \textbf{P19 ($a=1$):} $E_{\mathrm{even}} = 20 + R_{\mathrm{even}} \in \{20, 22, 24, 26\}$, so $|\supp(g)| = 64 E_{\mathrm{even}} \in \{1280, 1408, 1536, 1664\}$.
+    \end{itemize}
+\end{itemize}
 
-\emph{(1) Even-Spectrum Triangle Bound.} Because $E(x)\in\{-16,0,16\}$, we have $E(x)^2 \ge \pm 16 E(x)$ pointwise. Summing over $x\in\{0,1\}^{14}$ and dividing by $2^{14}$ via Parseval ($\sum_x E(x)^2 = 2^{14}E_{\mathrm{even}}$, $\sum_x E(x) = 2^{14}a$) yields $E_{\mathrm{even}} \ge 16|a|$. Moreover, if $t\ge 1$, there exists $i_0$ with $f(\one\oplus e_{i_0})=1$, so $E(e_{i_0}) = 16(1 - 1 - 1) = -16$, giving $E(e_{i_0})^2 - 16 E(e_{i_0}) = 512 > 0$. Since $2^{14}(E_{\mathrm{even}} - 16a) \ge 512 > 0$ and $E_{\mathrm{even}} - 16a\in\Z$, we obtain $E_{\mathrm{even}} \ge 16a + 1$. Combining with~\eqref{eq:E-even-ub} proves~\eqref{eq:even-tri}.
+\section{Self-Contained Kasami--Tokura Dichotomy and Elimination of $S_{13}=2$}
 
-\emph{(2) Local Antipodal Incidence Bound.} When $f(\one\oplus e_{i_0})=1$, evaluating $E(e_{i_0}) = -16$ gives
-\[
-  A_0 + A_2 + A_4 - 2\bigl(D_2(i_0) + D_4(i_0)\bigr) = -16,
-\]
-where $D_j(i_0) = \sum_{|T|=j,\, i_0\in T} z_T$. Since $A_0 + A_2 + A_4 = 0$ identically by~\eqref{eq:Aj}, we get $D_2(i_0) + D_4(i_0) = 8$. Using the integer inequalities $2z \le z(z+1)$ and $-2z \le z(z-1)$ for all $z\in\Z$, we have $2D_2(i_0)\le R_2$ and $2(D_4(i_0) - A_4) = \sum_{|Q|=4,\, i_0\notin Q}(-2z_Q) \le R_4$. Adding yields $16 \le 2A_4 + R_2 + R_4 \le 2A_4 + R(f)$.
+Let $g(x) := E(x)/16 = 1 - f(x) - f(\one-x)\in\{-1,0,1\}$. Since $g$ has integer M\"obius coefficients of degree $\le 4$, its mod-$2$ reduction $\bar{g}$ lies in the Reed--Muller code $\mathrm{RM}(4,14)$ with Hamming weight $\mathrm{wt}(\bar{g}) = |\supp(g)| = 64\,E_{\mathrm{even}}$.
 
-\emph{(3)--(5) Consequences.} Substituting~\eqref{eq:even-tri} and~\eqref{eq:local-inc} into the $29$ profiles surviving~\eqref{eq:rigidity-id} eliminates $17$ profiles directly ($16$ by~\eqref{eq:even-tri} and $(90,225,S_{13}=1,a=0)$ by~\eqref{eq:local-inc}), leaving $12$ profiles. When $S_2=89$ ($e=2$), \eqref{eq:et-bound} forces $t=0$, \eqref{eq:even-tri} forces $a=0$, and~\eqref{eq:E-even-ub} forces $E_{\mathrm{even}} \le 4$. By the Walsh--Schwartz--Zippel support bound (proved in Lean~4 by induction on $n$ for arbitrary integer Walsh polynomials of degree $\le d$), any nonzero degree-$\le 4$ polynomial on $14$ bits has support size $\ge 2^{14-4} = 1024$; since each support point of $E$ contributes $(\pm 16)^2 = 256$ to $\sum_x E(x)^2 = 2^{14} E_{\mathrm{even}}$, a nonzero $E$ requires $E_{\mathrm{even}} \ge 16$, contradicting $E_{\mathrm{even}} \le 4$. Hence $E\equiv 0$, i.e., $f(\one-x) = 1 - f(x)$ pointwise. Finally, when $t=2$, \eqref{eq:et-bound} forces $e=0$ ($S_2=91$) and~\eqref{eq:even-tri} forces $a\in\{0,1\}$.
+\begin{theorem}[Self-Contained Kasami--Tokura Low-Weight Dichotomy~\cite{KasamiTokura1970}]\label{thm:kt}
+Let $h : \F_2^n \to \F_2$ lie in $\mathrm{RM}(r,n)$ ($r \le n$) with $0 < \mathrm{wt}(h) < \frac{7}{4}\cdot 2^{n-r}$. Then:
+\begin{enumerate}
+  \item $\mathrm{wt}(h) \in \{2^{n-r},\; \frac{3}{2}\cdot 2^{n-r}\}$.
+  \item If $\mathrm{wt}(h) = \frac{3}{2}\cdot 2^{n-r}$ and $r \ge 2$, then there exists an affine subspace $H \subseteq \F_2^n$ of codimension $2$ such that $\supp(h) \subseteq H$.
+\end{enumerate}
+\end{theorem}
+
+\paragraph{Elementary coordinate-free proof (formalized in \texttt{KasamiTokuraRM.lean}).}
+We prove Theorem~\ref{thm:kt} directly in Lean~4 by induction on $n$ without external coding-theory libraries. For $r=0,1$, $\mathrm{wt}(h)\in\{0,2^{n-1},2^n\}$; for $r=2$, a $1$-line directional-derivative identity gives $\mathrm{wt}(h) = 2^{n-2} + 2\mathrm{wt}(h')$ on a hyperplane slice where $h$ drops to degree $1$. For $r\ge 3$ and $n > r$, any nonzero $h\in\mathrm{RM}(r,n)$ admits a nonzero iterated $(r-2)$-fold directional derivative $D_{v_1}\cdots D_{v_{r-2}} h$ of degree $2$, providing a hyperplane $x_i = b$ on which $\deg$ drops or both slices are nonzero; splitting on whether one slice vanishes (lifting a codimension-$2$ affine container directly) or both slices are nonzero (bounding the minimum slice weight via induction and factoring into two subcases) yields both conclusions simultaneously.
+
+\begin{proof}[Proof of Theorem~\ref{thm:full-selfdual}(2)--(3)]
+Applying Theorem~\ref{thm:kt} to $\bar{g}\in\mathrm{RM}(4,14)$ ($2^{14-4}=1024$, $\frac{7}{4}\cdot 1024 = 1792$) immediately pins the two $S_{13}=2$ profiles:
+\begin{itemize}
+  \item \textbf{Elimination of P21 ($a=0$):} Since $\mathrm{wt}(\bar{g})\in\{1024,1152,1280\}$, Theorem~\ref{thm:kt}(1) forces $\mathrm{wt}(\bar{g}) = 1024$, hence $E_{\mathrm{even}}=16$ and $R_2 = R_4 = 0$. Letting $u\ne v$ be the two coordinates with $f(\one\oplus e_u)=f(\one\oplus e_v)=1$, $D_2(u)+D_4(u)=8$ forces all $8$ positive quartics to have the form $\{u,v\}\cup e_r$ and all $8$ negative pairs to equal $\{e_1,\dots,e_8\}$, factoring $E(x) = (\chi_u(x)\chi_v(x)-1)\sum_{r=1}^8 \chi_{e_r}(x)$. Evaluating at $e_u+e_w$ ($w\notin\{u,v\}$) forces every vertex degree in the $8$-edge simple graph $H = ([14]\setminus\{u,v\},\{e_r\})$ to lie in $\{0,4,8\}$, which is impossible ($d_w=8$ forces $\sum d \ge 40 > 16$, while all nonzero degrees $4$ forces $4$ vertices of degree $4$ in a simple graph).
+  \item \textbf{Elimination of P19 ($a=1$):} Since $\mathrm{wt}(\bar{g})\in\{1280,1408,1536,1664\}$, Theorem~\ref{thm:kt}(1)--(2) forces $\mathrm{wt}(\bar{g})=1536$ ($E_{\mathrm{even}}=24$, $R_{\mathrm{even}}=4$) and $\supp(g)\subseteq H$ for a codimension-$2$ affine subspace $H\subseteq\F_2^{14}$ with $2$-dimensional normal subspace $L$ ($|L|=4$) and sign character $\varepsilon:L\to\{\pm 1\}$ satisfying $z_{T\triangle\ell} = \varepsilon(\ell)z_T$ for all $\ell\in L$. Since $z_\emptyset = 1$ and any coset with $|z_T|\ge 2$ would contribute $\ge 8 > 4$ to $R_{\mathrm{even}}$, all nonzero $z_T$ are $\pm 1$, and $\supp(\widehat{g})$ consists of exactly $6$ $L$-cosets (including $L$ itself).
+  \begin{itemize}
+    \item If $0\in H$, then $\varepsilon\equiv +1$, $g(0)=0$ forces $3$ positive and $3$ negative cosets, and the number $k\in\{0,1,2\}$ of weight-$2$ vectors in $L$ satisfies $2k\le 4$. Elementary set-intersection bounds show that each negative coset has at most $2$ weight-$2$ elements when $k=0$ (forcing $R_{\mathrm{even}}\ge 12$), at most $3$ when $k=1$ (forcing $R_{\mathrm{even}}\ge 2+6=8$), and at most $1$ all-weight-$2$ coset exists globally when $k=2$ (contradicting $3$ needed negative cosets with zero remaining slack).
+    \item If $0\notin H$, then $\varepsilon$ has two $+1$ and two $-1$ values, and the two points $e_u, e_v\in H$ ($g(e_u)=g(e_v)=-1$) force $\{u,v\}\subseteq\ell$ whenever $\varepsilon(\ell)=-1$ and $\{u,v\}\cap\ell=\emptyset$ whenever $\varepsilon(\ell)=+1$. Under $R_{\mathrm{even}}=4$, $L$ itself consumes all $4$ slack units and falls into two types: Type~A ($L=\{\emptyset, Q, A, Q\cup A\}$ with $Q=\{u,v\}$, $|A|=2$), where the $5$ remaining standard cosets determine $5$ distinct coordinates $X$ disjoint from $Q\cup A$ and factor $16g = (1-\chi_Q)(1+\chi_A)(1-\chi_a\sum_{x\in X}\chi_x)$, giving $g = -1/2\notin\{-1,0,1\}$ on $H$ when $\chi_a=1,\sum_{x\in X}\chi_x=3$; or Type~B ($L=\{\emptyset, Q\cup A, Q\cup B, A\cup B\}$ with $|A|=|B|=2$ pairwise disjoint), where any standard coset must contain $2$ of the $4$ cross-edges between $A$ and $B$, allowing at most $2 < 5$ non-trivial cosets.
+  \end{itemize}
+\end{itemize}
+Thus $S_{13}(f)\le 1$ holds unconditionally. Applying our formalized version of Towell's odd-degree self-dualization construction~\cite{Towell2026BooleanDegreeSensitivity} completes Theorem~\ref{thm:full-selfdual}(3).
 \end{proof}
 
-\begin{proof}[Proof of Proposition~\ref{prop:p21}]
-Assume $f$ attains $(91,232,296,310)$, so $e=0, t=2, a=0, A_2=-8, A_4=8$, and $R(f)\le 4$. Set $g(x) := E(x)/16 = 1 - f(x) - f(\one-x)\in\{-1,0,1\}$. Because $g$ has integer M\"obius coefficients of degree $\le 4$, its mod-$2$ reduction $\bar{g}\in\mathrm{RM}(4,14)$ satisfies $\mathrm{wt}(\bar{g}) = |\supp(g)| = 64\,E_{\mathrm{even}}$. Since $R_{\mathrm{even}}\in\{0,2,4\}$, $E_{\mathrm{even}} = 16 + R_{\mathrm{even}} \in \{16,18,20\}$, so $\mathrm{wt}(\bar{g})\in\{1024, 1152, 1280\}$. By the Kasami--Tokura weight classification of $\mathrm{RM}(r,m)$ below $2\cdot 2^{m-r}$~\cite{KasamiTokura1970}, the only nonzero weight of $\mathrm{RM}(4,14)$ strictly below $1536$ is $1024$. Thus $E_{\mathrm{even}}=16$ and $R_2 = R_4 = 0$: every $z_P\in\{-1,0\}$ ($8$ pairs of $-1$) and every $z_Q\in\{0,1\}$ ($8$ quartics of $+1$).
+\section{Self-Dual $7$-Manifold Link Classification and VeriPB-Certified Exclusions}\label{sec:manifolds}
 
-Let $u\ne v$ be the two coordinates with $f(\one\oplus e_u)=f(\one\oplus e_v)=1$. Since $D_2(u)\le 0$ and $D_4(u)\le A_4 = 8$, the identity $D_2(u)+D_4(u)=8$ forces $D_2(u)=0$ and $D_4(u)=8$; identically $D_2(v)=0$ and $D_4(v)=8$. Thus all $8$ positive quartics take the form $\{u,v\}\cup e_r$ ($r=1,\dots,8$) for eight distinct pairs $e_r\subset [14]\setminus\{u,v\}$, and all $8$ negative pairs avoid $\{u,v\}$. Moreover, for any pair $\{w,w'\}\subset [14]\setminus\{u,v\}$, evaluating $E(e_w+e_{w'})$ using $f(e_w+e_{w'})=1$ and $A_0+A_2+A_4=0$ gives
+Let $f$ be a pointwise self-dual normalized $(14,5)$ Boolean function, and suppose $i\in[14]$ is an \emph{anomaly-free isolated coordinate} ($\delta_i = 0$ and every odd coefficient containing $i$ lies in its standard range: $p_i\in\{1,2\}$, $b_{\{j,k\}} := -z_{\{i,j,k\}}\in\{0,1\}$, $x_{\{a,b,c,d\}} := z_{\{i,a,b,c,d\}}\in\{0,1\}$ on $V_i := [14]\setminus\{i\}$). Evaluating the exact $3$-set and $4$-set M\"obius formulas of Theorem~\ref{thm:sd-homology} yields, for every pair $\{j,k\}\subset V_i$ and triple $\{a,b,c\}\subset V_i$,
 \[
-  z_{\{w,w'\}} + \sum_{|Q|=4,\;\{w,w'\}\subseteq Q} z_Q = -4\,f(\one\oplus e_w\oplus e_{w'}) \in \{0,-4\}.
+  d_{\{j,k\}} - b_{\{j,k\}} = 4 f(e_i+e_j+e_k) + 4\,\mathbf{1}[\{j,k\}\in E_f],
 \]
-For each $e_r$, the quartic sum equals $+1$, forcing $z_{e_r} = -1$. Hence the $8$ negative pairs coincide exactly with $\{e_1,\dots,e_8\}$, factoring $E(x)$ as
 \[
-  E(x) = \bigl(\chi_u(x)\chi_v(x) - 1\bigr)\sum_{r=1}^8 \chi_{e_r}(x).
+  d_{\{a,b,c\}} = -6 + 2\,|E_f \cap \tbinom{\{a,b,c\}}{2}| + 2(t_{ab}+t_{ac}+t_{bc}) + 2(s_0+s_1),
 \]
-Evaluating at $x = e_u + e_w$ ($w\notin\{u,v\}$), where $\chi_u(x)\chi_v(x) = -1$, yields $-2(8 - 2d_w)\in\{-16,0,16\}$, where $d_w$ is the degree of $w$ in the $8$-edge simple graph $H = ([14]\setminus\{u,v\}, \{e_1,\dots,e_8\})$. Thus $d_w\in\{0,4,8\}$ for every vertex $w$. No vertex can have $d_w=8$ (else its $8$ neighbors would have degree $\ge 4$, giving $\sum d_w \ge 40 > 16$). Hence every nonzero degree is $4$, forcing $16/4 = 4$ vertices of degree $4$, impossible in a simple graph.
+where $t_{uv} = f(e_i+e_u+e_v)\in\{0,1\}$, $s_0+s_1 = 1 + f(e_a+e_b+e_c) - f(e_i+e_a+e_b+e_c)\in\{0,1,2\}$, and $d_S := \sum_{q\supseteq S} x_q$.
+
+\begin{proposition}[Triple-Degree Cutoff and $7$-Manifold Link Classification]\label{prop:7manifolds}
+Suppose $G_f$ is triangle-free (automatic since $|E_f|\le 2$) and $i\in[14]$ is an anomaly-free isolated coordinate. Then:
+\begin{enumerate}
+  \item Every triple $\{a,b,c\}\subset V_i$ satisfies $d_{\{a,b,c\}} \in \{0,2\}$ ($d_{\{a,b,c\}}\le 2$).
+  \item For every isolated vertex $j\in V_i$ ($\delta_j = 0$), its active link $\mathcal{L}_j := \{q\setminus\{j\} : j\in q,\; x_q=1\}$ (restricted to its non-isolated vertices) is a closed simplicial $2$-manifold without boundary, with all vertex degrees in $\{4,5\}$ and Euler characteristic $\chi(\mathcal{L}_j) = +2$.
+  \item Up to simplicial isomorphism, $\mathcal{L}_j$ is one of \emph{exactly seven} closed $2$-manifolds: the six connected triangulated $2$-spheres with $v\in\{6,7,8,9,10,12\}$ ($v=11$ is impossible), or the unique disconnected union $K_6 \sqcup K_6 \cong \R P^2 \sqcup \R P^2$ ($v=12$, $\chi = 1 + 1 = +2$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof sketch]
+(1) Since $G_f$ is triangle-free, every triple $\{a,b,c\}$ contains a non-defect pair $\{a,b\}$, so $d_{\{a,b\}} = 4t_{ab}+b_{ab}\le 5$. If $d_{\{a,b,c\}} \ge 4$, let $w_1,\dots,w_k$ ($k\ge 4$) be the active fourth vertices; by $\partial_4 C = 0 \pmod 2$, each triple $\{a,b,w_r\}$ lies in at least one other active quad $\{a,b,w_r,u_r\}$ ($u_r\ne c$), contributing at least $\lceil k/2\rceil \ge 2$ additional quads through $\{a,b\}$ and forcing $d_{\{a,b\}} \ge 6$, contradiction. (2) Every edge of $\mathcal{L}_j$ lies in $d_{\{j,u,w\}} = 2$ triangles, and every vertex has degree $d_{\{j,u\}}\in\{4,5\} < 6$ (forbidding pinch points of two cycles of length $\ge 3$). Letting $n_4, n_5$ count degree-$4$ and degree-$5$ vertices, $F = \deg_X(j) = 8 + \deg_B(j) = 8 + n_5$ and $3F = 4n_4 + 5n_5$ give $2n_4 + n_5 = 12$ and $6\chi(\mathcal{L}_j) = 2n_4 + n_5 = 12$, so $\chi(\mathcal{L}_j) = +2$. (3) Every component $C$ has $6\chi(C) = 2n_4(C) + n_5(C) \ge |V(C)| > 0$, so either one component has $\chi=2$ (yielding the six known degree-$\{4,5\}$ triangulated $2$-spheres) or two components each have $\chi=1$ ($2n_4(C)+n_5(C)=6$ with simple $1$-skeleton and min degree $\ge 4$, uniquely forcing $n_4=0, n_5=6$, i.e., the hemicosahedron $K_6\cong\R P^2$ on each component).
 \end{proof}
 
-\begin{remark}[Status of the remaining $S_{13}=2, a=1$ profile]
-Applying the same Kasami--Tokura argument to $(91,231,287,274)$ ($a=1, R\le 6$) gives $E_{\mathrm{even}} = 20 + R_{\mathrm{even}} \in \{20,22,24,26\}$, so $\mathrm{wt}(\bar{g})\in\{1280,1408,1536,1664\}$, uniquely pinning $\mathrm{wt}(\bar{g})=1536$, $E_{\mathrm{even}}=24$, $R_2+R_4=4$, and $R_{\mathrm{odd}}\le 2$. Closing this last $S_{13}=2$ profile remains open in our independent formal chain.
-\end{remark}
+Encoding the exact equations above as pseudo-Boolean instances (\texttt{.opb}) and solving with \texttt{RoundingSat}~\cite{ElffersNordstrom2018} with independent proof checking by \texttt{VeriPB}~3.0.2~\cite{BogaertsGochtMcCreeshNordstrom2023} yields two complete certified exclusions (\texttt{M2\_CERTIFIED}):
+\begin{itemize}
+  \item \textbf{$E_{14}$ ($S_2=91$) Anomaly-Covering Theorem:} All $14$ complete instances ($7$ closed $2$-manifold links $\times$ $p_i\in\{1,2\}$) are independently certified \texttt{s VERIFIED UNSATISFIABLE} by \texttt{VeriPB}~3.0.2 ($57\text{s}$ wall-clock). Consequently, on the empty-defect-graph branch $S_2=91$, \emph{every one of the $14$ coordinates must be covered by at least one anomalous odd Fourier coefficient}.
+  \item \textbf{Complete Elimination of $S_2=89, P_3$:} On $S_2=89$, $R(f)=4$ forces \emph{exactly two} anomalous odd Fourier coefficients covering at most $10$ coordinates, leaving $\ge 4$ anomaly-free coordinates. Since $P_3$ has only $3$ defect vertices, at least one anomaly-free coordinate is isolated ($\delta_i=0$). Modulo $\mathrm{Aut}(\mathcal{L}_0)\times S_{12-v_L}$, the $P_3$ placements across all $7$ closed $2$-manifold links partition into exactly $189$ orbits ($10+24+48+45+49+9+4$). All $189/189$ instances are independently certified \texttt{s VERIFIED UNSATISFIABLE} by \texttt{VeriPB}~3.0.2 ($2\text{m}\,54\text{s}$ wall-clock, $0$ timeouts), completely eliminating the $S_2=89, P_3$ branch.
+  \item \textbf{Complete Elimination of $S_2=89, 2K_2$ (Cases~A and~B) $\implies S_2(f)\ge 90$:} For $G_f = 2K_2$ ($4$ defect vertices, $10$ isolated vertices), the $\ge 4$ anomaly-free coordinates yield two exhaustive cases:
+    \begin{itemize}
+      \item \emph{Case~A ($\ge 1$ isolated anomaly-free coordinate, $\delta_i=0$):} Across all $7$ closed $2$-manifold links, $2K_2$ placements partition into $337$ orbits ($13+32+81+82+99+24+6$). All $337/337$ instances are certified \texttt{s VERIFIED UNSATISFIABLE} by \texttt{VeriPB}~3.0.2 ($0$ timeouts).
+      \item \emph{Case~B (no isolated anomaly-free coordinate):} The two anomalous odd coefficients must be disjoint $5$-sets partitioning the $10$ isolated vertices, so all $4$ defect vertices are anomaly-free. Choosing defect vertex $i=d_1$ ($\delta_i=1$, defect neighbor $w^*$, remote defect edge $e^*=\{d_3,d_4\}$), double-counting $\sum_{u\ne w^*} d_{u,w^*} = 3(16+\deg_B(w^*)) = 48 + 4\sum_{u\ne w^*} t_{u,w^*} + \deg_B(w^*)$ gives the exact identity $2\sum_{u\ne w^*} t_{u,w^*} = \deg_B(w^*) \le 12$, guaranteeing at least $10-6=4$ isolated vertices with $t_{u,w^*}=0$. Fixing one such vertex $0$ again forces $\mathcal{L}_0$ into the exact same $7$ closed $2$-manifolds with $w^*\in V(\mathcal{L}_0)$, yielding $150$ orbits ($6+17+38+36+40+9+4$). Of these, $126/150$ are directly certified \texttt{s VERIFIED UNSATISFIABLE}; the remaining $24$ orbits (all in $v\in\{8,9\}$) admit spurious degree-$4$ derivative assignments that violate ternary Booleanity $\Delta_{d_1}h(1_S)\in\{-1,0,1\}$ at Hamming weight~$5$ ($16\Delta_{d_1}h\in\{-32,-48\}$). Adding the exact $35$-variable sparse weight-$5$ M\"obius bounds
+      \[
+        -\sum_{q\subset S} x_q + \sum_{T\subset S}(s_{0,T}+s_{1,T}) + 2\sum_{P\subset S} t_P - 26 + 3\,\mathbf{1}_{w^*\in S} + 2\,\mathbf{1}_{e^*\subseteq S} \in \{-1,0,1\}
+      \]
+      for all $\binom{13}{5}=1{,}287$ $5$-sets $S$ (cross-checked bit-for-bit against exact FWHT with $0$ mismatches) certifies all $24/24$ remaining orbits \texttt{s VERIFIED UNSATISFIABLE} by \texttt{VeriPB}~3.0.2 ($1\text{m}\,27\text{s}$).
+    \end{itemize}
+    Combining $P_3$ ($189$) with $2K_2$ Cases~A ($337$) and~B ($150$) yields $676/676$ certified refutations eliminating $S_2=89$ completely ($S_2(f)\ge 90$, \texttt{M2\_CERTIFIED}).
+\end{itemize}
 
-\section{Weighted Composition Analysis at Degree Five}
+\section{Weighted Composition Analysis (Degree $5$ and Higher)}
 
-We also audited all $4{,}342$ non-trivial degree-five weighted composition outer configurations $F(g_1,\dots,g_m)$ with sensitivity $\ge 14$. Earlier exact LP/MILP screening eliminated $4{,}341$ configurations, leaving only the single weight vector $w=(2,1^{11})$ ($m=12$, one quadratic gadget $g_1$ of sensitivity $3$ plus $11$ variables). Writing $F(y_0,y) = (1-y_0)F_0(y) + y_0 F_1(y)$ with $\degR(F_0),\degR(F_1)\le 5$ and $\degR(\Delta)\le 3$ where $\Delta := F_1 - F_0 \in \{-1,0,1\}$, coupled Terwilliger LP pins $(F_0,F_1)$ to a unique pair of layer profiles:
-\[
-\begin{aligned}
-  S(F_0) &= (0,11,55,120,175,225,237,155,45,0,0,1), \\
-  S(F_1) &= (1,11,27,15,13,141,321,317,150,28,0,0).
-\end{aligned}
-\]
-Setting $u_T := 8\,\widehat{\Delta}(T)\in\Z$, layer support bounds imply $760 \le |\supp(\Delta)| \le 1436$, so Parseval yields $\sum_{|T|\le 3} u_T^2 = |\supp(\Delta)|/32 \in [24, 44]$. Defining two $11$-vertex $28$-edge graphs $a_{ij} := -\Delta(e_i+e_j)\in\{0,1\}$ and $b_{ij} := \Delta(\one-e_i-e_j)\in\{0,1\}$, the cubic Fourier identities force identical vertex degree sequences $r_i := \deg_a(i) = \deg_b(i)$, $u_{\{i\}} = r_i - 6$, $u_{\{i,j\}} = b_{ij} - a_{ij}$, $\sum_{k\notin\{i,j\}} u_{\{i,j,k\}} = 2 - a_{ij} - b_{ij}$, and
-\[
-  \sum_{i=1}^{11}(r_i - 6)^2 + |E_a \triangle E_b| + \sum_{|T|=3} u_T^2 \le 44.
-\]
-Using \texttt{RoundingSat}, we confirmed that the un-capped cubic $\Delta$ system is \emph{satisfiable} (explicit solution with $E_a=E_b$, $|\supp(\Delta)|=1088$, energy $34$), but that solution violates the Layer-$4$/Layer-$7$ support caps ($\#\{\Delta=+1\text{ on layer }4\} = 23 > 13$) and admits no degree-$\le 5$ LP lift to $F_0$ ($0.25\text{s}$). Adding the exact Layer-$3,4,7,8$ support caps yields an open pseudo-Boolean instance (`2,101` binary variables; `UNKNOWN` within $120\text{s}$ budget).
+We audited all $4{,}342$ non-trivial degree-five weighted composition outer configurations $F(g_1,\dots,g_m)$ with sensitivity $\ge 14$. Exact LP/MILP screening eliminated $4{,}341$ configurations, leaving only $w=(2,1^{11})$ ($m=12$). Writing $F(y_0,y) = (1-y_0)F_0(y) + y_0 F_1(y)$ with $\Delta := F_1 - F_0 \in \{-1,0,1\}$ and $\degR(\Delta)\le 3$, coupled Terwilliger LP pins $(F_0,F_1)$ to a unique layer-profile pair, giving $u_T := 8\widehat{\Delta}(T)\in\Z$, $24 \le \sum_{|T|\le 3} u_T^2 \le 44$, and twin $11$-vertex $28$-edge graphs with identical degree sequences $r_i$ obeying $\sum(r_i-6)^2 + |E_a\triangle E_b| + \sum_{|T|=3} u_T^2 \le 44$. The un-capped cubic $\Delta$ system admits a \texttt{RoundingSat} solution (energy $34$) that fails Layer-$4$/$7$ caps and admits no degree-$\le 5$ LP lift to $F_0$ ($0.25\text{s}$); the layer-capped instance ($2{,}101$ binary variables) remains open.
+
+To preserve competitive breakthrough hypotheses at higher degrees, we also ran exact integer block-symmetrized MILP screening on the smallest-$m$ LP-feasible candidates for $D\in\{6,7,8\}$. All six targets pass exact integer block-symmetrized feasibility, notably $D=8, w=(2^9,1^2)$ ($m=11$, self-recursive $\Phi_{\mathrm{Kush}} \approx 1.0056 > 1$, $646$ M\"obius variables) and $D=8, w=(2^9,1^3)$ ($m=12$, direct $s=30 > 8^{\log_3 6}\approx 29.73$); bounded $15\text{s}$ full Boolean MILPs timed out without finding a witness and remain open for future search.
 
 \section{Formal Verification in Lean 4}
 
-The Lean~4 project (\texttt{projects/degree-sensitivity/lean-m4/}, Lean \texttt{v4.35.0-rc2} + Mathlib) states all six advertised theorems in a minimal trusted surface (\texttt{Challenge.lean}) depending only on standard Mathlib primitives (\texttt{Fin}, \texttt{Finset}, \texttt{MvPolynomial}). Every theorem is proved in \texttt{Solution.lean} with zero \texttt{sorry}, zero \texttt{native\_decide}, and verified via \texttt{\#print axioms} to depend exclusively on \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:lean} summarizes the verified surface; independent checking via \texttt{lake comparator} passes all three kernels (\texttt{con-ron}, \texttt{nanoda}, and the default Lean~4 kernel).
+The Lean~4 project (\texttt{projects/degree-sensitivity/lean-m4/}, Lean \texttt{v4.35.0-rc2} + Mathlib) states all eight advertised theorems in a minimal trusted surface (\texttt{Challenge.lean}) depending only on standard Mathlib primitives (\texttt{Fin}, \texttt{Finset}, \texttt{MvPolynomial}). Every theorem is proved in \texttt{Solution.lean} with zero \texttt{sorry}, zero \texttt{native\_decide}, and verified via \texttt{\#print axioms} to depend exclusively on \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:lean} summarizes the verified surface; independent checking via \texttt{lake comparator} passes all three kernels (\texttt{con-ron} accepting $17{,}116$ declarations, \texttt{nanoda}, and the default Lean~4 kernel).
 
 \begin{table}[h]
 \centering
@@ -246,18 +259,25 @@ Advertised Lean~4 Theorem & Mathematical Content & Kernel Status \\
 \texttt{layer2\_ge\_89\_deg5\_dim14} & $S_2(f) \ge 89$ ($|E(G_f)|\le 2$) & 3-Kernel M4 \\
 \texttt{self\_dual\_reduction\_of\_layer13\_le\_one\_deg5\_dim14} & $S_{13}(f)\le 1 \Rightarrow \exists$ self-dual $F$~\cite{Towell2026BooleanDegreeSensitivity} & 3-Kernel M4 \\
 \texttt{layer2\_eq\_89\_forces\_self\_dual\_deg5\_dim14} & $S_2(f)=89 \Rightarrow \forall x, f(!x)=!f(x)$ & 3-Kernel M4 \\
+\texttt{layer13\_le\_one\_deg5\_dim14} & $S_{13}(f)\le 1$ unconditionally (Theorem~\ref{thm:full-selfdual}) & 3-Kernel M4 \\
+\texttt{full\_self\_dual\_reduction\_deg5\_dim14} & $\exists(14,5)\,f \Rightarrow \exists$ self-dual $(14,5)\,F$ & 3-Kernel M4 \\
 \bottomrule
 \end{tabular}
-\caption{End-to-end formally verified theorems in \texttt{lean-m4/Challenge.lean}, accepted by \texttt{con-ron}, \texttt{nanoda}, and the default Lean~4 kernel.}
+\caption{End-to-end formally verified theorems in \texttt{lean-m4/Challenge.lean}, accepted by \texttt{con-ron}, \texttt{nanoda}, and the default Lean~4 kernel with zero unproved premises. Internal modules additionally verify Theorem~\ref{thm:sd-homology} and Theorem~\ref{thm:kt} under the same three axioms.}
 \label{tab:lean}
 \end{table}
 
-\paragraph{Important verification boundary.}
-Proposition~\ref{prop:p21} (which invokes the Kasami--Tokura weight classification of $\mathrm{RM}(4,14)$~\cite{KasamiTokura1970}) and the Section~6 weighted-composition bounds are verified at the pen-and-paper / exact-arithmetic level (`M2`/`M3`), not yet formalized in Lean~4. Moreover, exact integer-quantized Terwilliger PSD audits confirmed that floating-point cutting planes at tolerance $10^{-7}$ can produce spurious infeasibility reports on tight feasible profiles (including $(90,226,S_{13}=0)$ and $(91,231,S_{13}=2)$); accordingly, no floating-point PSD claim is used in any theorem above.
+\paragraph{Verification boundary.}
+We maintain a strict separation between evidence tiers:
+\begin{itemize}
+  \item \textbf{\texttt{M4\_KERNEL\_VERIFIED}:} All eight theorems in Table~\ref{tab:lean} plus Theorem~\ref{thm:sd-homology} and Theorem~\ref{thm:kt} are machine-checked end-to-end in Lean~4 by three independent kernels.
+  \item \textbf{\texttt{M2\_CERTIFIED}:} The Section~\ref{sec:manifolds} \texttt{VeriPB}~3.0.2 refutations for $E_{14}$ ($14/14$) and $S_2=89$ ($189$ $P_3$ + $337$ $2K_2$ Case~A + $150$ $2K_2$ Case~B $= 676/676$; $690/690$ total) are independently verified pseudo-Boolean proof logs with recorded SHA-256 manifests; however, the semantic equivalence between the Boolean problem and the Python-generated \texttt{.opb} encodings (and the $7$-manifold orbit enumeration) has not yet been formally verified inside Lean~4.
+  \item \textbf{Rejected numerical evidence:} Floating-point Terwilliger PSD cutting planes (tolerance $10^{-7}$) were found to produce spurious infeasibility reports on tight feasible profiles and are excluded from all claims.
+\end{itemize}
 
 \section*{Acknowledgments and AI Methodology Disclosure}
 
-This private working manuscript was developed within a local Mathematical Research Infrastructure (MRI) combining automated mathematical exploration, exact symbolic/integer solvers, and interactive Lean~4 formalization. In accordance with mathematical publishing standards (including the London Mathematical Society 2026 and SIAM 2026 policies), AI systems are \emph{not} listed as authors; human researchers retain sole responsibility for mathematical validity, attribution, and verification. Large language models and autonomous coding agents assisted with literature/code auditing, algebraic derivations (including the Even-Spectrum Triangle Inequality, Local Antipodal Incidence Bound, and the $8$-edge simple-graph obstruction for Proposition~\ref{prop:p21}), Python solver scripts, and Lean~4 proof engineering. Every formal claim in Table~\ref{tab:lean} was independently verified by three deterministic proof-checking kernels (\texttt{con-ron}, \texttt{nanoda}, and Lean~4) rather than trusted on AI output. External human peer review has not yet been performed.
+This private working manuscript was developed within a local Mathematical Research Infrastructure (MRI) combining automated mathematical exploration, exact symbolic/integer solvers, and interactive Lean~4 formalization. In accordance with mathematical publishing standards (including the London Mathematical Society 2026 and SIAM 2026 policies), AI systems are \emph{not} listed as authors; human researchers retain sole responsibility for mathematical validity, attribution, and verification. Large language models and autonomous coding agents assisted with literature/code auditing, algebraic derivations, pseudo-Boolean encoding and solver orchestration, and Lean~4 proof engineering (including the coordinate-free Kasami--Tokura proof in \texttt{KasamiTokuraRM.lean} and formalization of the third-party review's P19 coset-rigidity proof outline in \texttt{P19P21CosetRigidity.lean}). Every formal claim in Table~\ref{tab:lean} was independently verified by three deterministic proof-checking kernels (\texttt{con-ron}, \texttt{nanoda}, and Lean~4) rather than trusted on AI output. External human peer review has not yet been performed.
 
 \bibliographystyle{plain}
 \bibliography{references}

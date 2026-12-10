@@ -106,4 +106,32 @@ theorem layer2_eq_89_forces_self_dual_deg5_dim14 :
       ∀ x : Fin 14 → Bool, f (fun j => !x j) = !(f x) := by
   sorry
 
+/-- **Unconditional Layer-13 Bound (`S_13(f) ≤ 1`)**: Every normalized degree-`≤ 5` Boolean
+function `f : {0,1}^14 → {0,1}` has at most `1` true input of Hamming weight `13` (eliminating
+both `S_13 = 2` profiles `P19` and `P21` via self-contained Kasami–Tokura low-weight
+Reed–Muller classification, 8-edge simple-graph degree obstruction, and codimension-2 Fourier
+coset rigidity). -/
+theorem layer13_le_one_deg5_dim14 :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ i : Fin 14, f (fun j => decide (j = i)) = true) →
+      (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 13 ∧ f x = true)).card ≤ 1 := by
+  sorry
+
+/-- **Unconditional Full Self-Dualization Reduction**: If there exists ANY normalized
+degree-`≤ 5` Boolean function `f : {0,1}^14 → {0,1}`, then there exists a pointwise self-dual
+(`∀ x, F (!x) = !F x`) normalized degree-`≤ 5` Boolean function `F : {0,1}^14 → {0,1}`
+(with `S_2(F) ∈ {89, 90, 91}` and `S_13(F) = 0`). Zero external assumptions. -/
+theorem full_self_dual_reduction_deg5_dim14 :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ i : Fin 14, f (fun j => decide (j = i)) = true) →
+      ∃ F : BooleanFun 14,
+        polyDegree F ≤ 5 ∧
+        F (fun _ => false) = false ∧
+        (∀ i : Fin 14, F (fun j => decide (j = i)) = true) ∧
+        (∀ x : Fin 14 → Bool, F (fun j => !x j) = !(F x)) := by
+  sorry
+
 end DegreeSensitivity

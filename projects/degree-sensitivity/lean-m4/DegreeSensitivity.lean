@@ -3,5 +3,8 @@ module
 public import DegreeSensitivity.ForcedAntipodeTheorem
 public import DegreeSensitivity.AntipodalSpectralRigidity
 public import DegreeSensitivity.EvenSpectrumRigidity
+public import DegreeSensitivity.SelfDualHomology
+public import DegreeSensitivity.P19P21CosetRigidity
+public import DegreeSensitivity.KasamiTokuraRM
 
 @[expose] public section

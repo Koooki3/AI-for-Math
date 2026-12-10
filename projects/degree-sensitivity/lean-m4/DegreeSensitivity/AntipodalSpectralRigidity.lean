@@ -598,7 +598,7 @@ private lemma layerTrueCard_two_eq_pairs (f : BooleanFun 14) :
     rw [Finset.mem_powersetCard]
     exact ⟨Finset.subset_univ _, Finset.card_pair hne⟩
 
-private lemma layerTrueCard_thirteen_eq_sum (f : BooleanFun 14) :
+lemma layerTrueCard_thirteen_eq_sum (f : BooleanFun 14) :
     (layerTrueCard f 13 : ℤ) =
       ∑ i : Fin 14, boolToInt (f (fun j => decide (j ≠ i))) := by
   have hcard :
