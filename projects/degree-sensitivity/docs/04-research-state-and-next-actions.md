@@ -1,41 +1,46 @@
-# Project A — DegreeSensitivity: Recoverable Research State & Next Actions
+# Project A — DegreeSensitivity: Research State & Next Actions
 
-- **Last Updated**: 2026-12-10 (End of Tier-2)
-- **Active Frontier**: $B_5 \in \{13, 14\}$ (Kushilevitz barrier $\alpha_0 = \log_3 6 \approx 1.63093$)
-- **Privacy Status**: STRICTLY PRIVATE LOCAL REPOSITORY (no public push, no submission).
+- **Last Updated**: 2026-12-10 (Tier-3 Complete)
+- **Active Stage**: Tier-3 Verified → Ready for Tier-4
+- **Privacy Boundary**: Strictly Private Local Repository (NO public push, NO remote sync, NO submission)
+- **Compute Priority**: `1. MLDA (gpu51 via wsl -- ssh mlda) > 2. Google Colab > 3. ROSE Cluster 02 (FREE rose QoS) > 4. Local Windows/WSL2`
 
-## 1. Verified Mathematical Results (Orthogonal `(E, M, N)` Ledger)
+---
 
-1. **`DegreeSensitivity.forced_antipode_deg5_dim14`** — **`(E3, M4_KERNEL_VERIFIED, N3_CANDIDATE_ORIGINAL)`**
-   - Every normalized `(14, 5)` Boolean function satisfies $f(1^{14}) = \mathrm{true}$.
-   - Verified end-to-end by **all 3 independent kernels** (`con-ron`: 15,786 declarations `--verified`; `nanoda`: accepted; `Lean default kernel`: accepted) via `projects/degree-sensitivity/lean-m4/scripts/verify-comparator.sh`.
-   - Axioms: `[propext, Classical.choice, Quot.sound]` only (zero `sorry`, zero `native_decide`).
-2. **`DegreeSensitivity.layer2_ge_85_deg5_dim14`** — **`(E3, M4_KERNEL_VERIFIED, N3_CANDIDATE_ORIGINAL)`**
-   - Unconditionally $S_2(f) \ge 85$ (eliminates the unique $S_2 = 84$ integer profile; $|E_f| \le 6$, $\ge 2$ isolated vertices).
-   - Verified end-to-end by all 3 independent kernels in `lean-m4/`.
-3. **`S_2(f) ≥ 86` (Graph-Tracked `14 → 13 → 12` Recursive Restriction Double-Counting)** — **`(E3, M2_EXACT_CERTIFIED, N3_CANDIDATE_ORIGINAL)`**
-   - Eliminates `S_2 = 85` completely with zero symmetry assumption (`G_f = 6K_2 ⊔ 2K_1` forced by $n_2 + n_3 = 0$, then $66 = 2 \cdot S_{11}(f_0^{(u)}) \le 13 \cdot 5 = 65$ contradiction).
-   - Zero-float `fractions.Fraction` certificate: `projects/degree-sensitivity/outputs/s2-ge-86-m2-certificate.json`.
-4. **Profile & Defect-Graph Reduction** (`240 → 150 → 134` profiles; `594 → 449 → 401` `(profile, G_f)` pairs):
-   - Remaining branches: $S_2 \in \{86, 87, 88, 89, 90, 91\}$ (`4, 10, 18, 23, 36, 43` profiles respectively).
-   - Full results: `work/tier2-defect-graph/graph_tracked_14_13_12_results.json`.
-5. **Weighted Composition `D = 5` Collapse**:
-   - 6/7 non-trivial $D = 5$ profiles eliminated with `M2` Farkas certificates (Tier-1).
-   - Unique remaining profile `w = (2, 1^{11})` collapsed by coupled degree-3 derivative LP to a **single** integer `(S0, S1)` pair (`work/tier2-defect-graph/weighted_2_1_11_integer_audit.json`).
-6. **Native OPB + RoundingSat 2 + VeriPB 3.0.2 Tooling Deployed on MLDA**:
-   - Calibrated `M2` on `(7, 3)` UNSAT (`0.023s`, `VeriPB 3.0.2`: `s VERIFIED UNSATISFIABLE`) and `(9, 4)` SAT (`51.86s`, exact integer Möbius verified).
+## 1. Current Verified State (`E, M, N` Orthogonal Summary)
 
-## 2. MLDA Remote Environment Map (`gpu51`, `wsl -- ssh mlda`)
-- Lean 4 `v4.35.0-rc2` (`elan`, `lake`, `nanoda_bin`, `con-ron`): `~/zihao/cache/elan/bin`
-- Verified `lean-m4/` project: `~/zihao/projects/ai-for-math/projects/degree-sensitivity/lean-m4`
-- Native PB tools:
-  - `RoundingSat 2` (with SoPlex 7.1.6): `~/zihao/tools/roundingsat/build/roundingsat`
-  - `VeriPB 3.0.2` (Rust): `~/zihao/tools/VeriPB/target/release/veripb`
-  - `drat-trim` / `lrat-check`: `~/zihao/tools/drat-trim/`
-- Python envs: `~/zihao/venvs/pbsat` (`python-sat`, `highspy`, `scipy`, `sympy`), `~/zihao/envs/pb` (`Boost`, `GMP`, `Rust`, `CMake`).
+### Formally Verified in Lean 4 (`lean-m4/`, 3 Kernels: `con-ron` + `nanoda` + `Lean v4.35.0-rc2`, Axioms `[propext, Classical.choice, Quot.sound]`, Zero `sorry`, Zero `native_decide`)
+1. `DegreeSensitivity.layer2_ge_85_deg5_dim14`: $S_2(f) \ge 85$ (preserved historical Farkas certificate) — **M4**
+2. `DegreeSensitivity.forced_antipode_deg5_dim14`: $f(\mathbf{1}^{14}) = 1$ — **M4**
+3. `DegreeSensitivity.antipodal_defect_sum_le_two_deg5_dim14`: $89 + S_{13}(f) \le S_2(f)$ (backed by exact identity $12(e+t) + (a-1)(a-2) + R = 30$) — **M4**
+4. `DegreeSensitivity.layer2_ge_89_deg5_dim14`: $S_2(f) \ge 89$ ($|E(G_f)| \le 2$, defect graph $\in \{E_{14}, K_2, 2K_2, P_3\}$) — **M4**
+5. `DegreeSensitivity.self_dual_reduction_of_layer13_le_one_deg5_dim14`: $S_{13}(f) \le 1 \implies \exists$ pointwise self-dual normalized $(14, 5)$ Boolean function (attributed to Towell `selfdualization.md`) — **M4**
+6. `DegreeSensitivity.layer2_eq_89_forces_self_dual_deg5_dim14`: $S_2(f) = 89 \implies \forall x, f(!x) = !f(x)$ (Even-Spectrum Triangle Inequality + Walsh–Schwartz–Zippel) — **M4**
 
-## 3. Tier-3 Next Actions
-1. **P0**: Export the 25 exact rational certificates of `S_2(f) ≥ 86` into `lean-m4/` and pass 3-kernel `verify-comparator.sh` (`M2 → M4`).
-2. **P0**: Strengthen the Graph-Tracked Cascade (`14 → 13 → 12 → 11` + coupled `(f_0, f_1)` LP + 13-var PSD + edge-split degree-3 derivative $D_{ab} f$) targeting the 4 remaining `S_2 = 86` profiles and `S_2 = 87..91`.
-3. **P1**: Resolve `w = (2, 1^{11}), D = 5` via harmonic vanishing $B^{(4)}(\Delta) = B^{(5)}(\Delta) = 0$ in coupled SDP or symmetry-broken VeriPB PB search on layer 2 of $\Delta$.
-4. **P1**: Run coupled-derivative LP collapse on `D=8 w=(2^8, 1^6)` (`s=30`, breaks Kushilevitz!) and `D=8 w=(3, 2^6, 1^4)` (`s=28`, beats deg-8 record).
+### Additional Verified Results (`M2`/`M3`)
+- Pure-algebra **`240 → 29 → 12`** profile collapse (`EvenSpectrumRigidity.lean` + `tests/test_tier3_spectral_rigidity.py`).
+- Elimination of `P21` (`(91, 232, 296, 310)`, $S_{13}=2, a=0$) via Kasami–Tokura $\mathrm{RM}(4,14)$ weight spectrum + 8-edge simple-graph degree obstruction (`M3_PROVED`).
+- Exact pinning of `P19` (`(91, 231, 287, 274)`, $S_{13}=2, a=1$) to $E_{\mathrm{even}} = 24, R_2 + R_4 = 4, R_{\mathrm{odd}} \le 2$ (`M3_PROVED`).
+- `w = (2, 1^{11}), D = 5` cubic derivative Parseval energy bound $24 \le \sum u_T^2 \le 44$ (`M2`); un-capped cubic $\Delta$ SAT witness (`energy = 34`, fails Layer-4/7 caps & F0 LP lift in 0.25s); layer-capped OPB (`2,101` binary vars) `UNKNOWN` at 120s (`M1`).
+- Competitor audit completed for both `[Wei2026]` (`docs/03-competitor-audit-wei26.md`) and `[Towell2026]` (`docs/05-competitor-audit-towell26.md`).
+- Private LaTeX working manuscript drafted at `paper/main.tex` + `paper/references.bib`.
+
+### Preserved Negative / Rejected Findings
+- Floating-point Terwilliger PSD cutting planes (`eig_tol = -1e-7`) produce spurious infeasibility on tight feasible profiles (`P09`, `P19`, `P21`, etc.), caught by exact integer-quantized eigenvector checks (`certify_s13_eq_2_terwilliger_exact.py`). Rejected (`M0`), excluded from all mathematical claims.
+
+---
+
+## 2. Recovery Points & Key Files
+- Lean 4 3-kernel suite: `projects/degree-sensitivity/lean-m4/` (`Challenge.lean`, `Solution.lean`, `comparator.json`, `DegreeSensitivity/ForcedAntipodeTheorem.lean`, `DegreeSensitivity/AntipodalSpectralRigidity.lean`, `DegreeSensitivity/EvenSpectrumRigidity.lean`)
+- Private manuscript: `projects/degree-sensitivity/paper/main.tex`, `projects/degree-sensitivity/paper/references.bib`
+- Tier-3 report: `projects/degree-sensitivity/outputs/tier3-spectral-rigidity-report.md`
+- Competitor audits: `projects/degree-sensitivity/docs/03-competitor-audit-wei26.md`, `projects/degree-sensitivity/docs/05-competitor-audit-towell26.md`
+- Tier-3 scripts & tests: `experiments/audit_tier3_fourier_rigidity.py`, `experiments/attack_tier3_29_profiles_psd.py`, `experiments/certify_s13_eq_2_terwilliger_exact.py`, `experiments/solve_w2_1_11_cubic_fourier.py`, `experiments/inspect_w2_1_11_sat_lift.py`, `tests/test_tier3_spectral_rigidity.py`
+
+---
+
+## 3. Tier-4 Next Actions
+1. **P0**: Eliminate `P19` (`(91, 231, 287, 274)`, $S_{13}=2, a=1, R_{\mathrm{odd}} \le 2$) and formalize `S_{13}(f) \le 1` in Lean 4 to complete a 100% premise-free formal reduction of $(14, 5)$ existence to the 3 self-dual profiles ($S_2 \in \{89, 90, 91\}$).
+2. **P0**: Eliminate the self-dual $S_2 = 89$ (`R = 4`, at most 2 anomalous odd coefficients!) and $S_2 = 90$ (`R = 16`, $K_2$ defect graph) profiles via odd-level mod-2/4 congruences + Booleanity convolution.
+3. **P1**: Close `w = (2, 1^{11}), D = 5` via structural degree-sequence branching + RoundingSat/VeriPB (completing 100% $D = 5$ weighted-composition No-Go or finding a breakthrough); probe `D = 8, w = (2^8, 1^6)` (`s = 30`).
+4. **P2**: Compile `paper/main.tex` to PDF (once LaTeX toolchain is confirmed or on MLDA/WSL2), refine proofs/exposition, and update with Tier-4 theorems.

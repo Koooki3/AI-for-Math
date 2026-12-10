@@ -3,7 +3,11 @@
   "solution_module": "Solution",
   "theorem_names": [
     "DegreeSensitivity.layer2_ge_85_deg5_dim14",
-    "DegreeSensitivity.forced_antipode_deg5_dim14"
+    "DegreeSensitivity.forced_antipode_deg5_dim14",
+    "DegreeSensitivity.antipodal_defect_sum_le_two_deg5_dim14",
+    "DegreeSensitivity.layer2_ge_89_deg5_dim14",
+    "DegreeSensitivity.self_dual_reduction_of_layer13_le_one_deg5_dim14",
+    "DegreeSensitivity.layer2_eq_89_forces_self_dual_deg5_dim14"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

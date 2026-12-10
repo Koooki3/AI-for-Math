@@ -54,4 +54,56 @@ theorem forced_antipode_deg5_dim14 :
       f (fun _ => true) = true := by
   sorry
 
+/-- **Antipodal Spectral Rigidity Bound (`89 + S_13(f) ≤ S_2(f)`)**: Every normalized
+degree-`≤ 5` Boolean function `f : {0,1}^14 → {0,1}` satisfies `(91 - S_2(f)) + S_13(f) ≤ 2`,
+equivalently `89 + S_13(f) ≤ S_2(f)`. -/
+theorem antipodal_defect_sum_le_two_deg5_dim14 :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ i : Fin 14, f (fun j => decide (j = i)) = true) →
+      89 + (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 13 ∧ f x = true)).card ≤
+      (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 2 ∧ f x = true)).card := by
+  sorry
+
+/-- **Sharp Layer-2 Bound (`S_2(f) ≥ 89`)**: Every normalized degree-`≤ 5` Boolean function
+`f : {0,1}^14 → {0,1}` has at least `89` true inputs of Hamming weight `2`, so its defect
+graph `G_f` has at most `2` edges (`E_14`, `K_2`, `2K_2`, or `P_3`). -/
+theorem layer2_ge_89_deg5_dim14 :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ i : Fin 14, f (fun j => decide (j = i)) = true) →
+      89 ≤ (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 2 ∧ f x = true)).card := by
+  sorry
+
+/-- **Existence-Preserving Odd-Degree Self-Dualization** (attributed to Towell `selfdualization.md`):
+if a normalized degree-`≤ 5` Boolean function `f : {0,1}^14 → {0,1}` satisfies `S_13(f) ≤ 1`,
+then there exists a self-dual (`∀ x, F (!x) = !F x`) normalized degree-`≤ 5` Boolean function `F`. -/
+theorem self_dual_reduction_of_layer13_le_one_deg5_dim14 :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ i : Fin 14, f (fun j => decide (j = i)) = true) →
+      (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 13 ∧ f x = true)).card ≤ 1 →
+      ∃ F : BooleanFun 14,
+        polyDegree F ≤ 5 ∧
+        F (fun _ => false) = false ∧
+        (∀ i : Fin 14, F (fun j => decide (j = i)) = true) ∧
+        (∀ x : Fin 14 → Bool, F (fun j => !x j) = !(F x)) := by
+  sorry
+
+/-- **Automatic Pointwise Self-Duality at `S_2 = 89`**: Every normalized degree-`≤ 5`
+Boolean function `f : {0,1}^14 → {0,1}` with `S_2(f) = 89` is automatically pointwise
+self-dual (`∀ x, f (!x) = !f x`). -/
+theorem layer2_eq_89_forces_self_dual_deg5_dim14 :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ i : Fin 14, f (fun j => decide (j = i)) = true) →
+      (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 2 ∧ f x = true)).card = 89 →
+      ∀ x : Fin 14 → Bool, f (fun j => !x j) = !(f x) := by
+  sorry
+
 end DegreeSensitivity
