@@ -245,8 +245,18 @@ def search_group_invariant_witness(
             orbit_poly_coeffs=poly_map,
         )
 
-    # HiGHS status 3 = infeasible; 1 = time limit / iteration limit
-    status_str = "INFEASIBLE" if res.status == 3 else f"UNKNOWN_STATUS_{res.status}"
+    # SciPy milp / HiGHS status codes:
+    # 0 = optimal, 1 = iteration/time limit, 2 = infeasible, 3 = unbounded.
+    # NOTE: Without an independent branch-and-bound / VIPR certificate, HiGHS infeasibility
+    # is strictly M1_SOLVER_REPORTED (never an M2/M3 mathematical proof).
+    if res.status == 2:
+        status_str = "SOLVER_REPORTED_INFEASIBLE"
+    elif res.status == 1:
+        status_str = "TIME_LIMIT"
+    elif res.status == 3:
+        status_str = "UNBOUNDED"
+    else:
+        status_str = f"UNKNOWN_STATUS_{res.status}"
     return GroupSearchResult(
         group_name=group_name,
         group_order=g_order,

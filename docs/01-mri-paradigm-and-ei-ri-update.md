@@ -17,7 +17,7 @@
 | **真理标准** | 统计估计量 + 随机种子配对检验（$p$-value / CI） | **精确零误差逻辑/算术证书**（整数/有理数精确验证 + Lean 4 Kernel 无 `sorry` 证明） |
 | **反例与证伪** | 噪声环境下性能退化、机制反相关 | **单点精确反例或对偶不可行证书**（一个精确验证的见证即可推翻 31 年纪录；一个精确有理数 Farkas/LP/SDP 对偶即可证明上界 $B_d \le U$） |
 | **搜索循环（Autoresearch）** | 修改 `train.py` 在 300s 内最小化 `val_bpb` | 在**冻结精确验证器**下，在固定时间/求解器预算内交替优化两类目标：<br>1. **Primal（构造）**：最大化敏感度 / 构造满足代数约束的见证；<br>2. **Dual（上界/阻滞）**：最小化有理数精确对偶目标以收紧理论界（如 $B_5 \le 14 \to 13$） |
-| **信任分级** | `SCORE_REPLAY_VERIFIED` / `EXTERNAL_GPU_RECEIPT_UNAUTHENTICATED` | 四级递进数学信任梯：<br>`L0: NUMERIC_HEURISTIC`（浮点赞助探索，不可作定理依据）→<br>`L1: EXACT_ARITHMETIC_CERTIFIED`（独立纯整数/有理数 `Fraction` 验证器通过）→<br>`L2: RI_SCORE_REPLAY_VERIFIED`（RI 0.5.4 账本 + 无 DB 独立重放验证）→<br>`L3: LEAN4_KERNEL_VERIFIED`（`Challenge.lean` Comparator + `#print axioms` 仅标准公理 + 干净环境复现） |
+| **信任分级** | `SCORE_REPLAY_VERIFIED` / `EXTERNAL_GPU_RECEIPT_UNAUTHENTICATED` | **三正交验证维度（`(E, M, N)`，`mri/governance.py`）**：<br>- **E（工程可复现性）**：`E0` 未验证 → `E1` 已记录 → `E2` 环境可复现 → `E3` `RI_SCORE_REPLAY_VERIFIED`；<br>- **M（数学正确性）**：`M0` 启发式 → `M1` 求解器报告（无独立证书） → `M2` 精确算术证书（纯整数/有理数零浮点核验） → `M3` 完整数学证明 → `M4` Lean 4 Kernel + Comparator (`nanoda`/`con-ron`) 验证；<br>- **N（原创性与学术意义）**：`N0` 未审查 → `N1` 已知结果复现 → `N2` 替代证明 → `N3` 候选原创 → `N4` 实时原创性审查通过。<br>**铁律**：`E3` 绝不自动升级 `M`；浮点 LP/SDP 或无独立证书的 MILP 不可行声明最高只标 `M1`。 |
 
 ## 2. 项目级 EI 更新（不污染全局 EI 核心）
 

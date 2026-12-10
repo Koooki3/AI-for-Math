@@ -1,36 +1,52 @@
 {
-  "protocol_id": "degsens-tier1-mlda-20261210",
-  "project": "Project A - DegreeSensitivity",
-  "frozen_problem_contract_version": "1.0.0-frozen",
-  "target_cluster": "MLDA (gpu51: 64 CPU cores, 251 GiB RAM, 4x RTX A5000 24 GiB)",
-  "resource_priority_compliance": "Priority 1 MLDA (verified idle 2026-12-10); zero paid ROSE usage",
-  "objectives": [
+  "protocol_version": "2.0.0-tier1-post-audit",
+  "project": "Project A — DegreeSensitivity",
+  "date": "2026-12-10",
+  "authorization": "User-authorized Tier-1 MLDA CPU campaign (capped <= 24 cores of 64, <= 32 GiB RAM, wall-clock <= 10 min; 0 GPUs used per Third-Party Expert Audit).",
+  "governance_axes": {
+    "E": "Engineering reproducibility (E3 RI replay does NOT upgrade M)",
+    "M": "Mathematical validity (FOUND witnesses require zero-float M2 integer Mobius check; LP infeasibility requires exact Fraction Farkas for M2; uncertified MILP infeasible is strictly M1_SOLVER_REPORTED)",
+    "N": "Novelty relative to [Wei2026], [R2026], [Kos2026], Tao #37a"
+  },
+  "tracks": [
     {
-      "id": "T1-A-beam-d5",
-      "hypothesis": "H1 vs H2",
-      "description": "64-worker parallel Incremental Extension Beam Search (10->11->12->13->14 at d=5) with exact LP extendability screening and exact integer Mobius certification.",
-      "budget_wall_minutes": 30,
-      "success_criterion": "Any exact integer-verified (14, 5) witness (beats Kushilevitz: log 14 / log 5 = 1.63974 > 1.63093) OR diverse catalog of (13, 5) witnesses with LP-extendability obstruction statistics."
+      "id": "T1_WORLD_RECORD_WEIGHTED_COMP",
+      "allocation_pct": 35,
+      "targets": [
+        {"D": 7, "s": 23, "m": 10, "weights": [3, 2, 2, 2, 2, 1, 1, 1, 1, 1], "goal": "Beat [R2026] B_7 >= 22"},
+        {"D": 8, "s": 28, "m": 11, "weights": [3, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1], "goal": "Beat B_8 >= 27"},
+        {"D": 8, "s": 28, "m": 11, "weights": [3, 3, 3, 2, 1, 1, 1, 1, 1, 1, 1], "goal": "Beat B_8 >= 27"},
+        {"D": 8, "s": 28, "m": 12, "weights": [4, 4, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "goal": "Beat B_8 >= 27"},
+        {"D": 8, "s": 28, "m": 12, "weights": [2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1], "goal": "Beat B_8 >= 27"},
+        {"D": 8, "s": 30, "m": 14, "weights": [2, 2, 2, 2, 2, 2, 2, 2, 1, 1, 1, 1, 1, 1], "goal": "Break Kushilevitz at D=8"}
+      ],
+      "encodings": ["mobius_low_layer_compressed", "full_truth_table", "block_subgroup_orbits"]
     },
     {
-      "id": "T1-B-group-d5-d6",
-      "hypothesis": "H1 & H3",
-      "description": "64-core exact MILP / SAT completion of all Tier-0 timed-out moderate symmetry groups: (13,5) C13, (14,5) D14/C14/D7xC2/RhombicDodec_O/Oh_6f+6f+2, (19,6) Z19xZ6, (20,6) Johnson J(6,3) S6/A6.",
-      "budget_wall_minutes": 45,
-      "success_criterion": "Exact FOUND witness verified via mri.certificates OR exact MILP INFEASIBLE certificate per symmetry group."
+      "id": "T2_KUSHILEVITZ_WEIGHTED_AND_SELF_RECURSIVE",
+      "allocation_pct": 30,
+      "targets": [
+        {"D": 5, "s": 14, "m": 12, "weights": [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "goal": "Unique LP-feasible weighted (14,5)"},
+        {"D": 6, "s": 19, "m": 13, "weights": [2, 2, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "goal": "Break Kushilevitz at D=6"},
+        {"D": 12, "s": -1, "m": 13, "weights": [3, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2], "goal": "Self-recursive Phi_Kush=1.0022 > 1"}
+      ]
     },
     {
-      "id": "T1-C-higher-dual",
-      "hypothesis": "H2 & H4",
-      "description": "Exact 3-point / local-subcube / integer-divisibility + Terwilliger rigidity obstruction engine targeting (15,5) (independent proof of B_5<=14), (14,5) (closing B_5=13), and (21,6)/(20,6) (closing/tightening B_6).",
-      "budget_wall_minutes": 45,
-      "success_criterion": "Pure-rational (fractions.Fraction) or pure-integer zero-tolerance impossibility certificate independently verified by mri.certificates."
+      "id": "T3_EXACT_FARKAS_WEIGHTED_NOGO_CERTS",
+      "allocation_pct": 20,
+      "goal": "Generate exact fractions.Fraction Farkas certificates (M2_EXACT_CERTIFIED) for all LP-infeasible weighted-block-symmetrization profiles at D=5 (all 6) and D=6 (all 35 with m<=18)."
+    },
+    {
+      "id": "T4_ROUTE_D_OUTERG9_MUTATION_AND_EXTENSION",
+      "allocation_pct": 15,
+      "goal": "Generate diverse non-isomorphic (13,5) outerG9 witnesses (w=(2,2,1^7), D=5) and test exact truth-table-basis 1-var extension LP (13,5)->(14,5)."
     }
   ],
-  "stop_rules": [
-    "Immediately halt search and trigger human review upon any exact L1-certified witness beating Kushilevitz (log n / log d > log 6 / log 3) or exact L1-certified impossibility proof of (14,5) or (20,6).",
-    "Never accept floating-point LP/SDP infeasibility without exact rational Farkas/SOS replay (explicit safeguard added after Tier-0 HiGHS presolve false-infeasibility audit).",
-    "Log all negative results, timeouts, and LP-infeasible branches verbatim in results.tsv and RI ledger."
-  ],
-  "trust_upgrade_path": "Cluster returns raw witness/dual certificate -> local independent L1 exact integer/rational verification -> L2 RI v0.5.4 SCORE_REPLAY_VERIFIED -> L3 Lean 4 kernel verification (pending elan installation)."
+  "compute_limits": {
+    "host": "mlda (gpu51)",
+    "max_workers": 20,
+    "per_task_timeout_sec": 120,
+    "total_wall_clock_cap_sec": 420,
+    "gpus_used": 0
+  }
 }

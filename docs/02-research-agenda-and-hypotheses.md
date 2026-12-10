@@ -7,7 +7,7 @@
 
 | 项目代号 | 核心目标 | 实时新颖性审计状态（2026-12-10） | 优先级与分配 | 状态 |
 |---|---|---|---|---|
-| **A. DegreeSensitivity** | 突破布尔函数敏感度–实次数 Kushilevitz 指数 $\alpha_0=\log_3 6\approx 1.63093$，或精确决定低次极值 $B_5, B_6$ 并推进更高阶构造/上界理论 | **已实时审计**：Zichao Wei（`exusiaiwei/degree-sensitivity-lean`, 2026-11-26）已证明 $B_2=3, B_3=6, B_4=9$（精确），给出 $(13,5)$ 见证，并收紧上界至 $B_5\le 14, B_6\le 20, B_7\le 28, B_8\le 36, B_9\le 46$。**关键缺口仍在：$B_5\in\{13,14\}$（$14$ 即破 Kushilevitz！），$B_6\in\{18,19,20\}$（$19,20$ 即破 Kushilevitz！），$B_7\in[?,28]$（$\ge 24$ 即破！），以及一般渐近指数 $\alpha\in[\log_3 6, 2]$。** | **P0 (45%)** | `IN_PROGRESS` |
+| **A. DegreeSensitivity** | 突破布尔函数敏感度–实次数 Kushilevitz 指数 $\alpha_0=\log_3 6\approx 1.63093$，或精确决定低次极值 $B_5, B_6$ 并推进非均匀加权复合/高阶上界理论 | **已于 2026-12-10 完成一手源码审计**（详见 `projects/degree-sensitivity/docs/03-primary-source-audit-wei26-tao37a.md`）：`[Wei2026]` 证明 $B_2=3, B_3=6, B_4=9$，给出 $(13,5)$ 加权复合见证（9-bit `outerG9`），并证明 $B_5\le 14, B_6\le 20, B_7\le 28, B_8\le 36, B_9\le 46$；`[R2026]`（Tao #37a）给出 $(22, 7)$ 加权复合见证（8-bit `G`）。**当前主攻缺口**：$B_5\in\{13,14\}$（$14$ 破 Kushilevitz；证明 $B_5=13$ 亦为完整纯数学定理）、$B_6\in\{18,19,20\}$、$B_7\in[22,28]$、$B_8\in[27,36]$、$B_9\in[36,46]$ 及一般加权复合指数 $\alpha_{\mathrm{wc}}(F)$。 | **P0（当前 100% 聚焦，暂不启动 B/C）** | `IN_PROGRESS (Tier-1)` |
 | **B. OptimalSignMatrices** | 改进符号矩阵条件数衰减指数 $\alpha_{\mathrm{opt}}\in[5/23, 1/2]$ 或普适构造 | 待启动前做逐页文献审计（arXiv:2511.14653 + Tao #23b 2026 更新） | P1 (30%) | `PLANNED` |
 | **C. RankThreeDavenport** | $D(C_n^3)=3n-2$ 一般猜想/未覆盖合数群族与新 signed incidence identities | 已知排除 $n=15,20$（arXiv:2611.20197）；待启动前做逐页审计 | P2 (25%) | `PLANNED` |
 | D–F. 备用（EFX / Diophantine-7 / Conway-99） | 动态储备，待主线受阻或新工具出现时评估 | 初步登记完成 | Standby (0%) | `PLANNED` |

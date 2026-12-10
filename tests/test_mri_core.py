@@ -8,11 +8,20 @@ from mri.autoresearch_loop import AutoresearchLedger
 from mri.certificates import (
     beats_kushilevitz_exact,
     inverse_mobius_int,
+    kushilevitz_rational_bracket_cert,
     mobius_transform_int,
     verify_boolean_witness,
     verify_exact_linear_dual_infeasibility,
+    verify_kushilevitz_bracket_int,
+    verify_weighted_outer_witness,
 )
-from mri.governance import write_frozen_protocol
+from mri.governance import (
+    EngineeringTier,
+    MathValidityTier,
+    NoveltyTier,
+    VerificationProfile,
+    write_frozen_protocol,
+)
 from mri.lean_gate import audit_lean_directory
 
 
@@ -113,3 +122,39 @@ def test_lean_gate_catches_sorry(tmp_path: Path) -> None:
     res = audit_lean_directory(tmp_path)
     assert res.static_clean is False
     assert any("sorry" in f for f in res.findings)
+
+
+def test_kushilevitz_rational_bracket_certificates() -> None:
+    # (14, 5): 6^11 < 3^18 and 5^18 < 14^11
+    b14 = kushilevitz_rational_bracket_cert(14, 5)
+    assert b14 == (18, 11)
+    assert verify_kushilevitz_bracket_int(14, 5, 18, 11) is True
+    for s, d in ((19, 6), (24, 7), (30, 8), (37, 9)):
+        br = kushilevitz_rational_bracket_cert(s, d)
+        assert br is not None
+        assert verify_kushilevitz_bracket_int(s, d, br[0], br[1]) is True
+    for s, d in ((6, 3), (9, 4), (13, 5), (18, 6), (22, 7), (36, 9)):
+        assert kushilevitz_rational_bracket_cert(s, d) is None
+
+
+def test_weighted_outer_verifier_r2026_deg7_sens22() -> None:
+    # Independent check of [R2026]'s 8-bit outer function with weights (3,3,2,2,1,1,1,1), wdeg=7
+    g_hex = 0x11180530F35FE7778111A355C533E7778111C533A355E7778111035F053F777E
+    tt = [(g_hex >> i) & 1 for i in range(256)]
+    verdict = verify_weighted_outer_witness(tt, [3, 3, 2, 2, 1, 1, 1, 1], claimed_max_wdeg=7)
+    assert verdict.valid is True, verdict.reason
+    assert verdict.weighted_degree == 7
+    assert verdict.sensitivity_origin == 8
+
+
+def test_orthogonal_emn_verification_profile() -> None:
+    prof = VerificationProfile(
+        engineering=EngineeringTier.E3_RI_SCORE_REPLAY_VERIFIED,
+        math_validity=MathValidityTier.M1_SOLVER_REPORTED,
+        novelty=NoveltyTier.N1_KNOWN_REPRODUCTION,
+        note="RI replay does not upgrade solver-reported claims to M3/M4",
+    )
+    d = prof.to_dict()
+    assert d["engineering"] == "E3_RI_SCORE_REPLAY_VERIFIED"
+    assert d["math_validity"] == "M1_SOLVER_REPORTED"
+    assert d["novelty"] == "N1_KNOWN_REPRODUCTION"

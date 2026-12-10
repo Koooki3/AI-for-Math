@@ -72,14 +72,49 @@ class BooleanWitnessVerdict:
     cert_sha256: str
 
 
+def kushilevitz_rational_bracket_cert(s: int, d: int, max_den: int = 10000) -> tuple[int, int] | None:
+    """Find a pure-integer rational bracket (p, q) proving log(6)/log(3) < p/q < log(s)/log(d).
+
+    Equivalently (in exact arbitrary-precision natural-number arithmetic, zero floats):
+        6^q < 3^p   AND   d^p < s^q.
+
+    Example: for (s=14, d=5), returns (18, 11) since 6^11 < 3^18 and 5^18 < 14^11.
+    Returns None if s/d does not beat Kushilevitz (or no denominator <= max_den suffices).
+    """
+    if d <= 1 or s <= d:
+        return None
+    # Check exact power tie: s = 6^k, d = 3^k -> cannot beat Kushilevitz
+    d_rem, s_rem = d, s
+    while d_rem % 3 == 0 and s_rem % 6 == 0:
+        d_rem //= 3
+        s_rem //= 6
+    if d_rem == 1 and s_rem == 1:
+        return None
+
+    alpha_k = math.log(6.0) / math.log(3.0)
+    alpha_t = math.log(float(s)) / math.log(float(d))
+    if alpha_t <= alpha_k - 1e-12:
+        return None
+
+    for q in range(1, max_den + 1):
+        p_lo = int(math.floor(q * alpha_k)) + 1
+        p_hi = int(math.ceil(q * alpha_t)) - 1
+        for p in range(max(1, p_lo - 1), p_hi + 2):
+            if (6**q) < (3**p) and (d**p) < (s**q):
+                return (p, q)
+    return None
+
+
+def verify_kushilevitz_bracket_int(s: int, d: int, p: int, q: int) -> bool:
+    """Pure natural-number kernel-compatible verifier for log(6)/log(3) < p/q < log(s)/log(d)."""
+    return d >= 2 and s >= 2 and p >= 1 and q >= 1 and (6**q) < (3**p) and (d**p) < (s**q)
+
+
 def beats_kushilevitz_exact(s: int, d: int) -> bool:
     """Exact integer test for log(s)/log(d) > log(6)/log(3) (for d >= 2, s >= 1).
 
-    Inequality: log(s)/log(d) > log(6)/log(3) = 1 + log(2)/log(3)
-    Equivalently: s / d > d^(log_3 2), i.e. (s / d)^(log 3) > d^(log 2).
-    We verify via strict rational/integer bracket around log(6)/log(3) and exact check:
-    Since s and d are integers, we check high-precision Decimal with explicit error bound,
-    plus exact integer equality check (s = 6^k, d = 3^k => exact tie => False).
+    First attempts a pure-integer rational bracket (p, q) with 6^q < 3^p and d^p < s^q;
+    falls back to 80-digit guarded Decimal only if denominator > 10000 or for certifying False.
     """
     if d <= 1 or s <= d:
         return False
@@ -90,6 +125,11 @@ def beats_kushilevitz_exact(s: int, d: int) -> bool:
         s_rem //= 6
     if d_rem == 1 and s_rem == 1:
         return False
+    bracket = kushilevitz_rational_bracket_cert(s, d, max_den=2000)
+    if bracket is not None:
+        p, q = bracket
+        assert verify_kushilevitz_bracket_int(s, d, p, q)
+        return True
     from decimal import Decimal, getcontext
 
     getcontext().prec = 80
@@ -99,6 +139,134 @@ def beats_kushilevitz_exact(s: int, d: int) -> bool:
     if abs(lhs - rhs) < Decimal("1e-60"):
         raise ArithmeticError(f"Ambiguous boundary for s={s}, d={d}")
     return bool(lhs > rhs)
+
+
+@dataclass(frozen=True)
+class WeightedOuterVerdict:
+    valid: bool
+    reason: str
+    m: int
+    weights: tuple[int, ...]
+    weighted_degree: int
+    unweighted_degree: int
+    sensitivity_origin: int
+    max_sensitivity: int
+    nonzero_monomials: int
+    cert_sha256: str
+
+
+def verify_weighted_outer_witness(
+    truth_table: list[int],
+    weights: list[int] | tuple[int, ...],
+    claimed_max_wdeg: int | None = None,
+) -> WeightedOuterVerdict:
+    """Exact zero-float verifier for an m-bit weighted-degree outer Boolean function F."""
+    m = len(weights)
+    w_tuple = tuple(int(w) for w in weights)
+    if any(w <= 0 for w in w_tuple):
+        return WeightedOuterVerdict(
+            valid=False,
+            reason="all weights must be positive integers",
+            m=m,
+            weights=w_tuple,
+            weighted_degree=-1,
+            unweighted_degree=-1,
+            sensitivity_origin=-1,
+            max_sensitivity=-1,
+            nonzero_monomials=-1,
+            cert_sha256="",
+        )
+    expected = 1 << m
+    if len(truth_table) != expected:
+        return WeightedOuterVerdict(
+            valid=False,
+            reason=f"length mismatch: {len(truth_table)} != {expected}",
+            m=m,
+            weights=w_tuple,
+            weighted_degree=-1,
+            unweighted_degree=-1,
+            sensitivity_origin=-1,
+            max_sensitivity=-1,
+            nonzero_monomials=-1,
+            cert_sha256="",
+        )
+    for idx, val in enumerate(truth_table):
+        if not isinstance(val, int) or isinstance(val, bool) or val not in (0, 1):
+            return WeightedOuterVerdict(
+                valid=False,
+                reason=f"non-Boolean entry at mask {idx}: {val!r}",
+                m=m,
+                weights=w_tuple,
+                weighted_degree=-1,
+                unweighted_degree=-1,
+                sensitivity_origin=-1,
+                max_sensitivity=-1,
+                nonzero_monomials=-1,
+                cert_sha256="",
+            )
+
+    coeffs = mobius_transform_int(truth_table, m)
+    if inverse_mobius_int(coeffs, m) != truth_table:
+        raise RuntimeError("Internal Mobius round-trip failure")
+
+    # Precompute weighted degree of every mask in O(2^m)
+    mask_w = [0] * expected
+    for bit in range(m):
+        wb = w_tuple[bit]
+        step = 1 << bit
+        for mask in range(step):
+            mask_w[mask | step] = mask_w[mask] + wb
+
+    wdeg = 0
+    udeg = 0
+    nonzero = 0
+    for mask, c in enumerate(coeffs):
+        if c != 0:
+            nonzero += 1
+            if mask_w[mask] > wdeg:
+                wdeg = mask_w[mask]
+            bc = mask.bit_count()
+            if bc > udeg:
+                udeg = bc
+
+    f0 = truth_table[0]
+    s_origin = sum(1 for i in range(m) if truth_table[1 << i] != f0)
+    max_s = 0
+    for x in range(expected):
+        fx = truth_table[x]
+        sx = 0
+        for i in range(m):
+            if truth_table[x ^ (1 << i)] != fx:
+                sx += 1
+        if sx > max_s:
+            max_s = sx
+
+    digest = sha256_obj({"m": m, "weights": list(w_tuple), "truth_table": truth_table})
+    if claimed_max_wdeg is not None and wdeg > claimed_max_wdeg:
+        return WeightedOuterVerdict(
+            valid=False,
+            reason=f"weighted degree {wdeg} exceeds claimed bound {claimed_max_wdeg}",
+            m=m,
+            weights=w_tuple,
+            weighted_degree=wdeg,
+            unweighted_degree=udeg,
+            sensitivity_origin=s_origin,
+            max_sensitivity=max_s,
+            nonzero_monomials=nonzero,
+            cert_sha256=digest,
+        )
+    return WeightedOuterVerdict(
+        valid=True,
+        reason="EXACT_INTEGER_WEIGHTED_VERIFIED",
+        m=m,
+        weights=w_tuple,
+        weighted_degree=wdeg,
+        unweighted_degree=udeg,
+        sensitivity_origin=s_origin,
+        max_sensitivity=max_s,
+        nonzero_monomials=nonzero,
+        cert_sha256=digest,
+    )
 
 
 def verify_boolean_witness(truth_table: list[int], n: int, claimed_max_degree: int | None = None) -> BooleanWitnessVerdict:
