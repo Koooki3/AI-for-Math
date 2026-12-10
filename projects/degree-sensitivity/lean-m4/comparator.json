@@ -16,7 +16,11 @@
     "DegreeSensitivity.covering_12_5_2_ge_9",
     "DegreeSensitivity.s2_eq_90_exists_isolated_clean_pair",
     "DegreeSensitivity.s2_eq_91_exists_low_anomaly_pair",
-    "DegreeSensitivity.clean_pair_euler_derivative_identity"
+    "DegreeSensitivity.clean_pair_euler_derivative_identity",
+    "DegreeSensitivity.general_heterogeneous_recursive_separation",
+    "DegreeSensitivity.weighted_d6_no_2_3_1_10_poly",
+    "DegreeSensitivity.local_parseval_energy_identity",
+    "DegreeSensitivity.universal_weighted_euler_derivative_identity"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

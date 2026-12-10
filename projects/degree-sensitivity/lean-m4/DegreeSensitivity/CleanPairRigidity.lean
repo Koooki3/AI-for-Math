@@ -2245,5 +2245,624 @@ theorem clean_pair_euler_derivative_identity_raw
   simp_rw [hhval]
   exact hS
 
+/-! ### Part 5: Tier-6 Local Parseval Energy Identity & Corrected Universal Weighted Euler Identity -/
+
+/-- **Local Parseval Energy Identity (`E_i = 54 + 8 δ_i + 6 p_i + R_i` & `|supp(D_i f)| = 64 E_i`)**:
+For every pointwise self-dual normalized `(14, 5)` Boolean function `f` and every coordinate `i : Fin 14`,
+the local Fourier energy `E_i = ∑_{T ∋ i, |T| ≤ 5} z_T^2` satisfies the exact identity
+  `E_i = 54 + 8 * δ_i + 6 * p_i + R_i`,
+and counts the exact number of sensitive flips along coordinate `i`:
+  `#{x : f x ≠ f (flip x i)} = 64 * E_i`. -/
+theorem local_parseval_energy_identity_raw
+    (f : BooleanFun 14) (hdeg : polyDegree f ≤ 5)
+    (h0 : f (fun _ => false) = false)
+    (h1 : ∀ k : Fin 14, f (fun m => decide (m = k)) = true)
+    (hsd : ∀ x : Fin 14 → Bool, f (fun k => !x k) = !(f x))
+    (i : Fin 14) :
+    let rawZ : Finset (Fin 14) → ℤ := fun T =>
+      (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+    let E_i : ℤ := ∑ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ i ∈ T),
+      (rawZ T) ^ 2
+    let R_i : ℤ := ∑ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ i ∈ T),
+      if T.card = 1 then (rawZ T - 1) * (rawZ T - 2)
+      else if T.card = 2 ∨ T.card = 3 then rawZ T * (rawZ T + 1)
+      else if T.card = 4 ∨ T.card = 5 then rawZ T * (rawZ T - 1)
+      else 0
+    let δ_i : ℤ := ∑ k ∈ Finset.univ.erase i,
+      if f (fun m => decide (m = i ∨ m = k)) = false then (1 : ℤ) else 0
+    E_i = 54 + 8 * δ_i + 6 * rawZ {i} + R_i ∧
+    ((Finset.univ.filter (fun x : Fin 14 → Bool =>
+      f x ≠ f (fun m => if m = i then !x m else x m))).card : ℤ) = 64 * E_i := by
+  intro rawZ E_i R_i δ_i
+  have hrawZ : ∀ T ∈ subsetsLe5, rawZ T = zCoeff f T := by
+    intro T hT
+    dsimp only [rawZ]
+    rw [rawWalsh14_eq_1024_mul_zCoeff f hdeg hT]
+    exact Int.mul_ediv_cancel_left (zCoeff f T) (by norm_num)
+  have hfilt_eq : (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ i ∈ T) =
+      subsetsLe5.filter (fun T => i ∈ T) := by
+    ext T; simp [subsetsLe5]
+  have hE_eq : E_i = ∑ T ∈ subsetsLe5.filter (fun T => i ∈ T), (zCoeff f T) ^ 2 := by
+    dsimp only [E_i]; rw [hfilt_eq]
+    exact Finset.sum_congr rfl (fun T hT => by rw [hrawZ T (Finset.mem_filter.mp hT).1])
+  have hR_eq : R_i = ∑ T ∈ subsetsLe5.filter (fun T => i ∈ T), coeffSlack f T := by
+    dsimp only [R_i]; rw [hfilt_eq]
+    apply Finset.sum_congr rfl; intro T hT
+    rw [hrawZ T (Finset.mem_filter.mp hT).1]; rfl
+  have hp_eq : rawZ {i} = incidentLayerSum f 1 i := by
+    have h1mem : ({i} : Finset (Fin 14)) ∈ subsetsLe5 := Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp⟩
+    rw [hrawZ {i} h1mem]
+    unfold incidentLayerSum
+    have hsing : (Finset.powersetCard 1 (Finset.univ : Finset (Fin 14))).filter (fun T => i ∈ T) = {{i}} := by
+      ext T; simp only [Finset.mem_filter, Finset.mem_powersetCard, Finset.subset_univ, true_and, Finset.mem_singleton]
+      constructor
+      · rintro ⟨h1c, hiT⟩
+        obtain ⟨u, rfl⟩ := Finset.card_eq_one.mp h1c
+        simp at hiT; rw [hiT]
+      · rintro rfl; simp
+    rw [hsing, Finset.sum_singleton]
+  have hδ_eq : δ_i = defectDeg f i := rfl
+  -- Part 1: Algebraic identity `E_i = 54 + 8 * δ_i + 6 * p_i + R_i`
+  have hE_id : E_i = 54 + 8 * δ_i + 6 * rawZ {i} + R_i := by
+    obtain ⟨_, hVi, hUi⟩ := self_dual_vertex_incidence_deg5_dim14 f hdeg h0 h1 hsd i
+    have hsplit : ∀ g : Finset (Fin 14) → ℤ,
+        (∀ T ∈ subsetsLe5, Even T.card → g T = 0) →
+        ∑ T ∈ subsetsLe5.filter (fun T => i ∈ T), g T =
+          g {i} +
+          (∑ T ∈ (Finset.powersetCard 3 (Finset.univ : Finset (Fin 14))).filter (fun T => i ∈ T), g T) +
+          (∑ T ∈ (Finset.powersetCard 5 (Finset.univ : Finset (Fin 14))).filter (fun T => i ∈ T), g T) := by
+      intro g hge
+      rw [Finset.sum_filter, sum_subsetsLe5_eq_layers, sum_range_six]
+      have h0z : ∑ T ∈ Finset.powersetCard 0 (Finset.univ : Finset (Fin 14)), (if i ∈ T then g T else 0) = 0 := by
+        apply Finset.sum_eq_zero; intro T hT
+        have hc := (Finset.mem_powersetCard.mp hT).2
+        rw [hge T (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩) ⟨0, by omega⟩]; simp
+      have h2z : ∑ T ∈ Finset.powersetCard 2 (Finset.univ : Finset (Fin 14)), (if i ∈ T then g T else 0) = 0 := by
+        apply Finset.sum_eq_zero; intro T hT
+        have hc := (Finset.mem_powersetCard.mp hT).2
+        rw [hge T (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩) ⟨1, by omega⟩]; simp
+      have h4z : ∑ T ∈ Finset.powersetCard 4 (Finset.univ : Finset (Fin 14)), (if i ∈ T then g T else 0) = 0 := by
+        apply Finset.sum_eq_zero; intro T hT
+        have hc := (Finset.mem_powersetCard.mp hT).2
+        rw [hge T (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩) ⟨2, by omega⟩]; simp
+      have h1s : ∑ T ∈ Finset.powersetCard 1 (Finset.univ : Finset (Fin 14)), (if i ∈ T then g T else 0) = g {i} := by
+        rw [← Finset.sum_filter]
+        have hsing : (Finset.powersetCard 1 (Finset.univ : Finset (Fin 14))).filter (fun T => i ∈ T) = {{i}} := by
+          ext T; simp only [Finset.mem_filter, Finset.mem_powersetCard, Finset.subset_univ, true_and, Finset.mem_singleton]
+          constructor
+          · rintro ⟨h1c, hiT⟩; obtain ⟨u, rfl⟩ := Finset.card_eq_one.mp h1c; simp at hiT; rw [hiT]
+          · rintro rfl; simp
+        rw [hsing, Finset.sum_singleton]
+      rw [h0z, h1s, h2z, h4z]; simp only [Finset.sum_filter]; ring
+    have hE_sp := hsplit (fun T => (zCoeff f T) ^ 2) (fun T hT hTe => by
+      rw [zCoeff_eq_zero_of_self_dual_even f hdeg hsd (Finset.mem_filter.mp hT).2 hTe]; norm_num)
+    have hR_sp := hsplit (fun T => coeffSlack f T) (fun T hT hTe => by
+      have hz0 := zCoeff_eq_zero_of_self_dual_even f hdeg hsd (Finset.mem_filter.mp hT).2 hTe
+      have hle := (Finset.mem_filter.mp hT).2
+      obtain ⟨k, hk⟩ := hTe
+      have hc : T.card = 0 ∨ T.card = 2 ∨ T.card = 4 := by omega
+      unfold coeffSlack; rcases hc with h | h | h <;> simp [h, hz0])
+    have hdiff_sp : E_i - R_i =
+        ((zCoeff f {i}) ^ 2 - coeffSlack f {i}) +
+        (∑ T ∈ (Finset.powersetCard 3 (Finset.univ : Finset (Fin 14))).filter (fun T => i ∈ T),
+          ((zCoeff f T) ^ 2 - coeffSlack f T)) +
+        (∑ T ∈ (Finset.powersetCard 5 (Finset.univ : Finset (Fin 14))).filter (fun T => i ∈ T),
+          ((zCoeff f T) ^ 2 - coeffSlack f T)) := by
+      rw [hE_eq, hR_eq, hE_sp, hR_sp, Finset.sum_sub_distrib, Finset.sum_sub_distrib]; ring
+    have h1t : (zCoeff f {i}) ^ 2 - coeffSlack f {i} = 3 * zCoeff f {i} - 2 := by
+      unfold coeffSlack; simp; ring
+    have h3t : ∑ T ∈ (Finset.powersetCard 3 (Finset.univ : Finset (Fin 14))).filter (fun T => i ∈ T),
+        ((zCoeff f T) ^ 2 - coeffSlack f T) = - incidentLayerSum f 3 i := by
+      unfold incidentLayerSum; rw [← Finset.sum_neg_distrib]
+      apply Finset.sum_congr rfl; intro T hT
+      have hc := (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hT).1).2
+      unfold coeffSlack; simp [hc]; ring
+    have h5t : ∑ T ∈ (Finset.powersetCard 5 (Finset.univ : Finset (Fin 14))).filter (fun T => i ∈ T),
+        ((zCoeff f T) ^ 2 - coeffSlack f T) = incidentLayerSum f 5 i := by
+      unfold incidentLayerSum
+      apply Finset.sum_congr rfl; intro T hT
+      have hc := (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hT).1).2
+      unfold coeffSlack; simp [hc]; ring
+    have hp1 : zCoeff f {i} = incidentLayerSum f 1 i := by
+      rw [← hp_eq, hrawZ {i} (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by simp⟩)]
+    rw [h1t, h3t, h5t, hp1] at hdiff_sp
+    rw [hp_eq, hδ_eq]
+    linarith
+  -- Part 2: Influence / Parseval identity `#{x : f x ≠ f (flip x i)} = 64 * E_i`
+  have hInfl : ((Finset.univ.filter (fun x : Fin 14 → Bool =>
+      f x ≠ f (fun m => if m = i then !x m else x m))).card : ℤ) = 64 * E_i := by
+    let flipI : (Fin 14 → Bool) → (Fin 14 → Bool) := fun x m => if m = i then !x m else x m
+    have hpt_diff : ∀ x : Fin 14 → Bool,
+        16 * (hInt f x - hInt f (flipI x)) =
+          2 * ∑ T ∈ subsetsLe5.filter (fun T => i ∈ T), zCoeff f T * walshSign T x := by
+      intro x
+      have h1' := walsh_expansion_deg5_dim14 f hdeg x
+      have h2' := walsh_expansion_deg5_dim14 f hdeg (flipI x)
+      have hsub : 16 * (hInt f x - hInt f (flipI x)) =
+          ∑ T ∈ subsetsLe5, zCoeff f T * (walshSign T x - walshSign T (flipI x)) := by
+        have : 16 * (hInt f x - hInt f (flipI x)) = 16 * hInt f x - 16 * hInt f (flipI x) := by ring
+        rw [this, h1', h2', ← Finset.sum_sub_distrib]
+        apply Finset.sum_congr rfl; intro T _; ring
+      rw [hsub, Finset.mul_sum, Finset.sum_filter]
+      apply Finset.sum_congr rfl; intro T _
+      have hwf : walshSign T (flipI x) = (if i ∈ T then (-1 : ℤ) else 1) * walshSign T x := by
+        unfold walshSign
+        by_cases hiT : i ∈ T
+        · rw [if_pos hiT, ← Finset.mul_prod_erase T _ hiT, ← Finset.mul_prod_erase T _ hiT]
+          have hrest : ∏ a ∈ T.erase i, (if flipI x a then (-1 : ℤ) else 1) =
+              ∏ a ∈ T.erase i, (if x a then (-1 : ℤ) else 1) := by
+            apply Finset.prod_congr rfl; intro a ha
+            simp [flipI, (Finset.mem_erase.mp ha).1]
+          rw [hrest]; simp only [flipI, ↓reduceIte]; cases x i <;> simp
+        · rw [if_neg hiT, one_mul]
+          apply Finset.prod_congr rfl; intro a ha
+          have hne : a ≠ i := fun h => hiT (h ▸ ha)
+          simp [flipI, hne]
+      rw [hwf]; by_cases hiT : i ∈ T <;> simp [hiT] <;> ring
+    have hsum_sq :
+        ∑ x : Fin 14 → Bool, (16 * (hInt f x - hInt f (flipI x))) ^ 2 =
+        1024 * ((Finset.univ.filter (fun x : Fin 14 → Bool => f x ≠ f (flipI x))).card : ℤ) := by
+      have hterm : ∀ x : Fin 14 → Bool,
+          (16 * (hInt f x - hInt f (flipI x))) ^ 2 = if f x ≠ f (flipI x) then (1024 : ℤ) else 0 := by
+        intro x; unfold hInt boolToInt; cases f x <;> cases f (flipI x) <;> norm_num
+      rw [Finset.sum_congr rfl (fun x _ => hterm x), ← Finset.sum_filter,
+        Finset.sum_const, nsmul_eq_mul]; ring
+    have hsum_walsh :
+        ∑ x : Fin 14 → Bool, (16 * (hInt f x - hInt f (flipI x))) ^ 2 =
+        65536 * E_i := by
+      simp_rw [hpt_diff, mul_pow, ← Finset.mul_sum]
+      rw [hE_eq]
+      have hparsev :
+          ∑ x : Fin 14 → Bool, (∑ T ∈ subsetsLe5.filter (fun T => i ∈ T), zCoeff f T * walshSign T x) ^ 2 =
+          16384 * ∑ T ∈ subsetsLe5.filter (fun T => i ∈ T), (zCoeff f T) ^ 2 := by
+        simp_rw [sq, Finset.sum_mul, Finset.mul_sum]
+        rw [Finset.sum_comm]
+        have h2 :
+            ∑ T ∈ subsetsLe5.filter (fun T => i ∈ T), ∑ x : Fin 14 → Bool,
+              ∑ T' ∈ subsetsLe5.filter (fun T => i ∈ T),
+                zCoeff f T * walshSign T x * (zCoeff f T' * walshSign T' x) =
+            ∑ T ∈ subsetsLe5.filter (fun T => i ∈ T), ∑ T' ∈ subsetsLe5.filter (fun T => i ∈ T),
+              zCoeff f T * zCoeff f T' * (∑ x : Fin 14 → Bool, walshSign T x * walshSign T' x) := by
+          apply Finset.sum_congr rfl; intro T _
+          rw [Finset.sum_comm]
+          apply Finset.sum_congr rfl; intro T' _
+          rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro x _; ring
+        rw [h2]; simp_rw [sum_walshSign_mul]
+        apply Finset.sum_congr rfl; intro T hT
+        rw [Finset.sum_eq_single T]
+        · norm_num; ring
+        · intro T' _ hne; simp [hne.symm]
+        · intro h; exact absurd hT h
+      rw [hparsev]; ring
+    linarith
+  exact ⟨hE_id, hInfl⟩
+
+/-- **Corrected Universal Weighted Euler Characteristic Derivative Identity** (with defect-edge
+correction terms `ε_{ik} + ε_{jk}`):
+For ANY pointwise self-dual normalized `(14, 5)` Boolean function `f` and ANY non-defect pair
+`i ≠ j` (`f(e_i + e_j) = true` — NO clean-pair assumption `R_{ij} = 0` and NO isolation assumption
+`δ_i = δ_j = 0`!), let `r_t = z_{i,j}∪t` on 3-subsets `t` disjoint from `{i, j}`,
+`d_r(e) = ∑_{t ⊇ e} r_t` on 2-subsets `e`, and `ε_{u,k} = 1_{f(e_u + e_k) = false}`. Then:
+1. Every edge degree `d_r(e)` is EVEN (`2 ∣ d_r(e)`), so the defect-corrected weighted Euler
+   characteristic
+     `χ_r(S) = ∑_{k ∈ S} (f(e_i+e_j+e_k) + ε_{ik} + ε_{jk}) - ∑_{e ⊆ S, |e|=2} (d_r(e)/2) + ∑_{t ⊆ S, |t|=3} r_t`
+   is an exact integer for every `S` disjoint from `{i, j}`;
+2. `4 * (h(1_S) - h(1_{S∪{i}}) - h(1_{S∪{j}}) + h(1_{S∪{i,j}})) = 8 - 8 * χ_r(S)`;
+3. `-1 ≤ χ_r(S) ≤ 3`. -/
+theorem universal_weighted_euler_derivative_identity_raw
+    (f : BooleanFun 14) (hdeg : polyDegree f ≤ 5)
+    (h0 : f (fun _ => false) = false)
+    (h1 : ∀ k : Fin 14, f (fun m => decide (m = k)) = true)
+    (hsd : ∀ x : Fin 14 → Bool, f (fun k => !x k) = !(f x))
+    {i j : Fin 14} (hij : i ≠ j)
+    (hnondef : f (fun m => decide (m = i ∨ m = j)) = true) :
+    let rawZ : Finset (Fin 14) → ℤ := fun T =>
+      (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+    let rW : Finset (Fin 14) → ℤ := fun t => rawZ (insert i (insert j t))
+    let dEdge : Finset (Fin 14) → ℤ := fun e =>
+      ∑ t ∈ ((Finset.univ : Finset (Fin 14)).powersetCard 3).filter (fun t => i ∉ t ∧ j ∉ t ∧ e ⊆ t), rW t
+    (∀ e : Finset (Fin 14), e.card = 2 → i ∉ e → j ∉ e → (2 : ℤ) ∣ dEdge e) ∧
+    (∀ S : Finset (Fin 14), i ∉ S → j ∉ S →
+      let chiR : ℤ :=
+        (∑ k ∈ S, ((if f (fun m => decide (m = i ∨ m = j ∨ m = k)) then (1 : ℤ) else 0) +
+                   (if f (fun m => decide (m = i ∨ m = k)) = false then (1 : ℤ) else 0) +
+                   (if f (fun m => decide (m = j ∨ m = k)) = false then (1 : ℤ) else 0))) -
+        (∑ e ∈ S.powersetCard 2, dEdge e / 2) +
+        (∑ t ∈ S.powersetCard 3, rW t)
+      let hVal : Finset (Fin 14) → ℤ := fun A => if f (fun m => decide (m ∈ A)) then (-1 : ℤ) else 1
+      4 * (hVal S - hVal (insert i S) - hVal (insert j S) + hVal (insert i (insert j S))) = 8 - 8 * chiR ∧
+      -1 ≤ chiR ∧ chiR ≤ 3) := by
+  intro rawZ rW dEdge
+  have hrawZ : ∀ T ∈ subsetsLe5, rawZ T = zCoeff f T := by
+    intro T hT; dsimp only [rawZ]
+    rw [rawWalsh14_eq_1024_mul_zCoeff f hdeg hT]
+    exact Int.mul_ediv_cancel_left (zCoeff f T) (by norm_num)
+  let T3all : Finset (Finset (Fin 14)) :=
+    ((Finset.univ : Finset (Fin 14)).powersetCard 3).filter (fun t => i ∉ t ∧ j ∉ t)
+  let Vrem : Finset (Fin 14) := (Finset.univ.erase i).erase j
+  -- Step 1: Decompose ANY pair sum `∑_{T ⊇ {i, j}} z_T * g (T \ {i, j})` into `q_k` + `r_t`!
+  have hpair_decomp : ∀ g : Finset (Fin 14) → ℤ,
+      ∑ T ∈ subsetsLe5.filter (fun T => i ∈ T ∧ j ∈ T), zCoeff f T * g (T \ {i, j}) =
+        (∑ k ∈ Vrem, zCoeff f {i, j, k} * g {k}) +
+        (∑ t ∈ T3all, rW t * g t) := by
+    intro g
+    have hsub :
+        ∑ T ∈ subsetsLe5.filter (fun T => i ∈ T ∧ j ∈ T), zCoeff f T * g (T \ {i, j}) =
+        (∑ T ∈ (Finset.powersetCard 3 (Finset.univ : Finset (Fin 14))).filter (fun T => i ∈ T ∧ j ∈ T),
+          zCoeff f T * g (T \ {i, j})) +
+        (∑ T ∈ (Finset.powersetCard 5 (Finset.univ : Finset (Fin 14))).filter (fun T => i ∈ T ∧ j ∈ T),
+          zCoeff f T * g (T \ {i, j})) := by
+      rw [Finset.sum_filter, sum_subsetsLe5_eq_layers, sum_range_six]
+      have hzero_layer : ∀ r : ℕ, (r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 4) →
+          ∑ T ∈ Finset.powersetCard r (Finset.univ : Finset (Fin 14)),
+            (if i ∈ T ∧ j ∈ T then zCoeff f T * g (T \ {i, j}) else 0) = 0 := by
+        intro r hr
+        apply Finset.sum_eq_zero; intro T hT
+        have hc := (Finset.mem_powersetCard.mp hT).2
+        split_ifs with hijT
+        · rcases hr with rfl | rfl | rfl | rfl
+          · have : 2 ≤ T.card := by
+              have hsub' : ({i, j} : Finset (Fin 14)) ⊆ T := by intro x hx; simp at hx; rcases hx with rfl | rfl <;> tauto
+              have := Finset.card_le_card hsub'; rw [Finset.card_pair hij] at this; exact this
+            omega
+          · have : 2 ≤ T.card := by
+              have hsub' : ({i, j} : Finset (Fin 14)) ⊆ T := by intro x hx; simp at hx; rcases hx with rfl | rfl <;> tauto
+              have := Finset.card_le_card hsub'; rw [Finset.card_pair hij] at this; exact this
+            omega
+          · rw [zCoeff_eq_zero_of_self_dual_even f hdeg hsd (by omega) ⟨1, by omega⟩, zero_mul]
+          · rw [zCoeff_eq_zero_of_self_dual_even f hdeg hsd (by omega) ⟨2, by omega⟩, zero_mul]
+        · rfl
+      rw [hzero_layer 0 (by simp), hzero_layer 1 (by simp), hzero_layer 2 (by simp), hzero_layer 4 (by simp)]
+      simp only [Finset.sum_filter]; ring
+    rw [hsub]
+    congr 1
+    · symm
+      refine Finset.sum_bij (fun k _ => ({i, j, k} : Finset (Fin 14))) ?_ ?_ ?_ ?_
+      · intro k hk
+        have hkj : k ≠ j := (Finset.mem_erase.mp hk).1
+        have hki : k ≠ i := (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).1
+        simp only [Finset.mem_filter, Finset.mem_powersetCard, Finset.subset_univ, true_and]
+        refine ⟨?_, by simp, by simp⟩
+        rw [Finset.card_insert_of_notMem (by simp [hij, hki.symm]),
+          Finset.card_insert_of_notMem (by simp [hkj.symm]), Finset.card_singleton]
+      · intro k₁ hk₁ k₂ hk₂ hEq
+        have h1j := (Finset.mem_erase.mp hk₁).1
+        have h1i := (Finset.mem_erase.mp (Finset.mem_erase.mp hk₁).2).1
+        have : k₁ ∈ ({i, j, k₂} : Finset (Fin 14)) := hEq ▸ (by simp)
+        simp only [Finset.mem_insert, Finset.mem_singleton] at this
+        rcases this with rfl | rfl | rfl
+        · exact absurd rfl h1i
+        · exact absurd rfl h1j
+        · rfl
+      · intro T hT
+        simp only [Finset.mem_filter, Finset.mem_powersetCard, Finset.subset_univ, true_and] at hT
+        have hsub' : ({i, j} : Finset (Fin 14)) ⊆ T := by intro x hx; simp at hx; rcases hx with rfl | rfl <;> tauto
+        have hc1 : (T \ {i, j}).card = 1 := by rw [Finset.card_sdiff_of_subset hsub', hT.1, Finset.card_pair hij]
+        obtain ⟨k, hk⟩ := Finset.card_eq_one.mp hc1
+        have hkT : k ∈ T \ {i, j} := hk ▸ Finset.mem_singleton_self k
+        have hki : k ≠ i := fun h => by simp [h] at hkT
+        have hkj : k ≠ j := fun h => by simp [h] at hkT
+        refine ⟨k, Finset.mem_erase.mpr ⟨hkj, Finset.mem_erase.mpr ⟨hki, Finset.mem_univ k⟩⟩, ?_⟩
+        have hu := Finset.union_sdiff_of_subset hsub'; rw [hk] at hu
+        rw [← hu]; ext x; simp only [Finset.mem_insert, Finset.mem_singleton, Finset.mem_union]; tauto
+      · intro k hk
+        have hkj := (Finset.mem_erase.mp hk).1
+        have hki := (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).1
+        have hsdiff : ({i, j, k} : Finset (Fin 14)) \ {i, j} = {k} := by
+          ext x; simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
+          constructor
+          · rintro ⟨rfl | rfl | rfl, hnot⟩
+            · exact absurd (Or.inl rfl) hnot
+            · exact absurd (Or.inr rfl) hnot
+            · rfl
+          · rintro rfl; exact ⟨Or.inr (Or.inr rfl), by simp [hki, hkj]⟩
+        rw [hsdiff]
+    · symm
+      refine Finset.sum_bij (fun t _ => insert i (insert j t)) ?_ ?_ ?_ ?_
+      · intro t ht
+        simp only [T3all, Finset.mem_filter, Finset.mem_powersetCard, Finset.subset_univ, true_and] at ht
+        simp only [Finset.mem_filter, Finset.mem_powersetCard, Finset.subset_univ, true_and]
+        refine ⟨?_, by simp, by simp⟩
+        rw [Finset.card_insert_of_notMem (by simp [hij, ht.2.1]), Finset.card_insert_of_notMem ht.2.2, ht.1]
+      · intro t₁ ht₁ t₂ ht₂ hEq
+        have h1' := (Finset.mem_filter.mp ht₁).2
+        have h2' := (Finset.mem_filter.mp ht₂).2
+        have hs1 : insert i (insert j t₁) \ {i, j} = t₁ := by
+          ext x; simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
+          constructor
+          · rintro ⟨rfl | rfl | hx, hnot⟩
+            · exact absurd (Or.inl rfl) hnot
+            · exact absurd (Or.inr rfl) hnot
+            · exact hx
+          · intro hx; exact ⟨Or.inr (Or.inr hx), by rintro (rfl | rfl); exact h1'.1 hx; exact h1'.2 hx⟩
+        have hs2 : insert i (insert j t₂) \ {i, j} = t₂ := by
+          ext x; simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
+          constructor
+          · rintro ⟨rfl | rfl | hx, hnot⟩
+            · exact absurd (Or.inl rfl) hnot
+            · exact absurd (Or.inr rfl) hnot
+            · exact hx
+          · intro hx; exact ⟨Or.inr (Or.inr hx), by rintro (rfl | rfl); exact h2'.1 hx; exact h2'.2 hx⟩
+        rw [← hs1, ← hs2, hEq]
+      · intro T hT
+        simp only [Finset.mem_filter, Finset.mem_powersetCard, Finset.subset_univ, true_and] at hT
+        have hsub' : ({i, j} : Finset (Fin 14)) ⊆ T := by intro x hx; simp at hx; rcases hx with rfl | rfl <;> tauto
+        let t := T \ {i, j}
+        have ht3 : t.card = 3 := by rw [Finset.card_sdiff_of_subset hsub', hT.1, Finset.card_pair hij]
+        refine ⟨t, Finset.mem_filter.mpr ⟨Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, ht3⟩,
+          by simp [t], by simp [t]⟩, ?_⟩
+        have hu := Finset.union_sdiff_of_subset hsub'; rw [← hu]; ext x; simp [t]; tauto
+      · intro t ht
+        have ht' := Finset.mem_filter.mp ht
+        have ht3 := (Finset.mem_powersetCard.mp ht'.1).2
+        have hcard5 : (insert i (insert j t)).card = 5 := by
+          rw [Finset.card_insert_of_notMem (by simp [hij, ht'.2.1]), Finset.card_insert_of_notMem ht'.2.2, ht3]
+        have hT5 : insert i (insert j t) ∈ subsetsLe5 := Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩
+        have hsdiff : insert i (insert j t) \ {i, j} = t := by
+          ext x; simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
+          constructor
+          · rintro ⟨rfl | rfl | hx, hnot⟩
+            · exact absurd (Or.inl rfl) hnot
+            · exact absurd (Or.inr rfl) hnot
+            · exact hx
+          · intro hx; exact ⟨Or.inr (Or.inr hx), by rintro (rfl | rfl); exact ht'.2.1 hx; exact ht'.2.2 hx⟩
+        dsimp only [rW]; rw [hrawZ _ hT5, hsdiff]
+  -- Step 2: Total pair sum `∑ q_k + ∑ r_t = 8` from `self_dual_pair_incidence_deg5_dim14`!
+  have htot8 : (∑ k ∈ Vrem, zCoeff f {i, j, k}) + (∑ t ∈ T3all, rW t) = 8 := by
+    have hp := self_dual_pair_incidence_deg5_dim14 f hdeg h0 h1 hsd hij
+    rw [hnondef] at hp
+    simp only [Bool.true_eq_false, ↓reduceIte, mul_zero, add_zero] at hp
+    have hd := hpair_decomp (fun _ => (1 : ℤ))
+    simp only [mul_one] at hd; linarith
+  -- Step 3: Exact vertex incidence `q_k + d_r(k) = 4 * (f(e_i+e_j+e_k) + ε_{ik} + ε_{jk})`!
+  have hqk_dr : ∀ k ∈ Vrem,
+      zCoeff f {i, j, k} + (∑ t ∈ T3all.filter (fun t => k ∈ t), rW t) =
+      4 * ((if f (fun m => decide (m = i ∨ m = j ∨ m = k)) then (1 : ℤ) else 0) +
+           (if f (fun m => decide (m = i ∨ m = k)) = false then (1 : ℤ) else 0) +
+           (if f (fun m => decide (m = j ∨ m = k)) = false then (1 : ℤ) else 0)) := by
+    intro k hk
+    have hkj : k ≠ j := (Finset.mem_erase.mp hk).1
+    have hki : k ≠ i := (Finset.mem_erase.mp (Finset.mem_erase.mp hk).2).1
+    have hk_eq := four_second_deriv_hInt_eq_walsh f hdeg hsd hij
+      (by simp [hki.symm] : i ∉ ({k} : Finset (Fin 14)))
+      (by simp [hkj.symm] : j ∉ ({k} : Finset (Fin 14)))
+    rw [hpair_decomp (fun A => (-1 : ℤ) ^ (A ∩ {k}).card)] at hk_eq
+    have hlhs :
+        4 * (hInt f (indVec14 {k}) - hInt f (indVec14 (insert i {k})) -
+             hInt f (indVec14 (insert j {k})) + hInt f (indVec14 (insert i (insert j {k})))) =
+        8 - 8 * ((if f (fun m => decide (m = i ∨ m = j ∨ m = k)) then (1 : ℤ) else 0) +
+                 (if f (fun m => decide (m = i ∨ m = k)) = false then (1 : ℤ) else 0) +
+                 (if f (fun m => decide (m = j ∨ m = k)) = false then (1 : ℤ) else 0)) := by
+      have ha : indVec14 ({k} : Finset (Fin 14)) = fun m => decide (m = k) := by funext m; simp [indVec14]
+      have hb : indVec14 (insert i ({k} : Finset (Fin 14))) = fun m => decide (m = i ∨ m = k) := by funext m; simp [indVec14]
+      have hc : indVec14 (insert j ({k} : Finset (Fin 14))) = fun m => decide (m = j ∨ m = k) := by funext m; simp [indVec14]
+      have hd : indVec14 (insert i (insert j ({k} : Finset (Fin 14)))) = fun m => decide (m = i ∨ m = j ∨ m = k) := by
+        funext m; simp [indVec14, or_assoc]
+      rw [ha, hb, hc, hd]
+      unfold hInt boolToInt; rw [h1 k]
+      cases f (fun m => decide (m = i ∨ m = k)) <;>
+        cases f (fun m => decide (m = j ∨ m = k)) <;>
+        cases f (fun m => decide (m = i ∨ m = j ∨ m = k)) <;> norm_num
+    have hq_s : ∑ m ∈ Vrem, zCoeff f {i, j, m} * (-1 : ℤ) ^ (({m} : Finset (Fin 14)) ∩ {k}).card =
+        (∑ m ∈ Vrem, zCoeff f {i, j, m}) - 2 * zCoeff f {i, j, k} := by
+      have ht : ∀ m ∈ Vrem, zCoeff f {i, j, m} * (-1 : ℤ) ^ (({m} : Finset (Fin 14)) ∩ {k}).card =
+          zCoeff f {i, j, m} - 2 * (if m = k then zCoeff f {i, j, m} else 0) := by
+        intro m _
+        by_cases hmk : m = k
+        · subst hmk; simp; ring
+        · have : ({m} : Finset (Fin 14)) ∩ {k} = ∅ := by ext x; simp [hmk]
+          rw [this, if_neg hmk]; simp
+      rw [Finset.sum_congr rfl ht, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_ite_eq' Vrem k]
+      simp [hk]
+    have hr_s : ∑ t ∈ T3all, rW t * (-1 : ℤ) ^ (t ∩ {k}).card =
+        (∑ t ∈ T3all, rW t) - 2 * ∑ t ∈ T3all.filter (fun t => k ∈ t), rW t := by
+      have ht : ∀ t ∈ T3all, rW t * (-1 : ℤ) ^ (t ∩ {k}).card =
+          rW t - 2 * (if k ∈ t then rW t else 0) := by
+        intro t _
+        by_cases hkt : k ∈ t
+        · have : t ∩ {k} = {k} := by ext x; simp [hkt]
+          rw [this, if_pos hkt]; simp; ring
+        · have : t ∩ {k} = ∅ := by ext x; simp [hkt]
+          rw [this, if_neg hkt]; simp
+      rw [Finset.sum_congr rfl ht, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_filter]
+    rw [hlhs, hq_s, hr_s] at hk_eq
+    linarith
+  -- Step 4: Universal `2 ∣ dEdge e` for EVERY 2-set `e` disjoint from `{i, j}` (via `self_dual_quintic_boundary_even`)!
+  have hdEdge_even : ∀ e : Finset (Fin 14), e.card = 2 → i ∉ e → j ∉ e → (2 : ℤ) ∣ dEdge e := by
+    intro e he2 hie hje
+    let U := insert i (insert j e)
+    have hU4 : U.card = 4 := by
+      rw [Finset.card_insert_of_notMem (by simp [hij, hie]), Finset.card_insert_of_notMem hje, he2]
+    have hbd := self_dual_quintic_boundary_even f hdeg hsd hU4
+    have hsum_eq :
+        (∑ T ∈ (Finset.powersetCard 5 (Finset.univ : Finset (Fin 14))).filter (fun T => U ⊆ T), zCoeff f T) =
+        dEdge e := by
+      dsimp only [dEdge]
+      symm
+      refine Finset.sum_bij (fun t _ => insert i (insert j t)) ?_ ?_ ?_ ?_
+      · intro t ht
+        simp only [Finset.mem_filter, Finset.mem_powersetCard, Finset.subset_univ, true_and] at ht ⊢
+        refine ⟨?_, ?_⟩
+        · rw [Finset.card_insert_of_notMem (by simp [hij, ht.2.1]), Finset.card_insert_of_notMem ht.2.2.1, ht.1]
+        · intro x hx; simp only [U, Finset.mem_insert] at hx ⊢
+          rcases hx with rfl | rfl | hxe
+          · exact Or.inl rfl
+          · exact Or.inr (Or.inl rfl)
+          · exact Or.inr (Or.inr (ht.2.2.2 hxe))
+      · intro t₁ ht₁ t₂ ht₂ hEq
+        have h1' := (Finset.mem_filter.mp ht₁).2
+        have h2' := (Finset.mem_filter.mp ht₂).2
+        have hs1 : insert i (insert j t₁) \ {i, j} = t₁ := by
+          ext x; simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
+          constructor
+          · rintro ⟨rfl | rfl | hx, hnot⟩
+            · exact absurd (Or.inl rfl) hnot
+            · exact absurd (Or.inr rfl) hnot
+            · exact hx
+          · intro hx; exact ⟨Or.inr (Or.inr hx), by rintro (rfl | rfl); exact h1'.1 hx; exact h1'.2.1 hx⟩
+        have hs2 : insert i (insert j t₂) \ {i, j} = t₂ := by
+          ext x; simp only [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton]
+          constructor
+          · rintro ⟨rfl | rfl | hx, hnot⟩
+            · exact absurd (Or.inl rfl) hnot
+            · exact absurd (Or.inr rfl) hnot
+            · exact hx
+          · intro hx; exact ⟨Or.inr (Or.inr hx), by rintro (rfl | rfl); exact h2'.1 hx; exact h2'.2.1 hx⟩
+        rw [← hs1, ← hs2, hEq]
+      · intro T hT
+        simp only [Finset.mem_filter, Finset.mem_powersetCard, Finset.subset_univ, true_and] at hT
+        have hiT : i ∈ T := hT.2 (by simp [U])
+        have hjT : j ∈ T := hT.2 (by simp [U])
+        have hsub' : ({i, j} : Finset (Fin 14)) ⊆ T := by intro x hx; simp at hx; rcases hx with rfl | rfl <;> assumption
+        let t := T \ {i, j}
+        have ht3 : t.card = 3 := by rw [Finset.card_sdiff_of_subset hsub', hT.1, Finset.card_pair hij]
+        have het : e ⊆ t := by
+          intro x hxe
+          refine Finset.mem_sdiff.mpr ⟨hT.2 (by simp [U, hxe]), ?_⟩
+          simp only [Finset.mem_insert, Finset.mem_singleton]
+          rintro (rfl | rfl); exact hie hxe; exact hje hxe
+        refine ⟨t, Finset.mem_filter.mpr ⟨Finset.mem_powersetCard.mpr ⟨Finset.subset_univ _, ht3⟩,
+          by simp [t], by simp [t], het⟩, ?_⟩
+        have hu := Finset.union_sdiff_of_subset hsub'; rw [← hu]; ext x; simp [t]; tauto
+      · intro t ht
+        have ht' := Finset.mem_filter.mp ht
+        have ht3 := (Finset.mem_powersetCard.mp ht'.1).2
+        have hcard5 : (insert i (insert j t)).card = 5 := by
+          rw [Finset.card_insert_of_notMem (by simp [hij, ht'.2.1]), Finset.card_insert_of_notMem ht'.2.2.1, ht3]
+        exact hrawZ _ (Finset.mem_filter.mpr ⟨Finset.mem_univ _, by omega⟩)
+    rw [hsum_eq] at hbd
+    exact even_iff_two_dvd.mp hbd
+  -- Step 5: Main weighted Euler identity for ANY `S` disjoint from `{i, j}`!
+  refine ⟨hdEdge_even, ?_⟩
+  intro S hiS hjS
+  have hS_sub : S ⊆ Vrem := by
+    intro k hk
+    exact Finset.mem_erase.mpr ⟨fun h => hjS (h ▸ hk), Finset.mem_erase.mpr ⟨fun h => hiS (h ▸ hk), Finset.mem_univ k⟩⟩
+  have hmain := four_second_deriv_hInt_eq_walsh f hdeg hsd hij hiS hjS
+  rw [hpair_decomp (fun A => (-1 : ℤ) ^ (A ∩ S).card)] at hmain
+  have htri_id : ∀ t : Finset (Fin 14), t.card = 3 →
+      (-1 : ℤ) ^ (t ∩ S).card =
+        1 - 2 * (((t ∩ S).card : ℤ) - 2 * (((t ∩ S).powersetCard 2).card : ℤ) +
+                 4 * (((t ∩ S).powersetCard 3).card : ℤ)) := by
+    intro t ht3
+    have hle3 : (t ∩ S).card ≤ 3 := le_trans (Finset.card_le_card Finset.inter_subset_left) (by omega)
+    rw [Finset.card_powersetCard, Finset.card_powersetCard]
+    have hcases : (t ∩ S).card = 0 ∨ (t ∩ S).card = 1 ∨ (t ∩ S).card = 2 ∨ (t ∩ S).card = 3 := by omega
+    rcases hcases with hc | hc | hc | hc <;> rw [hc] <;> decide
+  have hq_S : ∑ k ∈ Vrem, zCoeff f {i, j, k} * (-1 : ℤ) ^ (({k} : Finset (Fin 14)) ∩ S).card =
+      (∑ k ∈ Vrem, zCoeff f {i, j, k}) - 2 * ∑ k ∈ S, zCoeff f {i, j, k} := by
+    have ht : ∀ k ∈ Vrem, zCoeff f {i, j, k} * (-1 : ℤ) ^ (({k} : Finset (Fin 14)) ∩ S).card =
+        zCoeff f {i, j, k} - 2 * (if k ∈ S then zCoeff f {i, j, k} else 0) := by
+      intro k _
+      by_cases hkS : k ∈ S
+      · have : ({k} : Finset (Fin 14)) ∩ S = {k} := by ext m; simp [hkS]
+        rw [this, if_pos hkS]; simp; ring
+      · have : ({k} : Finset (Fin 14)) ∩ S = ∅ := by ext m; simp [hkS]
+        rw [this, if_neg hkS]; simp
+    rw [Finset.sum_congr rfl ht, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.sum_filter]
+    have hfilt : Vrem.filter (fun k => k ∈ S) = S := by
+      ext k; simp only [Finset.mem_filter]; exact ⟨fun h => h.2, fun h => ⟨hS_sub h, h⟩⟩
+    rw [hfilt]
+  have hr_S : ∑ t ∈ T3all, rW t * (-1 : ℤ) ^ (t ∩ S).card =
+      (∑ t ∈ T3all, rW t) -
+      2 * (∑ k ∈ S, ∑ t ∈ T3all.filter (fun t => k ∈ t), rW t) +
+      4 * (∑ e ∈ S.powersetCard 2, dEdge e) -
+      8 * (∑ t ∈ S.powersetCard 3, rW t) := by
+    have hcongr :
+        ∑ t ∈ T3all, rW t * (-1 : ℤ) ^ (t ∩ S).card =
+        ∑ t ∈ T3all, (rW t - 2 * (rW t * ((t ∩ S).card : ℤ)) +
+          4 * (rW t * (((t ∩ S).powersetCard 2).card : ℤ)) -
+          8 * (rW t * (((t ∩ S).powersetCard 3).card : ℤ))) := by
+      apply Finset.sum_congr rfl; intro t ht
+      rw [htri_id t (Finset.mem_powersetCard.mp (Finset.mem_filter.mp ht).1).2]; ring
+    rw [hcongr, Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_sub_distrib,
+      ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum]
+    have ht1 : ∑ t ∈ T3all, rW t * ((t ∩ S).card : ℤ) =
+        ∑ k ∈ S, ∑ t ∈ T3all.filter (fun t => k ∈ t), rW t := by
+      calc ∑ t ∈ T3all, rW t * ((t ∩ S).card : ℤ)
+          = ∑ t ∈ T3all, ∑ k ∈ S, if k ∈ t then rW t else 0 := by
+            apply Finset.sum_congr rfl; intro t _
+            rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+            have : S.filter (fun k => k ∈ t) = t ∩ S := by ext k; simp [and_comm]
+            rw [this]; ring
+        _ = ∑ k ∈ S, ∑ t ∈ T3all, if k ∈ t then rW t else 0 := Finset.sum_comm
+        _ = _ := by apply Finset.sum_congr rfl; intro k _; rw [← Finset.sum_filter]
+    have ht2 : ∑ t ∈ T3all, rW t * (((t ∩ S).powersetCard 2).card : ℤ) =
+        ∑ e ∈ S.powersetCard 2, dEdge e := by
+      calc ∑ t ∈ T3all, rW t * (((t ∩ S).powersetCard 2).card : ℤ)
+          = ∑ t ∈ T3all, ∑ e ∈ S.powersetCard 2, if e ⊆ t then rW t else 0 := by
+            apply Finset.sum_congr rfl; intro t _
+            rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul]
+            have : (S.powersetCard 2).filter (fun e => e ⊆ t) = (t ∩ S).powersetCard 2 := by
+              ext e; simp only [Finset.mem_filter, Finset.mem_powersetCard, Finset.subset_inter_iff]; tauto
+            rw [this]; ring
+        _ = ∑ e ∈ S.powersetCard 2, ∑ t ∈ T3all, if e ⊆ t then rW t else 0 := Finset.sum_comm
+        _ = _ := by
+            apply Finset.sum_congr rfl; intro e _
+            rw [← Finset.sum_filter]
+            dsimp only [dEdge, T3all]; congr 1; ext t; simp [and_assoc]
+    have ht3 : ∑ t ∈ T3all, rW t * (((t ∩ S).powersetCard 3).card : ℤ) =
+        ∑ t ∈ S.powersetCard 3, rW t := by
+      have hterm : ∀ t ∈ T3all, rW t * (((t ∩ S).powersetCard 3).card : ℤ) =
+          if t ∈ S.powersetCard 3 then rW t else 0 := by
+        intro t ht
+        have ht3' : t.card = 3 := (Finset.mem_powersetCard.mp (Finset.mem_filter.mp ht).1).2
+        rw [Finset.card_powersetCard]
+        by_cases htS : t ⊆ S
+        · have hmem : t ∈ S.powersetCard 3 := Finset.mem_powersetCard.mpr ⟨htS, ht3'⟩
+          rw [if_pos hmem, Finset.inter_eq_left.mpr htS, ht3']; norm_num
+        · have hnmem : t ∉ S.powersetCard 3 := fun h => htS (Finset.mem_powersetCard.mp h).1
+          rw [if_neg hnmem]
+          have hlt : (t ∩ S).card < 3 := by
+            by_contra hge
+            have heq : t ∩ S = t := Finset.eq_of_subset_of_card_le Finset.inter_subset_left (by omega)
+            exact htS (heq ▸ Finset.inter_subset_right)
+          rw [Nat.choose_eq_zero_of_lt hlt]; norm_num
+      rw [Finset.sum_congr rfl hterm, ← Finset.sum_filter]
+      have hfilt : T3all.filter (fun t => t ∈ S.powersetCard 3) = S.powersetCard 3 := by
+        ext t; simp only [Finset.mem_filter, T3all, Finset.mem_powersetCard, Finset.subset_univ, true_and]
+        constructor
+        · exact fun h => h.2
+        · rintro ⟨htS, ht3⟩
+          exact ⟨⟨ht3, fun hi => hiS (htS hi), fun hj => hjS (htS hj)⟩, htS, ht3⟩
+      rw [hfilt]
+    rw [ht1, ht2, ht3]
+  have hsum_v :
+      (∑ k ∈ S, zCoeff f {i, j, k}) + (∑ k ∈ S, ∑ t ∈ T3all.filter (fun t => k ∈ t), rW t) =
+      4 * ∑ k ∈ S, ((if f (fun m => decide (m = i ∨ m = j ∨ m = k)) then (1 : ℤ) else 0) +
+                    (if f (fun m => decide (m = i ∨ m = k)) = false then (1 : ℤ) else 0) +
+                    (if f (fun m => decide (m = j ∨ m = k)) = false then (1 : ℤ) else 0)) := by
+    rw [← Finset.sum_add_distrib, Finset.mul_sum]
+    exact Finset.sum_congr rfl (fun k hk => hqk_dr k (hS_sub hk))
+  have hdiv2 : ∑ e ∈ S.powersetCard 2, dEdge e = 2 * ∑ e ∈ S.powersetCard 2, (dEdge e / 2) := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl; intro e he
+    have heS := (Finset.mem_powersetCard.mp he).1
+    have he2 := (Finset.mem_powersetCard.mp he).2
+    have h2d := hdEdge_even e he2 (fun hi => hiS (heS hi)) (fun hj => hjS (heS hj))
+    exact (Int.mul_ediv_cancel' h2d).symm
+  rw [hq_S, hr_S] at hmain
+  have heq_chi :
+      4 * (hInt f (indVec14 S) - hInt f (indVec14 (insert i S)) -
+           hInt f (indVec14 (insert j S)) + hInt f (indVec14 (insert i (insert j S)))) =
+      8 - 8 * ((∑ k ∈ S, ((if f (fun m => decide (m = i ∨ m = j ∨ m = k)) then (1 : ℤ) else 0) +
+                          (if f (fun m => decide (m = i ∨ m = k)) = false then (1 : ℤ) else 0) +
+                          (if f (fun m => decide (m = j ∨ m = k)) = false then (1 : ℤ) else 0))) -
+               (∑ e ∈ S.powersetCard 2, dEdge e / 2) +
+               (∑ t ∈ S.powersetCard 3, rW t)) := by
+    linarith
+  have hhval : ∀ A : Finset (Fin 14),
+      (if f (fun m => decide (m ∈ A)) then (-1 : ℤ) else 1) = hInt f (indVec14 A) := by
+    intro A; unfold hInt boolToInt indVec14; cases f (fun m => decide (m ∈ A)) <;> rfl
+  have hbd_h : ∀ x : Fin 14 → Bool, -1 ≤ hInt f x ∧ hInt f x ≤ 1 := by
+    intro x; unfold hInt boolToInt; cases f x <;> omega
+  have h1' := hbd_h (indVec14 S)
+  have h2' := hbd_h (indVec14 (insert i S))
+  have h3' := hbd_h (indVec14 (insert j S))
+  have h4' := hbd_h (indVec14 (insert i (insert j S)))
+  dsimp only
+  simp_rw [hhval]
+  exact ⟨heq_chi, by linarith, by linarith⟩
+
 end DegreeSensitivity
 

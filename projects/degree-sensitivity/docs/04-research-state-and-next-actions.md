@@ -1,7 +1,7 @@
 # Project A — DegreeSensitivity: Research State & Next Actions
 
-- **Last Updated**: 2026-12-10 (Tier-5 Complete)
-- **Active Stage**: Tier-5 Verified → Ready for Tier-6 (15 Unconditional 3-Kernel `M4` Theorems, 746/746 `VeriPB` Refutations, Real Compiled `paper/main.pdf`)
+- **Last Updated**: 2026-12-11 (Tier-6 Checkpoint — All Errata Resolved, Split Paper A & Paper B Compiled, Weighted Granular `D=6 w=(2^3,1^{10})` Certified, 19-Theorem Lean 4 Suite Authored [15 `M4` Verified + 3 Built in Lean 4.35 + 1 Ready Pending MLDA VPN Reconnection])
+- **Active Stage**: Tier-6 Local Verification Complete; Final 19-Theorem 3-Kernel `comparator` Run Pending MLDA VPN Reconnection (`gpu51.dynip.ntu.edu.sg`)
 - **Privacy Boundary**: Strictly Private Local Repository (NO public push, NO remote sync, NO submission)
 - **Compute Priority**: `1. MLDA (gpu51 via wsl -- ssh mlda) > 2. Google Colab > 3. ROSE Cluster 02 (FREE rose QoS) > 4. Local Windows/WSL2`
 
@@ -9,62 +9,61 @@
 
 ## 1. Current Verified State (`E, M, N` Orthogonal Summary)
 
-### Formally Verified in Lean 4 (`lean-m4/`, 3 Kernels: `con-ron` [17,585 decls] + `nanoda` + `Lean v4.35.0-rc2`, Axioms `[propext, Classical.choice, Quot.sound]`, Zero `sorry`, Zero `native_decide`, Zero External Assumptions)
-1. `DegreeSensitivity.layer2_ge_85_deg5_dim14`: $S_2(f) \ge 85$ (preserved historical Farkas certificate) — **`M4`**
-2. `DegreeSensitivity.forced_antipode_deg5_dim14`: $f(\mathbf{1}^{14}) = 1$ — **`M4`**
-3. `DegreeSensitivity.antipodal_defect_sum_le_two_deg5_dim14`: $89 + S_{13}(f) \le S_2(f)$ (exact identity $12(e+t)+(a-1)(a-2)+R=30$) — **`M4`**
-4. `DegreeSensitivity.layer2_ge_89_deg5_dim14`: $S_2(f) \ge 89$ ($|E(G_f)| \le 2$, defect graph $\in \{E_{14}, K_2, 2K_2, P_3\}$) — **`M4`**
-5. `DegreeSensitivity.self_dual_reduction_of_layer13_le_one_deg5_dim14`: $S_{13}(f) \le 1 \implies \exists$ pointwise self-dual normalized $(14, 5)$ Boolean function (attributed to Towell `selfdualization.md`) — **`M4`**
-6. `DegreeSensitivity.layer2_eq_89_forces_self_dual_deg5_dim14`: $S_2(f) = 89 \implies \forall x, f(!x) = !f(x)$ — **`M4`**
-7. `DegreeSensitivity.layer13_le_one_deg5_dim14`: $S_{13}(f) \le 1$ **unconditionally** (via self-contained `KasamiTokuraRM.lean` + `P19P21CosetRigidity.lean`) — **`M4`**
-8. `DegreeSensitivity.full_self_dual_reduction_deg5_dim14`: $\exists$ normalized $(14, 5)$ $f \implies \exists$ **pointwise self-dual** normalized $(14, 5)$ $F$ **unconditionally** — **`M4`**
-9. `DegreeSensitivity.recursive_d8_rational_exponent_cert` *(Tier-5 New)*: Exact rational breakthrough bracket $6^{41} < 3^{67}$, $2^{67}\cdot 200^{41} < 621^{41}$, $(621/200)^3 - 9(621/200) - 2 < 0$ — **`M4`**
-10. `DegreeSensitivity.heterogeneous_recurrence_growth` *(Tier-5 New)*: $s_{k+3} \ge 9 s_{k+1} + 2 s_k \implies s_k \ge c (621/200)^k$ — **`M4`**
-11. `DegreeSensitivity.weighted_d8_no_2_9_1_poly` *(Tier-5 New)*: **Unconditional Weighted No-Go** on raw `MvPolynomial (Fin 10) ℝ` — no normalized origin-sensitive Boolean function of weighted degree $\le 8$ exists for $w = (2^9, 1)$ (immediately killing $D = 8, w = (2^9, 1^k)$ and $D = 12, w = (3^9, 1^k)$ for ALL $k \ge 1$!) — **`M4`**
-12. `DegreeSensitivity.covering_12_5_2_ge_9` *(Tier-5 New)*: **Completely self-contained proof** of $C(12, 5, 2) \ge 9$ (no external Horsley dependency) — **`M4`**
-13. `DegreeSensitivity.s2_eq_90_exists_isolated_clean_pair` *(Tier-5 New)*: Every self-dual normalized $(14, 5)$ Boolean function with $S_2(f) = 90$ ($K_2, R = 16$) admits an isolated clean coordinate pair $i \ne j$ ($R_{ij} = 0$) — **`M4`**
-14. `DegreeSensitivity.s2_eq_91_exists_low_anomaly_pair` *(Tier-5 New)*: Every self-dual normalized $(14, 5)$ Boolean function with $S_2(f) = 91$ ($E_{14}, R = 28$) admits a pair $i \ne j$ with $R_{ij} \le 2$, and if every pair has $R_{ij} \ge 2$ then at least $42$ unordered pairs satisfy $R_{ij} = 2$ — **`M4`**
-15. `DegreeSensitivity.clean_pair_euler_derivative_identity` *(Tier-5 New)*: For every isolated clean coordinate pair $\{i, j\}$, the active link complex $K$ satisfies $|F| = 8 + |Q|$, every active edge in exactly $2$ triangles, $\chi(K) = 2$, and for every $S$ disjoint from $\{i, j\}$: $4(h(1_S) - h(1_{S\cup\{i\}}) - h(1_{S\cup\{j\}}) + h(1_{S\cup\{i,j\}})) = 8 - 8\,\chi(K[S])$ with $\chi(K[S]) \in \{-1, 0, 1, 2, 3\}$ — **`M4`**
+### A. Formally Verified in Lean 4 (`lean-m4/`)
+- **15 Unconditional 3-Kernel `M4` Theorems** (`con-ron` [17,585 decls] + `nanoda` + `Lean v4.35.0-rc2`, axioms `[propext, Classical.choice, Quot.sound]` only, zero `sorry`, zero `native_decide`; archived in `work/tier5-lean/mlda_3kernel_tier5.log`):
+  1. `layer2_ge_85_deg5_dim14` — **`M4`**
+  2. `forced_antipode_deg5_dim14` — **`M4`**
+  3. `antipodal_defect_sum_le_two_deg5_dim14` — **`M4`**
+  4. `layer2_ge_89_deg5_dim14` — **`M4`**
+  5. `self_dual_reduction_of_layer13_le_one_deg5_dim14` (attributed to Towell) — **`M4`**
+  6. `layer2_eq_89_forces_self_dual_deg5_dim14` — **`M4`**
+  7. `layer13_le_one_deg5_dim14` (self-contained `KasamiTokuraRM.lean` with exact `codim = r - 2` + `P19P21CosetRigidity.lean`) — **`M4`**
+  8. `full_self_dual_reduction_deg5_dim14` — **`M4`**
+  9. `recursive_d8_rational_exponent_cert` — **`M4`**
+  10. `heterogeneous_recurrence_growth` — **`M4`**
+  11. `weighted_d8_no_2_9_1_poly` — **`M4`**
+  12. `covering_12_5_2_ge_9` — **`M4`**
+  13. `s2_eq_90_exists_isolated_clean_pair` — **`M4`**
+  14. `s2_eq_91_exists_low_anomaly_pair` — **`M4`**
+  15. `clean_pair_euler_derivative_identity` — **`M4`**
+- **4 New Tier-6 Theorems Exported in `Challenge.lean` / `Solution.lean` / `comparator.json` (15 → 19)**:
+  16. `general_heterogeneous_recursive_separation` (`WeightedNoGoAndRecursive.lean`) — **Compiled cleanly in Lean 4.35 on MLDA**; 3-kernel `comparator` pending MLDA VPN reconnection.
+  17. `local_parseval_energy_identity` (`CleanPairRigidity.lean`: $E_i = 54 + 8\delta_i + 6p_i + R_i$ and $|\{x : f(x) \ne f(x \oplus e_i)\}| = 64 E_i$) — **Compiled cleanly in Lean 4.35 on MLDA**; 3-kernel `comparator` pending MLDA VPN reconnection.
+  18. `universal_weighted_euler_derivative_identity` (`CleanPairRigidity.lean`: defect-corrected $\chi_r(S)$ with $\varepsilon_{ik} + \varepsilon_{jk}$ and universal $2 \mid d_r(e)$) — **Compiled cleanly in Lean 4.35 on MLDA**; 3-kernel `comparator` pending MLDA VPN reconnection.
+  19. `weighted_d6_no_2_3_1_10_poly` (`WeightedGranularNoGo.lean`: pure-integer $M = 1296$ Weighted Fourier Granularity No-Go for $D = 6, w = (2^3, 1^{10})$) — **`M2_CERTIFIED` in exact-$\mathbb{Q}$ Python (`1024 ≥ 1102`)**; Lean 4 module fixed after removing `dualWeight13` match splitter and ready for MLDA build + 3-kernel `comparator` once VPN reconnects (`work/tier6-lean/run_mlda_lean6.sh`).
 
-### VeriPB 3.0.2 & Exact Rational Certified Results (`M2_CERTIFIED`, 746 / 746 `VeriPB` Proofs + Exact Rational Farkas)
-- **Complete Elimination of $S_2 = 89 \implies S_2(f) \ge 90$ (`676 / 676` VeriPB 3.0.2)**: $189$ $P_3$ + $337$ $2K_2$ Case A + $150$ $2K_2$ Case B (`126` base + `24` weight-5 ternary).
-- **NEW — Unified Anomaly-Covering Theorem Across BOTH Remaining Self-Dual Branches (`70 / 70` VeriPB 3.0.2)**:
-  - **$S_2 = 90$ ($K_2$, `56 / 56` VeriPB 3.0.2, FULL compressed `.tar.zst` proof archives preserved on MLDA with SHA-256!)**: `45 / 45` Case A (isolated clean coordinate $\delta_i = 0, R_i = 0$) + `11 / 11` Case B (`9` base + `2` weight-5 ternary-enhanced, defect-endpoint clean coordinate $\delta_u = 1, R_u = 0$).
-  - **$S_2 = 91$ ($E_{14}$, `14 / 14` VeriPB 3.0.2)**: All 7 closed 2-manifold links $\times$ $p_i \in \{1, 2\}$.
-  - **Consequence**: On BOTH $S_2 = 90$ and $S_2 = 91$, **NO coordinate $i \in [14]$ can be anomaly-free ($R_i \ge 2$ for ALL 14 coordinates)**!
-- **NEW — Track B Exact Rational Farkas Refutation of $D = 12, w = (3^6, 2^7)$ (`M2_CERTIFIED`)**:
-  - $\frac{4093}{5899} \le F(\mathbf{1}^{13}) \le \frac{53}{70}$ (16 and 15 active inequalities, exact integer denominators `17697` and `140`), contradicting $F(\mathbf{1}^{13}) \in \{0, 1\}$!
-- **NEW — Universal Weighted Euler Characteristic Derivative Identity (`M3` / Symbolic + Exact Verification)**:
-  - Generalizes Theorem 15 to *arbitrary* non-defect pairs $\{i, j\}$ (without $R_{ij} = 0$!): $16 D_{ij} h(1_S) = 8 - 8 \chi_r(S) \in \{-1, 0, 1, 2, 3\}$ with $\chi_r([14]\setminus\{i,j\}) = 2$. At $R_{ij} = 2$, Types 3A ($q_{k^*} = +1$) and 3B ($q_{k^*} = -2$) cancel identically (preserving $\chi(K) = 2$), while Type 5B ($r_{t^*} = +2$) uniquely pins $K_{\text{odd}} \cong (K_6 \setminus \triangle) \sqcup K_6$ ($S^2 \sqcup \mathbb{R}P^2$).
-- **Important Evidence Boundary**: The 746 VeriPB refutations are `M2_CERTIFIED`; the semantic equivalence between the Boolean problem and Python-generated `.opb` encodings + 7-manifold orbit classification has not yet been formalized inside Lean 4.
+### B. Exact Rational, Combinatorial, and `VeriPB` Certified Results (`M2_CERTIFIED` / `M3`)
+- **Weighted Granular Parseval–Farkas Exclusion of $D = 6, w = (2^3, 1^{10})$ (`M2_CERTIFIED`)**: Independently verified all 15 dual weights, all 16 bi-graded Krawtchouk block identities, pure-integer multiplier `M = 1296`, and exact contradiction `1024 ≥ 1408 - 306 = 1102` (`experiments/audit_tier6_weighted_granular.py`).
+- **Exact Rational Bi-Graded Farkas Refutation of $D = 12, w = (3^6, 2^7)$ (`M2_CERTIFIED`)**: $\frac{4093}{5899} \le F(\mathbf{1}^{13}) \le \frac{53}{70}$.
+- **Exhaustive 7-Manifold Classification & Euler Range Audit (`M3`)**: Independently confirmed exactly 7 non-isomorphic closed 2-manifolds ($\chi = 2$, links in $\{C_4, C_5\}$, $v \le 12$), all 7 satisfying $\chi(K[S]) \in [-1, 3]$ across all $2^v$ subsets ($J_{51}$, $J_{17}$, and Icosahedron attain both extremes $-1$ and $+3$, locking 16, 32, and 100 truth-table 4-tuples respectively), and exactly **45 non-isomorphic `(Manifold K, Defect Edge)` orbits** on $S_2 = 90$ (`experiments/audit_tier6_manifolds_euler.py`, `experiments/attack_tier6_s90_clean_pair_lock.py`).
+- **4-Component Walsh Booleanity Classification (`M3`)**: Exhaustively verified all 16 truth tables (`|D|=1`: 2 locked; `|D|=1/2`: 8 with `ABC = -D/4`; `D=0`: 6) and all 4 quadratic identities.
+- **746 / 746 `VeriPB 3.0.2` Certified Refutations (`M2_CERTIFIED`, Semantic Bridge Open)**: 676 for $S_2 = 89$, 56 for full-anomaly-covering $S_2 = 90$, 14 for full-anomaly-covering $S_2 = 91$.
 
-### Track B Live Breakthrough Landscape (Updated After Tier-5 Eliminations)
-- **Eliminated**: `D=8, w=(2^9,1^k)` and `D=12, w=(3^9,1^k)` (`M4` Lean 4); `D=12, w=(3^6,2^7)` (`M2` exact rational Farkas); `D=12, w=(3^5,2^9)` (`M1` bi-graded integer MILP infeasible); **0 / 2,183** 3-block configs ($D \le 12, m \le 12, \text{monos} \le 2000$) survive tri-graded LP!
-- **Only 5 Genuinely Live 2-Block Self-Recursive Targets ($D \le 12, m \le 14$)**:
-  1. `D = 5, w = (2^1, 1^11)` ($m = 12$, 1,256 monos, $\alpha^* = 1.645410$)
-  2. `D = 8, w = (2^8, 1^5)` ($m = 13$, 2,122 monos, $\alpha^* = 1.632469$)
-  3. `D = 6, w = (2^3, 1^10)` ($m = 13$, 2,175 monos, $\alpha^* = 1.656627$)
-  4. `D = 8, w = (2^8, 1^6)` ($m = 14$, 3,474 monos, $\alpha^* = 1.654174$)
-  5. `D = 6, w = (3^1, 1^13)` ($m = 14$, 4,474 monos, $\alpha^* = 1.646320$)
+### C. Competitive & Errata Audit (Completed)
+- **Eriksson (`ARR-2026-783NR17VBE9XSVWM`, 2026-12-10)**: Full audit completed (`docs/05-competitive-audit-arr2026.md`). Uniform $2^d$-granular Parseval & `247 → 29` profile count explicitly attributed to Eriksson & Towell; our Track A (unconditional self-dualization, Clean Pair 2-manifolds, Euler derivative identities, Local Parseval Energy) and Track B (arbitrary-ratio budget-tree separation, non-uniform Weighted Fourier Granularity $2^{\sum(w_i - 1)} \mid z_T$, weighted No-Go theorems) go strictly beyond `ARR-2026`.
+- **All 5 Tier-5 Manuscript Errata Fixed** (`docs/paper-to-lean-correspondence.md`): Kasami–Tokura `codim = r - 2` (already exact in `KasamiTokuraRM.lean`!), defect-edge correction $\varepsilon_{ik} + \varepsilon_{jk}$ in Universal Weighted Euler Identity, 3-line algebraic kill for $C(12,5,2) \ge 9$, Table 1 `χ(K[S]) ∈ [-1, 3]`, clear `M1`/`M2`/`M4` epistemic separation, and accurate AI-assisted review disclosure.
+
+### D. Remaining Open Frontiers
+- **Track A ($B_5 \in \{13, 14\}$ — OPEN)**: Non-full-covering self-dual branches on $S_2 = 90$ ($K_2, R = 16$, 45 Clean Pair manifold-defect orbits) and $S_2 = 91$ ($E_{14}, R = 28$, low-anomaly pairs $R_{ij} \le 2$).
+- **Track B (Heterogeneous Composition — 4 Live Candidates OPEN)**:
+  1. `D = 5, w = (2^1, 1^{11})` — narrowed to **7 coupled integer slice profiles**, $\sum u_T^2 \le 36$, granular LP `224..254 / 256`
+  2. `D = 6, w = (3^1, 1^{13})` — granular LP `880.6 / 1024`
+  3. `D = 8, w = (2^8, 1^5)` — granular LP `10956 / 16384`
+  4. `D = 8, w = (2^8, 1^6)` — granular LP `13386 / 16384`
 
 ---
 
 ## 2. Recovery Points & Key Files
-- Lean 4 3-kernel suite (15 theorems): `projects/degree-sensitivity/lean-m4/` (`Challenge.lean`, `Solution.lean`, `comparator.json`, `DegreeSensitivity/CleanPairRigidity.lean`, `DegreeSensitivity/WeightedNoGoAndRecursive.lean`)
-- 3-kernel log: `projects/degree-sensitivity/work/tier5-lean/mlda_3kernel_tier5.log`
-- Tier-5 VeriPB SHA-256 manifests & compressed MLDA archives (56/56 `K_2` proofs):
-  - `work/tier5-s90-k2-clean-coord/mlda_k2_veripb_manifest.txt` + `mlda_k2_bundle_sha256.txt` (`tier5_s90_k2_veripb_bundle.tar.zst`, 1.4 GB on MLDA)
-  - `work/tier5-s90-k2-caseB-wt5/mlda_k2B_wt5_veripb_manifest.txt` + `mlda_k2B_wt5_bundle_sha256.txt` (`tier5_s90_k2B_wt5_veripb_bundle.tar.zst`, 12 MB on MLDA)
-- Private manuscript & compiled PDF: `projects/degree-sensitivity/paper/main.tex`, `projects/degree-sensitivity/paper/references.bib`, `projects/degree-sensitivity/paper/main.pdf`
-- Tier-5 report: `projects/degree-sensitivity/outputs/tier5-clean-pair-and-trackB-report.md`
-- Tier-5 scripts & tests: `experiments/audit_tier5_trackA_and_trackB.py`, `experiments/audit_tier5_trackB_nogo_and_scan.py`, `experiments/audit_tier5_exact_identities.py`, `experiments/certify_tier5_s90_k2_clean_coord.py`, `experiments/certify_tier5_s90_k2B_wt5.py`, `experiments/audit_tier5_trackB_live_and_s91_perturbation.py`, `experiments/audit_tier5_trackB_exact_milp_scan.py`, `experiments/audit_tier5_clean_pair_aeven_lp.py`, `tests/test_tier5_clean_pair_and_trackB.py`
+- **Split Private Manuscripts (Compiled PDFs!)**:
+  - Paper A: `projects/degree-sensitivity/paper-A/main.tex`, `paper-A/references.bib`, `paper-A/main.pdf` (177 KB)
+  - Paper B: `projects/degree-sensitivity/paper-B/main.tex`, `paper-B/references.bib`, `paper-B/main.pdf` (145 KB)
+- **Audits & Correspondence**: `docs/05-competitive-audit-arr2026.md`, `docs/paper-to-lean-correspondence.md`
+- **Lean 4 19-Theorem Suite & MLDA Runner**: `lean-m4/` (`Challenge.lean`, `Solution.lean`, `comparator.json`, `DegreeSensitivity/WeightedGranularNoGo.lean`, `DegreeSensitivity/WeightedNoGoAndRecursive.lean`, `DegreeSensitivity/CleanPairRigidity.lean`) + `work/tier6-lean/run_mlda_lean6.sh`
+- **Tier-6 Scripts & Outputs**: `experiments/audit_tier6_weighted_granular.py`, `experiments/attack_tier6_trackA_and_trackB.py`, `experiments/audit_tier6_manifolds_euler.py`, `experiments/attack_tier6_s90_clean_pair_lock.py`, `experiments/audit_tier6_trackB_exact_lp.py`, `tests/test_tier6_granular_and_errata.py`, `outputs/tier6-granular-and-papers-report.md`
 
 ---
 
-## 3. Tier-6 Next Actions
-1. **P0 — Attack $S_2 = 90$ ($K_2, R = 16$) via Single-Anomaly Coordinates ($R_i = 2$) & Clean Pair Coupling**:
-   - Since ALL 14 coordinates have $R_i \ge 2$ (`M2`) and an isolated Clean Pair $\{i, j\}$ exists (`M4`), classify $R_i = 2$ (single anomalous odd coefficient containing $i$) + Clean Pair degree-4 even completion $A^{\text{even}}$ with integer Parseval/2-adic cuts to eliminate $S_2 = 90$!
-2. **P0 — Formalize Universal Weighted Euler Identity (`M4`) & 7-Manifold Link Classification in Lean 4**:
-   - Upgrade Remark~\ref{rem:univ-euler} to a 3-kernel `M4` theorem in `CleanPairRigidity.lean`, and begin formalizing the 7-manifold link classification ($d_t \le 2$, $2n_4 + n_5 = 12$) to narrow the `M2 → M4` semantic bridge.
-3. **P1 — Track B Exact Spectral Audit & Bounded Search on the 5 Remaining 2-Block Candidates**:
-   - Focus on `D = 6, w = (2^3, 1^10)` ($\alpha^* = 1.656627$) and `D = 8, w = (2^8, 1^5)` ($\alpha^* = 1.632469$) using coupled slice Parseval + exact PB/GPU-RRR probes, plus exact rational certificate for `D = 12, w = (3^5, 2^9)`.
+## 3. Immediate Next Actions (Upon MLDA VPN Reconnection → Tier-7)
+1. **Immediate (2 min upon VPN reconnect)**: Run `work/tier6-lean/run_mlda_lean6.sh` on MLDA to finish compiling `WeightedGranularNoGo.lean` and obtain the full 19-theorem 3-kernel (`con-ron` + `nanoda` + Lean 4.35) verification transcript `work/tier6-lean/mlda_3kernel_tier6.log` (promoting Theorems 16–19 to full `M4`!).
+2. **Track A ($S_2 = 90$ Clean Pair 4-Component Walsh Lift)**: Exploit the 45 `(Manifold K, Defect Edge)` orbits + 4-component Booleanity (`A, B, C, D` with `D` fixed by `K`, locked `|D|=1` 4-tuples, and `E_i = 54 + 8 δ_i + 6 p_i + R_i`) to attack $S_2 = 90$ directly!
+3. **Track B (Resolve `D = 5, w = (2^1, 1^{11})`)**: Only 7 coupled integer slice profiles remain with `n = 11` cubic difference $\Delta = F_1 - F_0$ (`∑ u_T^2 ≤ 36`), making `D = 5, w = (2^1, 1^{11})` directly attackable via integer-spectral PB/SAT certification or witness search!

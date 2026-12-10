@@ -8,5 +8,6 @@ public import DegreeSensitivity.P19P21CosetRigidity
 public import DegreeSensitivity.KasamiTokuraRM
 public import DegreeSensitivity.CleanPairRigidity
 public import DegreeSensitivity.WeightedNoGoAndRecursive
+public import DegreeSensitivity.WeightedGranularNoGo
 
 @[expose] public section

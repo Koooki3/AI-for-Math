@@ -1,6 +1,7 @@
 module
 
 public import DegreeSensitivity.AntipodalSpectralRigidity
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 @[expose] public section
 
@@ -69,6 +70,101 @@ theorem heterogeneous_recurrence_growth_proof (s : ℕ → ℚ) (c : ℚ) (hc : 
           c * (621 / 200) ^ k * (9 * (621 / 200) + 2) by ring]
   intro k
   exact (hstrong k).1
+
+/-- **General Arbitrary-Ratio Budget-Tree Recursive Separation Theorem**:
+For any finite family of positive ratios `r : Fin m → ℝ` with `0 < r i < 1`, any exponent `α > 0`
+satisfying `∑ i, (r i) ^ α = 1`, any threshold `C > 0` with `1 ≤ r i * C` for all `i`, and any
+sensitivity function `S : ℝ → ℝ` obeying `1 ≤ S B` on `[1, C)` and `∑ i, S (r i * B) ≤ S B` on
+`[C, ∞)`, we have **`(B / C) ^ α ≤ S B` for every `B ≥ 1`**. -/
+theorem general_heterogeneous_recursive_separation_proof
+    {m : ℕ} (r : Fin m → ℝ) (α C : ℝ) (S : ℝ → ℝ)
+    (hr_pos : ∀ i : Fin m, 0 < r i)
+    (hr_lt1 : ∀ i : Fin m, r i < 1)
+    (hα_pos : 0 < α)
+    (hsum_eq : ∑ i : Fin m, (r i) ^ α = 1)
+    (hC_pos : 0 < C)
+    (hC_ge : ∀ i : Fin m, 1 ≤ r i * C)
+    (hbase : ∀ B : ℝ, 1 ≤ B → B < C → 1 ≤ S B)
+    (hstep : ∀ B : ℝ, C ≤ B → ∑ i : Fin m, S (r i * B) ≤ S B) :
+    ∀ B : ℝ, 1 ≤ B → (B / C) ^ α ≤ S B := by
+  have hm_ne : (Finset.univ : Finset (Fin m)).Nonempty := by
+    by_contra hemp
+    rw [Finset.not_nonempty_iff_eq_empty] at hemp
+    rw [hemp, Finset.sum_empty] at hsum_eq
+    norm_num at hsum_eq
+  obtain ⟨imax, _, himax⟩ := Finset.exists_max_image (Finset.univ : Finset (Fin m)) r hm_ne
+  set rmax := r imax
+  have hrmax_pos : 0 < rmax := hr_pos imax
+  have hrmax_lt1 : rmax < 1 := hr_lt1 imax
+  set q := (1 : ℝ) / rmax
+  have hq_gt1 : 1 < q := by
+    rw [one_lt_div hrmax_pos]; exact hrmax_lt1
+  have hind : ∀ n : ℕ, ∀ B : ℝ, 1 ≤ B → B < C * q ^ n → (B / C) ^ α ≤ S B := by
+    intro n
+    induction n with
+    | zero =>
+      intro B hB1 hBlt
+      simp only [pow_zero, mul_one] at hBlt
+      have hBC_nn : 0 ≤ B / C := div_nonneg (by linarith) (le_of_lt hC_pos)
+      have hBC_le1 : B / C ≤ 1 := (div_le_one hC_pos).mpr (le_of_lt hBlt)
+      calc (B / C) ^ α ≤ 1 := Real.rpow_le_one hBC_nn hBC_le1 (le_of_lt hα_pos)
+        _ ≤ S B := hbase B hB1 hBlt
+    | succ k ih =>
+      intro B hB1 hBlt
+      by_cases hBC : B < C
+      · have hBC_nn : 0 ≤ B / C := div_nonneg (by linarith) (le_of_lt hC_pos)
+        have hBC_le1 : B / C ≤ 1 := (div_le_one hC_pos).mpr (le_of_lt hBC)
+        calc (B / C) ^ α ≤ 1 := Real.rpow_le_one hBC_nn hBC_le1 (le_of_lt hα_pos)
+          _ ≤ S B := hbase B hB1 hBC
+      · push_neg at hBC
+        have hchild : ∀ i : Fin m, (r i) ^ α * (B / C) ^ α ≤ S (r i * B) := by
+          intro i
+          have hri_pos : 0 < r i := hr_pos i
+          have hriB_ge1 : 1 ≤ r i * B := by
+            calc (1 : ℝ) ≤ r i * C := hC_ge i
+              _ ≤ r i * B := mul_le_mul_of_nonneg_left hBC (le_of_lt hri_pos)
+          have hriB_lt : r i * B < C * q ^ k := by
+            have hle_rmax : r i * B ≤ rmax * B :=
+              mul_le_mul_of_nonneg_right (himax i (Finset.mem_univ i)) (by linarith)
+            have hlt_rmax : rmax * B < rmax * (C * q ^ (k + 1)) :=
+              mul_lt_mul_of_pos_left hBlt hrmax_pos
+            have hcancel : rmax * (C * q ^ (k + 1)) = C * q ^ k := by
+              rw [pow_succ]
+              have hne : rmax ≠ 0 := ne_of_gt hrmax_pos
+              dsimp only [q]
+              field_simp [hne]
+            linarith
+          have hih := ih (r i * B) hriB_ge1 hriB_lt
+          have hmul_eq : (r i * B / C) ^ α = (r i) ^ α * (B / C) ^ α := by
+            rw [mul_div_assoc, Real.mul_rpow (le_of_lt hri_pos) (div_nonneg (by linarith) (le_of_lt hC_pos))]
+          rwa [hmul_eq] at hih
+        calc (B / C) ^ α = 1 * (B / C) ^ α := (one_mul _).symm
+          _ = (∑ i : Fin m, (r i) ^ α) * (B / C) ^ α := by rw [hsum_eq]
+          _ = ∑ i : Fin m, (r i) ^ α * (B / C) ^ α := Finset.sum_mul ..
+          _ ≤ ∑ i : Fin m, S (r i * B) := Finset.sum_le_sum (fun i _ => hchild i)
+          _ ≤ S B := hstep B hBC
+  intro B hB1
+  have hbern : ∀ n : ℕ, 1 + (n : ℝ) * (q - 1) ≤ q ^ n := by
+    intro n; induction n with
+    | zero => simp
+    | succ k ih =>
+      have hq_nn : 0 ≤ q - 1 := by linarith
+      have hk_nn : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+      have hsq : 0 ≤ (k : ℝ) * (q - 1) ^ 2 := mul_nonneg hk_nn (sq_nonneg (q - 1))
+      calc 1 + ((k + 1 : ℕ) : ℝ) * (q - 1)
+          = (1 + (k : ℝ) * (q - 1)) + (q - 1) := by push_cast; ring
+        _ ≤ (1 + (k : ℝ) * (q - 1)) * q := by nlinarith [hsq]
+        _ ≤ q ^ k * q := mul_le_mul_of_nonneg_right ih (by linarith)
+        _ = q ^ (k + 1) := by rw [pow_succ]
+  obtain ⟨n, hn_nat⟩ := exists_nat_gt ((B / C) / (q - 1))
+  have hq1_pos : 0 < q - 1 := by linarith
+  have hn : B / C < q ^ n := by
+    have h1 : B / C < (n : ℝ) * (q - 1) := (div_lt_iff₀ hq1_pos).mp hn_nat
+    linarith [hbern n]
+  have hBlt : B < C * q ^ n := by
+    have := mul_lt_mul_of_pos_left hn hC_pos
+    rwa [mul_div_cancel₀ B (ne_of_gt hC_pos)] at this
+  exact hind n B hB1 hBlt
 
 /-! ### Part 2: Unconditional No-Go for `(9, 4)` + Cubic Extension (`D = 8, w = (2^9, 1^k)`) -/
 
