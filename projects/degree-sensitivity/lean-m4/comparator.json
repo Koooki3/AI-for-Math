@@ -9,7 +9,14 @@
     "DegreeSensitivity.self_dual_reduction_of_layer13_le_one_deg5_dim14",
     "DegreeSensitivity.layer2_eq_89_forces_self_dual_deg5_dim14",
     "DegreeSensitivity.layer13_le_one_deg5_dim14",
-    "DegreeSensitivity.full_self_dual_reduction_deg5_dim14"
+    "DegreeSensitivity.full_self_dual_reduction_deg5_dim14",
+    "DegreeSensitivity.recursive_d8_rational_exponent_cert",
+    "DegreeSensitivity.heterogeneous_recurrence_growth",
+    "DegreeSensitivity.weighted_d8_no_2_9_1_poly",
+    "DegreeSensitivity.covering_12_5_2_ge_9",
+    "DegreeSensitivity.s2_eq_90_exists_isolated_clean_pair",
+    "DegreeSensitivity.s2_eq_91_exists_low_anomaly_pair",
+    "DegreeSensitivity.clean_pair_euler_derivative_identity"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

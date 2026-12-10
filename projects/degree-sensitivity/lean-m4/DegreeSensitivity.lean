@@ -6,5 +6,7 @@ public import DegreeSensitivity.EvenSpectrumRigidity
 public import DegreeSensitivity.SelfDualHomology
 public import DegreeSensitivity.P19P21CosetRigidity
 public import DegreeSensitivity.KasamiTokuraRM
+public import DegreeSensitivity.CleanPairRigidity
+public import DegreeSensitivity.WeightedNoGoAndRecursive
 
 @[expose] public section

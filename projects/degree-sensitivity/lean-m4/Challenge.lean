@@ -134,4 +134,134 @@ theorem full_self_dual_reduction_deg5_dim14 :
         (∀ x : Fin 14 → Bool, F (fun j => !x j) = !(F x)) := by
   sorry
 
+/-- **Track B Exact Rational Certificate (`ρ^3 - 9ρ - 2 = 0`)**: Establishes
+`log_3 6 < 67/41 < log_2 (621/200) < log_2 ρ` via exact natural/rational inequalities. -/
+theorem recursive_d8_rational_exponent_cert :
+    (6 : ℕ) ^ 41 < 3 ^ 67 ∧
+    (2 : ℕ) ^ 67 * 200 ^ 41 < 621 ^ 41 ∧
+    ((621 : ℚ) / 200) ^ 3 - 9 * ((621 : ℚ) / 200) - 2 < 0 := by
+  sorry
+
+/-- **Track B Heterogeneous Self-Recursive Growth**: Any sequence satisfying
+`9 * s (k + 1) + 2 * s k ≤ s (k + 3)` with positive initial bounds grows as `Ω((621/200)^k)`. -/
+theorem heterogeneous_recurrence_growth :
+    ∀ (s : ℕ → ℚ) (c : ℚ), 0 ≤ c →
+      c ≤ s 0 →
+      c * (621 / 200) ≤ s 1 →
+      c * (621 / 200) ^ 2 ≤ s 2 →
+      (∀ k, 9 * s (k + 1) + 2 * s k ≤ s (k + 3)) →
+      ∀ k, c * (621 / 200) ^ k ≤ s k := by
+  sorry
+
+/-- **Track B Unconditional Weighted No-Go (`D = 8, w = (2^9, 1)`)**: No normalized,
+origin-sensitive Boolean function `F : {0,1}^10 → {0,1}` admits a real polynomial
+representation of weighted degree `≤ 8` under weights `(2^9, 1)` (immediately killing
+`D = 8, w = (2^9, 1^k)` and `D = 12, w = (3^9, 1^k)` for all `k ≥ 1`). -/
+theorem weighted_d8_no_2_9_1_poly :
+    ∀ (F : BooleanFun 10) (P : MvPolynomial (Fin 10) ℝ),
+      (∀ m ∈ P.support, (∑ i : Fin 9, 2 * m i.castSucc) + m (Fin.last 9) ≤ 8) →
+      (∀ x : Fin 10 → Bool,
+        MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if F x then 1 else 0) →
+      F (fun _ => false) = false →
+      (∀ i : Fin 10, F (fun j => decide (j = i)) = true) →
+      False := by
+  sorry
+
+/-- **Self-Contained Covering Design Lower Bound (`C(12, 5, 2) ≥ 9`)**: No family of 8 blocks
+of size `≤ 5` over 12 elements can cover all `66` unordered pairs. -/
+theorem covering_12_5_2_ge_9 :
+    ∀ B : Fin 8 → Finset (Fin 12),
+      (∀ b : Fin 8, (B b).card ≤ 5) →
+      (∀ x y : Fin 12, x ≠ y → ∃ b : Fin 8, x ∈ B b ∧ y ∈ B b) →
+      False := by
+  sorry
+
+/-- **Clean Coordinate Pair Existence on `S_2 = 90`**: Every pointwise self-dual normalized
+degree-`≤ 5` Boolean function on 14 variables with `S_2(f) = 90` (`e = 1`, `R = 16`) admits two
+distinct isolated coordinates `i ≠ j` such that every Walsh–Fourier coefficient containing
+`{i, j}` lies in its zero-slack standard range (`{-1, 0}` at degree 3, `{0, 1}` at degree 5). -/
+theorem s2_eq_90_exists_isolated_clean_pair :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ i : Fin 14, f (fun j => decide (j = i)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun j => !x j) = !(f x)) →
+      (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 2 ∧ f x = true)).card = 90 →
+      ∃ i j : Fin 14, i ≠ j ∧
+        (∀ k : Fin 14, k ≠ i → f (fun m => decide (m = i ∨ m = k)) = true) ∧
+        (∀ k : Fin 14, k ≠ j → f (fun m => decide (m = j ∨ m = k)) = true) ∧
+        (∀ T : Finset (Fin 14), i ∈ T → j ∈ T → T.card = 3 →
+          (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) = -1024 ∨
+          (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) = 0) ∧
+        (∀ T : Finset (Fin 14), i ∈ T → j ∈ T → T.card = 5 →
+          (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) = 0 ∨
+          (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) = 1024) := by
+  sorry
+
+/-- **Low-Anomaly Coordinate Pair Existence on `S_2 = 91`**: Every pointwise self-dual normalized
+degree-`≤ 5` Boolean function on 14 variables with `S_2(f) = 91` (`e = 0`, `R = 28`) admits a
+distinct pair `i ≠ j` with local pair slack `R_{ij} ≤ 2`, and if every pair has `R_{ij} ≥ 2`
+then at least `42` unordered pairs satisfy `R_{ij} = 2`. -/
+theorem s2_eq_91_exists_low_anomaly_pair :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ i : Fin 14, f (fun j => decide (j = i)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun j => !x j) = !(f x)) →
+      (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 2 ∧ f x = true)).card = 91 →
+      let rawPairSlack : Fin 14 → Fin 14 → ℤ := fun i j =>
+        ∑ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ i ∈ T ∧ j ∈ T),
+          let z := (∑ x : Fin 14 → Bool,
+            (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+          if T.card = 1 then (z - 1) * (z - 2)
+          else if T.card = 2 ∨ T.card = 3 then z * (z + 1)
+          else if T.card = 4 ∨ T.card = 5 then z * (z - 1)
+          else 0
+      (∃ i j : Fin 14, i ≠ j ∧ rawPairSlack i j ≤ 2) ∧
+      ((∀ i j : Fin 14, i ≠ j → 2 ≤ rawPairSlack i j) →
+        42 ≤ ((Finset.univ : Finset (Fin 14)).powersetCard 2 |>.filter (fun P =>
+          ∀ i ∈ P, ∀ j ∈ P, i ≠ j → rawPairSlack i j = 2)).card) := by
+  sorry
+
+/-- **Clean Pair 2-Manifold & Euler Characteristic Derivative Identity**: For any isolated clean
+coordinate pair `{i, j}` of a pointwise self-dual normalized `(14, 5)` Boolean function, the
+active 5th-order link complex `K` is a closed 2-manifold (`|F| = 8 + |Q|`, every active edge in
+exactly 2 triangles, `χ(K) = 2`) satisfying for every `S` disjoint from `{i, j}`:
+`4 * (h(1_S) - h(1_{S∪{i}}) - h(1_{S∪{j}}) + h(1_{S∪{i,j}})) = 8 - 8 * χ(K[S])` and `-1 ≤ χ(K[S]) ≤ 3`. -/
+theorem clean_pair_euler_derivative_identity :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ k : Fin 14, f (fun m => decide (m = k)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun k => !x k) = !(f x)) →
+      ∀ {i j : Fin 14}, i ≠ j →
+      (∀ k : Fin 14, k ≠ i → f (fun m => decide (m = i ∨ m = k)) = true) →
+      (∀ k : Fin 14, k ≠ j → f (fun m => decide (m = j ∨ m = k)) = true) →
+      (∀ T : Finset (Fin 14), i ∈ T → j ∈ T → T.card = 3 →
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) = -1024 ∨
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) = 0) →
+      (∀ T : Finset (Fin 14), i ∈ T → j ∈ T → T.card = 5 →
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) = 0 ∨
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) = 1024) →
+      let F : Finset (Finset (Fin 14)) := (Finset.univ : Finset (Fin 14)).powersetCard 3 |>.filter (fun t =>
+        i ∉ t ∧ j ∉ t ∧
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) *
+          (∏ a ∈ insert i (insert j t), if x a then (-1 : ℤ) else 1)) = 1024)
+      let Q : Finset (Fin 14) := Finset.univ.filter (fun k =>
+        k ≠ i ∧ k ≠ j ∧
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) *
+          (∏ a ∈ ({i, j, k} : Finset (Fin 14)), if x a then (-1 : ℤ) else 1)) = -1024)
+      let E : Finset (Finset (Fin 14)) := (Finset.univ : Finset (Fin 14)).powersetCard 2 |>.filter (fun e =>
+        ∃ t ∈ F, e ⊆ t)
+      let V : Finset (Fin 14) := Finset.univ.filter (fun v => ∃ t ∈ F, v ∈ t)
+      (F.card : ℤ) = 8 + Q.card ∧
+      (∀ e ∈ E, (F.filter (fun t => e ⊆ t)).card = 2) ∧
+      (V.card : ℤ) - E.card + F.card = 2 ∧
+      (∀ S : Finset (Fin 14), i ∉ S → j ∉ S →
+        let chiS : ℤ := ((V ∩ S).card : ℤ) - ((E.filter (fun e => e ⊆ S)).card : ℤ) +
+          ((F.filter (fun t => t ⊆ S)).card : ℤ)
+        let hVal : Finset (Fin 14) → ℤ := fun A => if f (fun m => decide (m ∈ A)) then (-1 : ℤ) else 1
+        4 * (hVal S - hVal (insert i S) - hVal (insert j S) + hVal (insert i (insert j S))) = 8 - 8 * chiS ∧
+        -1 ≤ chiS ∧ chiS ≤ 3) := by
+  sorry
+
 end DegreeSensitivity
