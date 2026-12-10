@@ -1,0 +1,12 @@
+{
+  "protected_paths": [
+    "work/",
+    ".ri/",
+    "projects/degree-sensitivity/work/"
+  ],
+  "max_instruction_bytes": 128,
+  "instruction_files": [
+    "AGENTS.md"
+  ],
+  "strict_instruction_inventory": true
+}

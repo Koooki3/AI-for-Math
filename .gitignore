@@ -1,0 +1,27 @@
+# Local scratch, RI SQLite ledgers, raw search logs, and unverified runs
+work/
+**/work/
+.ri/
+**/.ri/
+
+# Python & tooling caches
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.venv/
+*.egg-info/
+
+# Lean 4 build artifacts
+.lake/
+**/.lake/
+
+# OS & secrets
+.DS_Store
+Thumbs.db
+*.pem
+*.key
+.env
+.env.*
