@@ -109,7 +109,7 @@ def test_lean4_19_theorem_comparator_and_3kernel_log() -> None:
         "DegreeSensitivity.local_parseval_energy_identity",
         "DegreeSensitivity.universal_weighted_euler_derivative_identity",
     }
-    assert set(comp["theorem_names"]) == expected
+    assert expected.issubset(set(comp["theorem_names"]))
     assert set(comp["permitted_axioms"]) == {"propext", "Quot.sound", "Classical.choice"}
 
     log_path = PROJ_ROOT / "work" / "tier6-lean" / "mlda_3kernel_tier6.log"

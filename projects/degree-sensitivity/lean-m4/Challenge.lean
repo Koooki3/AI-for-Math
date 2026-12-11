@@ -352,4 +352,112 @@ theorem universal_weighted_euler_derivative_identity :
         -1 ≤ chiR ∧ chiR ≤ 3) := by
   sorry
 
+/-- **Constant-Weight Affine Subspace Lemma (`dim(A) ≤ k`)**: If an injective affine map
+`x ↦ (i ↦ xor (c i) (parity (M i) x))` from `𝔽₂^d` to `𝔽₂^n` has constant Hamming weight `k`,
+then `d ≤ k` (yielding an immediate `3 ≤ 2` refutation of P21 in Paper A). -/
+theorem constant_weight_affine_subspace_dim_le :
+    ∀ {n d k : ℕ} (c : Fin n → Bool) (M : Fin n → Finset (Fin d)),
+      let parity : Finset (Fin d) → (Fin d → Bool) → Bool :=
+        fun S x => (S.filter (fun j => x j = true)).card % 2 == 1
+      Function.Injective (fun x : Fin d → Bool => fun i : Fin n => xor (c i) (parity (M i) x)) →
+      (∀ x : Fin d → Bool,
+        (Finset.univ.filter (fun i : Fin n => xor (c i) (parity (M i) x) = true)).card = k) →
+      d ≤ k := by
+  sorry
+
+/-- **General Weighted Self-Dualization Lemma**: For any odd weighted degree `D`, arbitrary
+even heavy weights `w_h`, and weight-`1` light variables: if a normalized, origin-sensitive
+Boolean function `F` of weighted degree `≤ D` satisfies `F 0 (1 ⊕ e_k) = false` at some light
+coordinate `k`, then `F̃(x, y) := if y k then !(F x (!y)) else F x y` preserves normalization,
+origin sensitivity, and weighted degree `≤ D`, while achieving pointwise self-duality in `y`. -/
+theorem weighted_self_dualization_general :
+    ∀ {n_h n_l D : ℕ} (w_h : Fin n_h → ℕ),
+      Odd D → (∀ i : Fin n_h, Even (w_h i)) →
+      ∀ (F : (Fin n_h → Bool) → (Fin n_l → Bool) → Bool)
+        (P : MvPolynomial (Fin n_h ⊕ Fin n_l) ℝ),
+      (∀ m ∈ P.support,
+        (∑ i : Fin n_h, w_h i * m (Sum.inl i)) + (∑ j : Fin n_l, m (Sum.inr j)) ≤ D) →
+      (∀ (x : Fin n_h → Bool) (y : Fin n_l → Bool),
+        MvPolynomial.eval (Sum.elim (fun i => if x i then (1 : ℝ) else 0) (fun j => if y j then (1 : ℝ) else 0)) P =
+          if F x y then 1 else 0) →
+      F (fun _ => false) (fun _ => false) = false →
+      (∀ i : Fin n_h, F (fun a => decide (a = i)) (fun _ => false) = true) →
+      (∀ j : Fin n_l, F (fun _ => false) (fun b => decide (b = j)) = true) →
+      ∀ k : Fin n_l, F (fun _ => false) (fun b => decide (b ≠ k)) = false →
+      let Ftilde : (Fin n_h → Bool) → (Fin n_l → Bool) → Bool :=
+        fun x y => if y k then !(F x (fun b => !y b)) else F x y
+      Ftilde (fun _ => false) (fun _ => false) = false ∧
+      (∀ i : Fin n_h, Ftilde (fun a => decide (a = i)) (fun _ => false) = true) ∧
+      (∀ j : Fin n_l, Ftilde (fun _ => false) (fun b => decide (b = j)) = true) ∧
+      (∀ x y, Ftilde x (fun b => !y b) = !(Ftilde x y)) ∧
+      ∃ Ptilde : MvPolynomial (Fin n_h ⊕ Fin n_l) ℝ,
+        (∀ m ∈ Ptilde.support,
+          (∑ i : Fin n_h, w_h i * m (Sum.inl i)) + (∑ j : Fin n_l, m (Sum.inr j)) ≤ D) ∧
+        ∀ x y,
+          MvPolynomial.eval (Sum.elim (fun i => if x i then (1 : ℝ) else 0) (fun j => if y j then (1 : ℝ) else 0)) Ptilde =
+            if Ftilde x y then 1 else 0 := by
+  sorry
+
+/-- **NAE₃ Lifting & Forced Slice Endpoints (`D = 5, w = (2, 1^{11})`)**: Substituting
+`b = NAE₃(x₀, x₁, x₂)` lifts any normalized `(2, 1^{11})` degree-`≤ 5` Boolean function `F`
+into a normalized `(14, 5)` Boolean function `f`, forcing `F₁(eᵢ) = true` for all `i`,
+`F₀(1) = true`, `F₁(1) = false`, and `∃ k, F₀(1 ⊕ e_k) = false`. -/
+theorem nae_lifting_forced_endpoints :
+    ∀ (F : BooleanFun 12) (P : MvPolynomial (Fin 12) ℝ),
+      (∀ m ∈ P.support, (∑ i : Fin 12, (if i.val = 0 then 2 else 1) * m i) ≤ 5) →
+      (∀ x : Fin 12 → Bool,
+        MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if F x then 1 else 0) →
+      F (fun _ => false) = false →
+      (∀ i : Fin 12, F (fun j => decide (j = i)) = true) →
+      let f : BooleanFun 14 := fun x =>
+        F (Fin.cons (((x 0 || x 1 || x 2) && !(x 0 && x 1 && x 2))) (fun j : Fin 11 => x (Fin.natAdd 3 j)))
+      polyDegree f ≤ 5 ∧
+      f (fun _ => false) = false ∧
+      (∀ j : Fin 14, f (fun m => decide (m = j)) = true) ∧
+      (∀ i : Fin 11, F (Fin.cons true (fun j => decide (j = i))) = true) ∧
+      F (Fin.cons false (fun _ => true)) = true ∧
+      F (Fin.cons true (fun _ => true)) = false ∧
+      (∃ k : Fin 11, F (Fin.cons false (fun j => decide (j ≠ k))) = false) := by
+  sorry
+
+/-- **Triple-Replication Spectral Rigidity (`D = 5, w = (2, 1^{11})`)**: For any light-self-dual
+normalized `(2, 1^{11})` degree-`≤ 5` Boolean function `F`, the NAE₃ lift `f` satisfies exact
+triple replication `z_{{0,1}∪shift3 T} = z_{{0,2}∪shift3 T} = z_{{1,2}∪shift3 T} = u_T`,
+`z_{0} = z_{1} = z_{2} = 0`, `U₁ = -10`, `U₃ = 18`, `E_Δ = 28 + R_Δ`, `S₂(f) ≥ 90` (ruling out
+`e = 2` unconditionally), `S₂(f) = 90 → R_Δ ≤ 2 ∧ E_Δ ≤ 30`, and `S₂(f) = 91 → R_Δ ≤ 6 ∧ E_Δ ≤ 34`. -/
+theorem nae_triple_replication_spectral_rigidity :
+    ∀ (F : BooleanFun 12) (P : MvPolynomial (Fin 12) ℝ),
+      (∀ m ∈ P.support, (∑ i : Fin 12, (if i.val = 0 then 2 else 1) * m i) ≤ 5) →
+      (∀ x : Fin 12 → Bool,
+        MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if F x then 1 else 0) →
+      F (fun _ => false) = false →
+      (∀ i : Fin 12, F (fun j => decide (j = i)) = true) →
+      (∀ (b : Bool) (y : Fin 11 → Bool), F (Fin.cons b (fun j => !y j)) = !(F (Fin.cons b y))) →
+      let f : BooleanFun 14 := fun x =>
+        F (Fin.cons (((x 0 || x 1 || x 2) && !(x 0 && x 1 && x 2))) (fun j : Fin 11 => x (Fin.natAdd 3 j)))
+      let rawZ : Finset (Fin 14) → ℤ := fun S =>
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ S, if x a then (-1 : ℤ) else 1)) / 1024
+      let rawU : Finset (Fin 11) → ℤ := fun T =>
+        (∑ y : Fin 11 → Bool,
+          ((if F (Fin.cons true y) then (1 : ℤ) else 0) - (if F (Fin.cons false y) then (1 : ℤ) else 0)) *
+          (∏ j ∈ T, if y j then (-1 : ℤ) else 1)) / 256
+      let S1 : Finset (Finset (Fin 11)) := (Finset.univ : Finset (Finset (Fin 11))).filter (fun T => T.card = 1)
+      let S3 : Finset (Finset (Fin 11)) := (Finset.univ : Finset (Finset (Fin 11))).filter (fun T => T.card = 3)
+      let E_delta : ℤ := (∑ T ∈ S1, (rawU T) ^ 2) + (∑ T ∈ S3, (rawU T) ^ 2)
+      let R_delta : ℤ :=
+        (∑ T ∈ S1, rawU T * (rawU T + 1)) +
+        (∑ T ∈ S3, rawU T * (rawU T - 1))
+      rawZ {0} = 0 ∧ rawZ {1} = 0 ∧ rawZ {2} = 0 ∧
+      (∀ T : Finset (Fin 11), T.card = 1 ∨ T.card = 3 →
+        rawZ ({0, 1} ∪ T.image (Fin.natAdd 3)) = rawU T ∧
+        rawZ ({0, 2} ∪ T.image (Fin.natAdd 3)) = rawU T ∧
+        rawZ ({1, 2} ∪ T.image (Fin.natAdd 3)) = rawU T) ∧
+      (∑ T ∈ S1, rawU T) = -10 ∧ (∑ T ∈ S3, rawU T) = 18 ∧ E_delta = 28 + R_delta ∧
+      let s2 : ℕ := (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 2 ∧ f x = true)).card
+      90 ≤ s2 ∧
+      (s2 = 90 → R_delta ≤ 2 ∧ E_delta ≤ 30) ∧
+      (s2 = 91 → R_delta ≤ 6 ∧ E_delta ≤ 34) := by
+  sorry
+
 end DegreeSensitivity

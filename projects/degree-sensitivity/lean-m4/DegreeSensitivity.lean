@@ -9,5 +9,7 @@ public import DegreeSensitivity.KasamiTokuraRM
 public import DegreeSensitivity.CleanPairRigidity
 public import DegreeSensitivity.WeightedNoGoAndRecursive
 public import DegreeSensitivity.WeightedGranularNoGo
+public import DegreeSensitivity.ConstantWeightAffine
+public import DegreeSensitivity.WeightedSelfDualAndNAE
 
 @[expose] public section

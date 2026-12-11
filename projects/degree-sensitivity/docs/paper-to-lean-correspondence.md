@@ -1,30 +1,32 @@
-# Paper-to-Lean Correspondence & Tier-6 Mathematical Errata Audit
+# Paper-to-Lean Correspondence & Tier-7 Mathematical Errata Audit
 
-**Last Updated:** 2026-12-11 (Tier-6 — **All 19 Exported Theorems 3-Kernel `M4` Verified!**)
-**Lean 4 Trusted Surface:** [`lean-m4/Challenge.lean`](../lean-m4/Challenge.lean) (19 exported theorems)
-**Independent Kernels:** Lean `v4.35.0-rc2`, `nanoda` (`nanoda_bin`), `con-ron` (`20,921` declarations accepted `--verified`); standard axioms `[propext, Classical.choice, Quot.sound]` only; zero `sorry`, zero `native_decide`.
-- **Full Tier-6 3-Kernel `M4` Verification Log:** `work/tier6-lean/mlda_3kernel_tier6.log` (`TIER6_3KERNEL_ALL_19_PASSED`, `Your solution is okay!`, generated via `work/tier6-lean/run_mlda_lean6.sh` using Palomar `lake comparator`).
-- **Historical Tier-5 15-Theorem Baseline:** `work/tier5-lean/mlda_3kernel_tier5.log` (`TIER5_3KERNEL_ALL_15_PASSED`, `17,585` `con-ron` declarations).
+**Last Updated:** 2026-12-11 (Tier-7 — **All 23 Exported Theorems 3-Kernel `M4` Verified** + Complete Hybrid `M4`+`M2` Exclusion of $D = 5, w = (2^1, 1^{11})$)
+**Lean 4 Trusted Surface:** [`lean-m4/Challenge.lean`](../lean-m4/Challenge.lean) (23 exported theorems)
+**Independent Kernels:** Lean `v4.35.0-rc2`, `nanoda` (`nanoda_bin`), `con-ron` (`21,323` declarations accepted `--verified`, via Palomar `lake comparator`); standard axioms `[propext, Classical.choice, Quot.sound]` only; zero `sorry`, zero `native_decide`.
+- **Full Tier-7 3-Kernel `M4` Verification Log:** `work/tier7-lean/mlda_3kernel_tier7.log` (`TIER7_3KERNEL_ALL_23_PASSED`, `Your solution is okay!`, generated via `work/tier7-lean/run_mlda_lean7.sh`).
+- **Historical Baselines:** Tier-6 (`work/tier6-lean/mlda_3kernel_tier6.log`, 19 theorems, `20,921` `con-ron` decls); Tier-5 (`work/tier5-lean/mlda_3kernel_tier5.log`, 15 theorems, `17,585` `con-ron` decls).
 
 ---
 
-## 1. Tier-5 Manuscript Errata Resolution Log
+## 1. Tier-6 Review Errata Resolution Log (Paper A & Paper B)
 
-Every mathematical issue identified in the AI-assisted review of the Tier-5 draft (`paper/main.tex`) has been audited against Lean 4 source code and resolved for the split Tier-6 manuscripts (`paper-A/main.tex` and `paper-B/main.tex`):
+Every P0 and P1 mathematical issue identified in the Tier-6 review of `paper-A/main.tex` and `paper-B/main.tex` has been audited and fixed, with auto-generated tables replacing manual transcription:
 
-| # | Issue in Tier-5 Draft (`paper/main.tex`) | Lean 4 Ground Truth Audit | Tier-6 Resolution |
+| # | Manuscript & Issue | Lean 4 / Exact Ground Truth Audit | Tier-7 Resolution |
 | :-: | :--- | :--- | :--- |
-| **E1 (P0)** | Theorem 3.1(2) misstated Kasami–Tokura weight-$\frac{3}{2} 2^{n-r}$ support codimension as `2` for general `r ≥ 2` (false at `r = 2, n = 4`: `x₁x₂ + x₃x₄` has weight `6` and cannot fit in a 4-point codim-2 affine subspace). | **Lean 4 was ALREADY EXACT!** `KasamiTokuraRM.lean:1102–1106` defines `KTPred` with `HasAffSupp (k := r - 2) h` (exact codimension `r - 2`, specializing to `4 - 2 = 2` at `r = 4` for P19). Zero soundness impact on `layer13_le_one_deg5_dim14`. | Fixed prose statement in Paper A Theorem 3.1(2) to $\operatorname{codim}(H) = r - 2$ (and verified exact match with `KasamiTokuraRM.lean`). |
-| **E2 (P0)** | Remark 4.4 stated a Universal Weighted Euler Identity for any non-defect pair `{i, j}` without the defect-edge correction terms $\varepsilon_{ik} + \varepsilon_{jk}$ when `i` or `j` touches *other* defect edges. | `clean_pair_euler_derivative_identity` in `CleanPairRigidity.lean` required `defectDeg f i = 0 ∧ defectDeg f j = 0`, where $\varepsilon_{ik} = \varepsilon_{jk} = 0$, so Tier-5 `M4` was sound. | Corrected Paper A formula to include $\varepsilon_{ik} + \varepsilon_{jk}$ inside $\chi_r(S)$, AND formalized the corrected `universal_weighted_euler_derivative_identity` unconditionally in Lean 4 (`M4`). |
-| **E3 (P0)** | Lemma 4.1 ($C(12,5,2) \ge 9$) prose contained a verbose, imprecise final case split. | `covering_12_5_2_ge_9_proof` in `CleanPairRigidity.lean` was already formally verified via `omega` on `a, b, c, r, h`. | Replaced Paper A proof with the 3-line algebraic derivation $r = 2h - 3 + c \implies 3h \le 2h^2 - 4h + 5 + (h - 2)c$, ruling out $h \in \{0, 1, 2\}$ immediately. |
-| **E4 (P1)** | Table 1 last row wrote $16 D_{ij} h \in [-1, 3]$ instead of $\chi(K[S]) \in [-1, 3]$ and $16 D_{ij} h \in \{-16, -8, 0, 8, 16\}$. | `CleanPairRigidity.lean:2008` proved `-1 ≤ chiS ∧ chiS ≤ 3` and `4 * (...) = 8 - 8 * chiS`. | Fixed Table 1 in Paper A. |
-| **E5 (P1)** | Abstract was ~2 pages long and mixed internal proof/engineering metadata; §3 and §5 omitted human-readable proofs; §6 conflated floating-point LP screening (`2,183` 3-block configs) with exact proofs; AI Disclosure called AI-assisted critique "third-party scientific review". | N/A (manuscript structure & epistemic precision). | Split into clean **Paper A** and **Paper B** (~220-word abstracts each); added full human-readable P19/P21 and 7-manifold classification proofs; strictly separated `M1` floating-point LP vs. `M2` exact rational/VeriPB vs. `M4` 3-kernel Lean 4; clarified AI-assisted review disclosure; moved engineering metadata to Reproducibility Appendices. |
+| **A1 (P0)** | Paper A §3 P21 proof cited an erroneous coset step (`|A_1| ≥ 8` implies coset containment). | **Lean 4 was ALREADY SOUND** (`P19P21CosetRigidity.lean` used an elementary 8-edge graph degree $\{0,4,8\}$ obstruction, NOT the faulty coset step). | Proved & formalized `constant_weight_affine_subspace_dim_le` (`ConstantWeightAffine.lean`, **`M4`**): any affine subspace $H \subseteq \mathbb{F}_2^n$ contained in a constant-weight layer has $\dim(H) = 0$. Added Lemma 3.2 and clean self-contained P21 proof to Paper A §3. |
+| **A2 (P0)** | Paper A §2 $S_2 = 89$ proof used an unnecessary `16a ∈ E_even` detour. | Directly follows from $16|a| \le E_{\mathrm{even}} = 16 \implies |a| \le 1$, and $a = 0$ fails $S_2 = 89$ unless $E_{\mathrm{even}} = 0$. | Simplified Paper A Proposition 2.6 using $16|a| \le E_{\mathrm{even}}$ directly. |
+| **A3 (P0)** | Paper A §5 & Conclusion inverted terminology ("full-anomaly-covering" vs "clean-coordinate subcase"), creating risk of misstating what the 56 + 14 VeriPB instances ruled out. | The `56` ($S_2=90$) and `14` ($S_2=91$) VeriPB proofs rule out the **Clean-Coordinate Subcase** ($\exists i : R_i = 0$); the remaining open frontier is the **Full-Anomaly-Coverage Regime** ($\forall i \in [14] : R_i \ge 2$). | Fixed terminology everywhere in Paper A Abstract, §5, Computation 5.2, and Conclusion; explicitly distinguished the 45 Clean-Pair orbits from the Clean-Coordinate subcase. |
+| **A4 (P1)** | Paper A lacked canonical triangle lists for the 7 closed 2-manifolds, and Theorem 3.1 conflated classical Kasami–Tokura normal form with our formalized `codim = r - 2` predicate. | `KasamiTokuraRM.lean` formalizes the exact support-codimension bound `codim = r - 2`; all 7 manifolds are archived in `work/tier6-audit/tier6_manifold_euler_audit.json`. | Added auto-generated Appendix A (`paper-A/generated_manifolds_appendix.tex`, built by `experiments/generate_paper_tables.py`) and clarified classical vs formalized scope in Theorem 3.1. |
+| **B1 (P0)** | Paper B §4 bi-graded Krawtchouk identity omitted the normalization factor $\binom{3}{a}^{-1}\binom{10}{b}^{-1}$. | `WeightedGranularNoGo.lean` already used exact un-averaged sums with pure integer multiplier $M = 1296$. | Fixed Paper B §4 to state both $\mathbb{E}[\chi_T(x) \mid k, l] = \frac{K_a^{(3)}(k)}{\binom{3}{a}} \frac{K_b^{(10)}(l)}{\binom{10}{b}}$ and the exact layer sum $\frac{\binom{3}{k}\binom{10}{l}}{\binom{3}{a}\binom{10}{b}} K_a^{(3)}(k) K_b^{(10)}(l)$. |
+| **B2 (P0)** | Paper B Table 2 had manually transcribed conditional separation exponents $\alpha^*$ that drifted from exact roots of $\sum (w_i/D)^{\alpha^*} = 1$ (e.g., $D=5, w=(2,1^{11})$ is `1.645410`, not `1.6317`; $(2^9,1^k)$ exceeds $\alpha_0$ only for $k \ge 2$; $(3^9,1^k)$ only for $k \ge 4$). | Exact bisection in `experiments/generate_paper_tables.py` (140 iterations, verified in `tests/test_tier7_nae_and_papers.py`). | Replaced manual Table 2 with `\input{generated_landscape_table}` auto-generated directly from `generate_paper_tables.py`. |
+| **B3 (P0/P1)** | Paper B Theorem 2.1 wrote $m \ge 1$ (needs $m \ge 2$ for unique $\alpha > 0$), Corollary 2.2 omitted origin sensitivity $s_0(g_i)$ & $g_i(0)=0$, and §2 did not clearly distinguish abstract Theorem 2.1 (`M4`) from prose Corollary 2.2. | `general_heterogeneous_recursive_separation` in `WeightedNoGoAndRecursive.lean` formalizes the abstract real recurrence Theorem 2.1. | Fixed $m \ge 2$ in Theorem 2.1, added $s_0(g_i)$ and $g_i(0)=0$ in §1 and Corollary 2.2, and added Remark 2.3 explicitly documenting formalization scope. |
 
 ---
 
-## 2. Complete Paper-to-Lean Theorem Correspondence (19 Exported `M4` Theorems)
+## 2. Complete Paper-to-Lean Theorem Correspondence (23 Exported `M4` Theorems)
 
-### Paper A — *Spectral and Topological Rigidity of Degree-Five Boolean Functions*
+### Paper A — *Spectral and Topological Rigidity of Degree-Five Boolean Functions* (15 Exported `M4` Theorems)
 
 | Paper A Reference | Mathematical Statement | Lean 4 `Challenge.lean` Symbol | Implementation Module | Evidence Level |
 | :--- | :--- | :--- | :--- | :---: |
@@ -34,26 +36,34 @@ Every mathematical issue identified in the AI-assisted review of the Tier-5 draf
 | Cor. 2.4 | Sharp Layer-2 Bound: $S_2(f) \ge 89$ ($|E(G_f)| \le 2$) | `layer2_ge_89_deg5_dim14` | `DegreeSensitivity/AntipodalSpectralRigidity.lean` | `M4` |
 | Prop. 2.5 | Conditional self-dualization from $S_{13}(f) \le 1$ (Towell) | `self_dual_reduction_of_layer13_le_one_deg5_dim14` | `DegreeSensitivity/AntipodalSpectralRigidity.lean` | `M4` |
 | Prop. 2.6 | Automatic pointwise self-duality when $S_2(f) = 89$ | `layer2_eq_89_forces_self_dual_deg5_dim14` | `DegreeSensitivity/AntipodalSpectralRigidity.lean` | `M4` |
-| Thm. 3.1 (helper) | Kasami–Tokura low-weight RM classification ($\operatorname{codim} = r - 2$) | `kasami_tokura_rm_codim` (internal to `P19Elimination`) | `DegreeSensitivity/KasamiTokuraRM.lean` (`KTPred`) | `M4` |
-| Thm. 3.2 | Unconditional Layer-13 Bound: $S_{13}(f) \le 1$ (P19 & P21 excluded) | `layer13_le_one_deg5_dim14` | `DegreeSensitivity/P19Elimination.lean` | `M4` |
-| **Thm. 3.3 (Main)** | **Unconditional Full Self-Dualization Reduction for $(14, 5)$** | `full_self_dual_reduction_deg5_dim14` | `DegreeSensitivity/P19Elimination.lean` | `M4` |
+| Thm. 3.1 (helper) | Kasami–Tokura low-weight RM support codimension ($\operatorname{codim} = r - 2$) | `kasami_tokura_rm_codim` (internal to `P19Elimination`) | `DegreeSensitivity/KasamiTokuraRM.lean` (`KTPred`) | `M4` |
+| **Lem. 3.2 (Tier-7)** | **Constant-Weight Affine Subspace Lemma**: $H \subseteq \{x : |x| = w\} \implies \dim(H) = 0$ | `constant_weight_affine_subspace_dim_le` | `DegreeSensitivity/ConstantWeightAffine.lean` | `M4` |
+| Thm. 3.3 | Unconditional Layer-13 Bound: $S_{13}(f) \le 1$ (P19 & P21 excluded) | `layer13_le_one_deg5_dim14` | `DegreeSensitivity/P19Elimination.lean` | `M4` |
+| **Thm. 3.4 (Main)** | **Unconditional Full Self-Dualization Reduction for $(14, 5)$** | `full_self_dual_reduction_deg5_dim14` | `DegreeSensitivity/P19Elimination.lean` | `M4` |
 | Lem. 4.1 | Self-contained covering bound $C(12, 5, 2) \ge 9$ | `covering_12_5_2_ge_9` | `DegreeSensitivity/CleanPairRigidity.lean` | `M4` |
 | Thm. 4.2 | Isolated Clean Pair existence on $S_2 = 90$ | `s2_eq_90_exists_isolated_clean_pair` | `DegreeSensitivity/CleanPairRigidity.lean` | `M4` |
 | Thm. 4.3 | Low-Anomaly Pair existence ($R_{ij} \le 2$, $\ge 42$ pairs if all $\ge 2$) on $S_2 = 91$ | `s2_eq_91_exists_low_anomaly_pair` | `DegreeSensitivity/CleanPairRigidity.lean` | `M4` |
 | Thm. 4.4 | Clean Pair 2-Manifold ($\chi(K) = 2$) & Euler Derivative Identity | `clean_pair_euler_derivative_identity` | `DegreeSensitivity/CleanPairRigidity.lean` | `M4` |
-| **Thm. 4.5 (Tier-6)** | **Corrected Universal Weighted Euler Derivative Identity** (with $\varepsilon_{ik} + \varepsilon_{jk}$) | `universal_weighted_euler_derivative_identity` | `DegreeSensitivity/CleanPairRigidity.lean` | `M4` |
-| **Thm. 4.6 (Tier-6)** | **Local Parseval Energy Identity** ($E_i = 54 + 8\delta_i + 6p_i + R_i$) | `local_parseval_energy_identity` | `DegreeSensitivity/CleanPairRigidity.lean` | `M4` |
-| Prop. 5.1 | Closed 2-Manifold link classification ($2n_4 + n_5 = 12$, 7 isomorphism types) | Partial (`clean_pair_euler_derivative_identity` + $2n_4+n_5=12$ lemma; full enumeration verified in Python) | `DegreeSensitivity/CleanPairRigidity.lean` + `experiments/` | `M3` / `M4` (partial) |
-| Comp. 5.2 | Computer-assisted exclusions: $S_2=89$ (`676`), full-covering $S_2=90$ (`56`), full-covering $S_2=91$ (`14`) | `VeriPB 3.0.2` verified `.opb`/`.pbp` proofs (semantic OPB-to-Lean bridge open) | `work/tier4-pb/`, `work/tier5-pb/` | `M2_CERTIFIED` |
+| Thm. 4.5 | Corrected Universal Weighted Euler Derivative Identity (with $\varepsilon_{ik} + \varepsilon_{jk}$) | `universal_weighted_euler_derivative_identity` | `DegreeSensitivity/CleanPairRigidity.lean` | `M4` |
+| Thm. 4.6 | Local Parseval Energy Identity ($E_i = 54 + 8\delta_i + 6p_i + R_i$) | `local_parseval_energy_identity` | `DegreeSensitivity/CleanPairRigidity.lean` | `M4` |
+| Prop. 5.1 & App. A | Closed 2-Manifold link classification ($2n_4 + n_5 = 12$, 7 isomorphism types, auto-generated triangle lists) | Partial (`clean_pair_euler_derivative_identity` + $2n_4+n_5=12$ lemma; full enumeration verified in Python) | `DegreeSensitivity/CleanPairRigidity.lean` + `paper-A/generated_manifolds_appendix.tex` | `M3` / `M4` (partial) |
+| Comp. 5.2 | Computer-assisted exclusions: $S_2=89$ (`676`), Clean-Coordinate Subcase $S_2=90$ (`56`) and $S_2=91$ (`14`) | `VeriPB 3.0.2` verified `.opb`/`.pbp` proofs (semantic OPB-to-Lean bridge open) | `work/tier4-pb/`, `work/tier5-pb/` | `M2_CERTIFIED` |
 
-### Paper B — *Weighted Fourier Granularity and Obstructions to Heterogeneous Boolean Composition*
+### Paper B — *Weighted Fourier Granularity and Obstructions to Heterogeneous Boolean Composition* (8 Exported `M4` Theorems + 2 Hybrid/Exact `M2` Exclusions)
+
+*Totals: 15 exported Lean 4 symbols in Paper A + 8 exported Lean 4 symbols in Paper B = **23 exported `M4` theorems** (`con-ron`: 21,323 declarations accepted `--verified`).*
 
 | Paper B Reference | Mathematical Statement | Lean 4 `Challenge.lean` Symbol | Implementation Module | Evidence Level |
 | :--- | :--- | :--- | :--- | :---: |
-| **Thm. 2.1 (Tier-6)** | **General Arbitrary-Ratio Budget-Tree Recursive Separation** ($\sum r_i^\alpha = 1 \implies S(B) \ge (B/C)^\alpha$) | `general_heterogeneous_recursive_separation` | `DegreeSensitivity/WeightedNoGoAndRecursive.lean` | `M4` |
-| Prop. 2.2 | Exact rational certificate for $\rho^3 - 9\rho - 2 = 0$ ($\log_3 6 < \frac{67}{41} < \log_2 \frac{621}{200} < \log_2 \rho$) | `recursive_d8_rational_exponent_cert` | `DegreeSensitivity/WeightedNoGoAndRecursive.lean` | `M4` |
+| Thm. 2.1 | General Arbitrary-Ratio Budget-Tree Recursive Separation ($\sum r_i^\alpha = 1 \implies S(B) \ge (B/C)^\alpha$, $m \ge 2$) | `general_heterogeneous_recursive_separation` | `DegreeSensitivity/WeightedNoGoAndRecursive.lean` | `M4` |
+| Cor. 2.2 | Boolean budget-tree specialization ($s_0(G_B) \ge (B/C)^\alpha$) | Proved in prose (Remark 2.3 notes Boolean tree formalization as future work) | `paper-B/main.tex` | `M3` (prose) |
+| Prop. 2.2 | Exact rational certificate for $\rho^3 - 9\rho - 2 = 0$ | `recursive_d8_rational_exponent_cert` | `DegreeSensitivity/WeightedNoGoAndRecursive.lean` | `M4` |
 | Prop. 2.3 | Inductive growth $9 s_{k+1} + 2 s_k \le s_{k+3} \implies s_k \ge c (621/200)^k$ | `heterogeneous_recurrence_growth` | `DegreeSensitivity/WeightedNoGoAndRecursive.lean` | `M4` |
-| **Thm. 3.2** | **Unconditional Weighted No-Go for $D = 8, w = (2^9, 1^k)$** (and $D = 12, w = (3^9, 1^k)$) | `weighted_d8_no_2_9_1_poly` | `DegreeSensitivity/WeightedNoGoAndRecursive.lean` | `M4` |
-| **Thm. 4.2 (Tier-6)** | **Unconditional Weighted Granular No-Go for $D = 6, w = (2^3, 1^{10})$** (`1024 ≥ 1102`) | `weighted_d6_no_2_3_1_10_poly` | `DegreeSensitivity/WeightedGranularNoGo.lean` | `M4` |
-| Prop. 5.1 | Exact rational bi-graded Farkas No-Go for $D = 12, w = (3^6, 2^7)$ ($\frac{4093}{5899} \le F(\mathbf{1}^{13}) \le \frac{53}{70}$) | Exact-$\mathbb{Q}$ Python verifier (`audit_tier5_farkas_3_6_2_7.py`) | `experiments/audit_tier5_farkas_3_6_2_7.py` | `M2_CERTIFIED` |
-| Tab. 5.2 | Floating-point LP screening of `2,183` 3-block configs & 4 remaining live candidates | Clearly flagged as `M1` numerical screening (not exact proof) | `experiments/screen_tier5_3block_lp.py`, `experiments/audit_tier6_weighted_granular.py` | `M1_SCREENED` |
+| Thm. 3.1 | Unconditional Weighted No-Go for $D = 8, w = (2^9, 1^k)$ & $D = 12, w = (3^9, 1^k)$ | `weighted_d8_no_2_9_1_poly` | `DegreeSensitivity/WeightedNoGoAndRecursive.lean` | `M4` |
+| Thm. 4.2 | Unconditional Weighted Granular No-Go for $D = 6, w = (2^3, 1^{10})$ (`1024 ≥ 1102`) | `weighted_d6_no_2_3_1_10_poly` | `DegreeSensitivity/WeightedGranularNoGo.lean` | `M4` |
+| **Thm. 5.1 (Tier-7)** | **General Weighted Self-Dualization** (odd $D$, even heavy weights $w_h$, unit light weights) | `weighted_self_dualization_general` | `DegreeSensitivity/WeightedSelfDualAndNAE.lean` | `M4` |
+| **§5 (Tier-7)** | **$\mathrm{NAE}_3$-Lifting Forced Endpoints** ($F_1(e_j)=1, F_0(\mathbf{1})=1, F_1(\mathbf{1})=0, \exists k : F_0(\mathbf{1}-e_k)=0$) | `nae_lifting_forced_endpoints` | `DegreeSensitivity/WeightedSelfDualAndNAE.lean` | `M4` |
+| **Thm. 5.2 (Tier-7)** | **$\mathrm{NAE}_3$ Triple-Replication Spectral Rigidity** ($z_0=z_1=z_2=0$, $z_{\{a,b\}\cup(T+3)}=u_T$, $U_1=-10, U_3=18$, $e\le 1$, $R_\Delta \le 2$ / $\le 6$) | `nae_triple_replication_spectral_rigidity` | `DegreeSensitivity/WeightedSelfDualAndNAE.lean` | `M4` |
+| **Thm. 5.3 (Tier-7)** | **Complete Hybrid Exclusion of $D = 5, w = (2^1, 1^{11})$** ($\alpha^* \approx 1.645410$) | `M4` reduction (above 3 theorems) + **74/74 `VeriPB 3.0.2` UNSAT proofs** + **exact integer High-Walsh Farkas certificate** (`4068 > 2540`, margin `+1528`, `W5^T Y = 0`) | `work/tier7-pb-d5/mlda_d5_complete_veripb.log`, `work/tier7-delta/orbit41_unique_delta_farkas_cert.json` | `M4`+`M2` (Hybrid) |
+| Prop. 6.1 | Exact rational bi-graded Farkas No-Go for $D = 12, w = (3^6, 2^7)$ ($\frac{4093}{5899} \le F(\mathbf{1}^{13}) \le \frac{53}{70}$) | Exact-$\mathbb{Q}$ Python verifier (`audit_tier5_farkas_3_6_2_7.py`) | `experiments/audit_tier5_farkas_3_6_2_7.py` | `M2_CERTIFIED` |
+| Tab. 6.2 | Auto-generated weighted landscape (`3` live open candidates remaining) | Auto-generated from `experiments/generate_paper_tables.py` (`M1` LP strictly separated from `M2`/`M4`) | `paper-B/generated_landscape_table.tex` | `M1` / `M2` / `M4` |

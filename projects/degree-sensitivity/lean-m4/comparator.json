@@ -20,7 +20,11 @@
     "DegreeSensitivity.general_heterogeneous_recursive_separation",
     "DegreeSensitivity.weighted_d6_no_2_3_1_10_poly",
     "DegreeSensitivity.local_parseval_energy_identity",
-    "DegreeSensitivity.universal_weighted_euler_derivative_identity"
+    "DegreeSensitivity.universal_weighted_euler_derivative_identity",
+    "DegreeSensitivity.constant_weight_affine_subspace_dim_le",
+    "DegreeSensitivity.weighted_self_dualization_general",
+    "DegreeSensitivity.nae_lifting_forced_endpoints",
+    "DegreeSensitivity.nae_triple_replication_spectral_rigidity"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

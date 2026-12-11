@@ -2,6 +2,7 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
+\usepackage{graphicx}
 \usepackage{hyperref}
 \usepackage{enumitem}
 \usepackage{microtype}
@@ -32,18 +33,18 @@
 \maketitle
 
 \begin{abstract}
-Heterogeneous (non-uniformly weighted) Boolean function composition provides a mechanism for amplifying the separation between sensitivity $s(f)$ (or block sensitivity $\bs(f)$) and real multilinear polynomial degree $\deg(f)$ beyond Kushilevitz's thirty-year-old exponent $\alpha_0 = \log_3 6 \approx 1.63093$, even without improving any fixed low-degree sensitivity record. We first establish a general arbitrary-ratio budget-tree recursive separation theorem: any normalized, origin-sensitive outer Boolean function $F : \{0,1\}^m \to \{0,1\}$ of weighted degree at most $D$ under positive real weights $(w_1, \dots, w_m)$ generates a sequence of Boolean functions with $s(G_B) = \Omega(B^\alpha)$, where $\alpha > 0$ is the unique root of $\sum_{i=1}^m (w_i / D)^\alpha = 1$. Next, we introduce the \emph{Weighted Fourier Granularity Lemma}: for integer weights $w = (w_1, \dots, w_m)$ and weighted degree bound $D$, the scaled Walsh--Fourier coefficients $z_T = 2^{D-1}\widehat{h}(T) \in \Z$ satisfy the non-uniform divisibility $2^{\sum_{i \in T}(w_i - 1)} \mid z_T$, strictly strengthening uniform $2^d$-granularity. Applying this framework together with slice-coupling and exact bi-graded Krawtchouk--Farkas duality, we prove unconditional, pure-integer No-Go theorems ruling out the leading breakthrough candidates $D = 8, w = (2^9, 1^k)$ (and $D = 12, w = (3^9, 1^k)$) for all $k \ge 1$, and $D = 6, w = (2^3, 1^{10})$ (via the exact contradiction $1024 \ge 1102$), as well as an exact rational Farkas exclusion of $D = 12, w = (3^6, 2^7)$. All core general and No-Go theorems are formally verified in Lean~4 across three independent kernels, leaving four live two-block weighted candidates open.
+Heterogeneous (non-uniformly weighted) Boolean function composition provides a mechanism for amplifying the separation between sensitivity $s(f)$ (or block sensitivity $\bs(f)$) and real multilinear polynomial degree $\deg(f)$ beyond Kushilevitz's thirty-year-old exponent $\alpha_0 = \log_3 6 \approx 1.63093$, even without improving any fixed low-degree sensitivity record. We first establish a general arbitrary-ratio budget-tree recursive separation theorem: any normalized, origin-sensitive outer Boolean function $F : \{0,1\}^m \to \{0,1\}$ ($m \ge 2$) of weighted degree at most $D$ under positive real weights $(w_1, \dots, w_m)$ generates a sequence of Boolean functions with $s(G_B) = \Omega(B^\alpha)$, where $\alpha > 0$ is the unique root of $\sum_{i=1}^m (w_i / D)^\alpha = 1$. Next, we introduce the \emph{Weighted Fourier Granularity Lemma}: for integer weights $w = (w_1, \dots, w_m)$ and weighted degree bound $D$, the scaled Walsh--Fourier coefficients $z_T = 2^{D-1}\widehat{h}(T) \in \Z$ satisfy the non-uniform divisibility $2^{\sum_{i \in T}(w_i - 1)} \mid z_T$, strictly strengthening uniform $2^d$-granularity. Applying this framework together with slice-coupling and exact bi-graded Krawtchouk--Farkas duality, we prove unconditional, pure-integer No-Go theorems ruling out the leading breakthrough candidates $D = 8, w = (2^9, 1^k)$ (exceeding $\alpha_0$ for $k \ge 2$) and $D = 12, w = (3^9, 1^k)$ (exceeding $\alpha_0$ for $k \ge 4$) for all $k \ge 1$, and $D = 6, w = (2^3, 1^{10})$ ($\alpha^* \approx 1.656627$, via $1024 \ge 1102$), alongside an exact rational Farkas exclusion of $D = 12, w = (3^6, 2^7)$. Finally, by coupling weighted composition to uniform degree-$5$ rigidity via $\mathrm{NAE}_3$-lifting, we prove a \emph{General Weighted Self-Dualization Theorem} and a \emph{Triple-Replication Spectral Rigidity Theorem} in Lean~4, and combine them with $74$ \texttt{VeriPB~3.0.2} proofs and an exact integer High-Walsh Farkas certificate ($4068 > 2540$) to eliminate $D = 5, w = (2^1, 1^{11})$ ($\alpha^* \approx 1.645410$). All core algebraic, recurrence, lifting, and No-Go theorems are formally verified in Lean~4 across three independent kernels, reducing the live two-block weighted frontier to three remaining open candidates.
 \end{abstract}
 
 \section{Introduction}
 
 Let $f : \{0,1\}^N \to \{0,1\}$ be a Boolean function, $\deg(f)$ the degree of its unique real multilinear polynomial representation, and $s(f)$, $\bs(f)$ its sensitivity and block sensitivity~\cite{nisan1994degree,odonnell2014analysis}. The maximum asymptotic exponent $\alpha$ for which there exists an infinite family of Boolean functions with $s(f) = \Omega(\deg(f)^\alpha)$ is tracked as Optimization Constant~37a~\cite{tao2026constant37a} and an Epoch FrontierMath Open Problem~\cite{epoch2026frontiermath}. Since 1995, the best explicit lower bound has remained Kushilevitz's exponent $\alpha_0 = \log_3 6 \approx 1.63092975$~\cite{nisan1995rank}, achieved by iterating a homogeneous $(6, 3)$ outer function $h : \{0,1\}^6 \to \{0,1\}$.
 
-A natural generalization substitutes \emph{heterogeneous} inner Boolean functions $g_1, \dots, g_m$ of differing degrees $d_i = \deg(g_i)$ and sensitivities $s_i = s(g_i)$ into disjoint variable blocks of a single outer Boolean function $F : \{0,1\}^m \to \{0,1\}$:
+A natural generalization substitutes \emph{heterogeneous} inner Boolean functions $g_1, \dots, g_m$ of differing degrees $d_i = \deg(g_i)$ and origin sensitivities $s_0(g_i)$ (normalized so that $g_i(0) = 0$) into disjoint variable blocks of a single outer Boolean function $F : \{0,1\}^m \to \{0,1\}$:
 \[
   H(x^{(1)}, \dots, x^{(m)}) := F\bigl(g_1(x^{(1)}), \dots, g_m(x^{(m)})\bigr).
 \]
-When $F$ is normalized and origin-sensitive ($F(0^m) = 0$ and $F(e_i) = 1$ for all $i \in [m]$) and each $g_i$ is normalized at $0$, the composed function $H$ has sensitivity $s(H) \ge \sum_{i=1}^m s_i$ and real polynomial degree bounded by the \emph{weighted degree} of $F$ under weight vector $w = (d_1, \dots, d_m)$:
+When $F$ is normalized and origin-sensitive ($F(0^m) = 0$ and $F(e_i) = 1$ for all $i \in [m]$) and each $g_i$ satisfies $g_i(0) = 0$, the composed function $H$ has origin sensitivity $s_0(H) = \sum_{i=1}^m s_0(g_i)$ (hence $s(H) \ge \sum_{i=1}^m s_0(g_i)$) and real polynomial degree bounded by the \emph{weighted degree} of $F$ under weight vector $w = (d_1, \dots, d_m)$:
 \[
   \degw(F) := \max_{\substack{S \subseteq [m] \\ c_S(F) \ne 0}} \sum_{i \in S} w_i,
 \]
@@ -52,14 +53,15 @@ where $c_S(F) \in \Z$ are the Möbius coefficients of $F$. Indeed, the strongest
 \paragraph{Relation to Uniform $2^d$-Granular Parseval.}
 In a concurrent working paper, Eriksson~\cite{eriksson2026granular} formalized a uniform $2^d$-Granular Parseval inequality ($2^d \widehat{f}(T) \in \Z$ for $\deg(f) \le d$) and sparse $(d+1)$-node Lagrange--Farkas duality, proving finite-degree block-sensitivity bounds $B_4 = 9$, $B_5 \le 14$, and $B_d < \frac{1}{2}d^2$ for $19 \le d \le 24$, alongside exploratory MILP checks on $329$ small compositions of $\mathrm{NAE}_3$ and Kushilevitz's $h$. Our work departs from uniform degree bounds in two orthogonal directions:
 \begin{enumerate}[leftmargin=1.5em]
-  \item \textbf{Arbitrary-Ratio Self-Recursive Composition (Section~\ref{sec:recursive}):} We prove in Lean~4 (Theorem~\ref{thm:budget-tree}) that \emph{any} weighted outer function $F$ with $\sum_{i=1}^m (w_i / D)^\alpha = 1$ yields $s(G_B) = \Omega(B^\alpha)$ for arbitrary positive ratios $r_i = w_i / D \in (0, 1)$, without requiring $r_i$ to be powers of a common base or first breaking any fixed low-degree sensitivity bound $B_d$.
+  \item \textbf{Arbitrary-Ratio Self-Recursive Composition (Section~\ref{sec:recursive}):} We prove the abstract recurrence inequality in Lean~4 (Theorem~\ref{thm:budget-tree}, \texttt{M4}) and deduce its Boolean budget-tree specialization (Corollary~\ref{cor:boolean-budget}): \emph{any} weighted outer function $F$ ($m \ge 2$) with $\sum_{i=1}^m (w_i / D)^\alpha = 1$ yields $s_0(G_B) = \Omega(B^\alpha)$ for arbitrary positive ratios $r_i = w_i / D \in (0, 1)$, without requiring $r_i$ to be powers of a common base or first breaking any fixed low-degree sensitivity bound $B_d$.
   \item \textbf{Non-Uniform Weighted Fourier Granularity (Sections~\ref{sec:nogo-d8}--\ref{sec:granular}):} When variables carry integer weights $w_i \ge 1$, the Walsh--Fourier spectrum acquires strictly stronger, coordinate-dependent divisibility $2^{\sum_{i \in T}(w_i - 1)} \mid 2^{D-1}\widehat{h}(T)$ (Lemma~\ref{lem:weighted-granularity}). Coupling this non-uniform granularity to bi-graded Krawtchouk--Farkas duality yields short, pure-integer unconditional refutations of high-exponent heterogeneous candidates ($D = 8, w = (2^9, 1^k)$ and $D = 6, w = (2^3, 1^{10})$), formally verified across three Lean~4 kernels.
+  \item \textbf{$\mathrm{NAE}_3$-Lifting, Weighted Self-Dualization, and Exclusion of $D = 5, w = (2^1, 1^{11})$ (Section~\ref{sec:nae-d5}):} Embedding a weighted $(2, 1^{11})$ outer function into a uniform $(14, 5)$ Boolean function via $\mathrm{NAE}_3$ bridges heterogeneous composition directly to our companion paper's uniform degree-$5$ antipodal spectral rigidity. We formalize a \emph{General Weighted Self-Dualization Theorem} (Theorem~\ref{thm:weighted-selfdual}, \texttt{M4}) and \emph{Triple-Replication Spectral Rigidity} (Theorem~\ref{thm:nae-triple}, \texttt{M4}) in Lean~4, collapsing the seven coupled layer profiles to two and enabling a complete hybrid (\texttt{M4}+\texttt{M2}) refutation of $D = 5, w = (2^1, 1^{11})$ via $74$ \texttt{VeriPB~3.0.2} certificates and one exact integer High-Walsh Farkas certificate.
 \end{enumerate}
 
 \section{General Arbitrary-Ratio Budget-Tree Recursive Separation}\label{sec:recursive}
 
 \begin{theorem}[General Budget-Tree Recursive Separation]\label{thm:budget-tree}
-Let $m \ge 1$, let $r_1, \dots, r_m \in (0, 1)$ be arbitrary positive real ratios, and let $\alpha > 0$ be the unique positive real root of $\sum_{i=1}^m r_i^\alpha = 1$. Let $C > 0$ satisfy $r_i C \ge 1$ for all $i \in [m]$ (for instance $C = (\min_i r_i)^{-1}$). Suppose $S : \R \to \R$ satisfies:
+Let $m \ge 2$, let $r_1, \dots, r_m \in (0, 1)$ be arbitrary positive real ratios, and let $\alpha > 0$ be the unique positive real root of $\sum_{i=1}^m r_i^\alpha = 1$ (which exists and is unique since $\alpha \mapsto \sum_{i=1}^m r_i^\alpha$ is strictly decreasing from $m > 1$ at $\alpha = 0$ to $0$ as $\alpha \to \infty$). Let $C > 0$ satisfy $r_i C \ge 1$ for all $i \in [m]$ (for instance $C = (\min_i r_i)^{-1}$). Suppose $S : \R \to \R$ satisfies:
 \begin{enumerate}[label=(\roman*),leftmargin=2em]
   \item $S(B) \ge 1$ for all $B \in [1, C)$, and
   \item $S(B) \ge \sum_{i=1}^m S(r_i B)$ for all $B \ge C$.
@@ -82,13 +84,17 @@ Set $r_{\max} := \max_{1 \le i \le m} r_i \in (0, 1)$ and $q := 1 / r_{\max} > 1
 Finally, for any $B \ge 1$, Bernoulli's inequality $1 + n(q - 1) \le q^n$ yields an integer $n$ with $B / C < q^n$, i.e.\ $B < C q^n$.
 \end{proof}
 
-\begin{corollary}[Asymptotic Separation from a Single Weighted Outer Function]
-Suppose there exists a normalized, origin-sensitive Boolean function $F : \{0,1\}^m \to \{0,1\}$ of weighted degree $\degw(F) \le D$ under positive weights $w = (w_1, \dots, w_m)$ with $w_i < D$. Define $G_B$ recursively for real degree budgets $B \ge 1$: for $B < C := D / \min_i w_i$, take $G_B(x_1) = x_1$ ($\deg = 1, s = 1$); for $B \ge C$, set $G_B := F(G_{(w_1/D)B}, \dots, G_{(w_m/D)B})$ on disjoint variable blocks. Then $\deg(G_B) \le B$ and $s(G_B) \ge (B / C)^\alpha$ for all $B \ge 1$, where $\sum_{i=1}^m (w_i / D)^\alpha = 1$.
+\begin{corollary}[Asymptotic Separation from a Single Weighted Outer Function]\label{cor:boolean-budget}
+Suppose there exists a normalized, origin-sensitive Boolean function $F : \{0,1\}^m \to \{0,1\}$ ($m \ge 2$) of weighted degree $\degw(F) \le D$ under positive real weights $w = (w_1, \dots, w_m)$ with $w_i < D$. Define $G_B$ recursively for real degree budgets $B \ge 1$ (with $G_B(0) = 0$): for $B < C := D / \min_i w_i$, take $G_B(x_1) = x_1$ ($\deg = 1, s_0 = 1$); for $B \ge C$, set $G_B := F(G_{(w_1/D)B}, \dots, G_{(w_m/D)B})$ on disjoint variable blocks. Then $\deg(G_B) \le B$ and $s(G_B) \ge s_0(G_B) \ge (B / C)^\alpha$ for all $B \ge 1$, where $\sum_{i=1}^m (w_i / D)^\alpha = 1$.
 \end{corollary}
 
 \begin{proof}
-By structural induction on the budget tree, if $\deg(G_{(w_i/D)B}) \le (w_i / D) B$ for each $i$, then every monomial $\prod_{i \in S} y_i$ in $F$ has degree at most $\sum_{i \in S} (w_i / D) B \le (\degw(F)/D) B \le B$, while origin sensitivity of $F$ gives $s(G_B) \ge \sum_{i=1}^m s(G_{(w_i/D)B})$. Applying Theorem~\ref{thm:budget-tree} to $S(B) := \max_{\deg(g) \le B} s(g)$ finishes the proof.
+By structural induction on the budget tree, every $G_B$ is normalized ($G_B(0) = 0$): in the base case $G_B(0) = 0$, and in the inductive step $G_B(0) = F(0^m) = 0$. If $\deg(G_{(w_i/D)B}) \le (w_i / D) B$ for each $i$, then every monomial $\prod_{i \in S} y_i$ in $F$ has degree at most $\sum_{i \in S} (w_i / D) B \le (\degw(F)/D) B \le B$. For sensitivity at $0$, flipping any sensitive coordinate of $G_{(w_i/D)B}$ at $0$ flips the $i$-th input of $F$ from $0$ to $1$ while leaving all other inputs at $0$, which flips $F(0^m) = 0$ to $F(e_i) = 1$; thus $s_0(G_B) = \sum_{i=1}^m s_0(G_{(w_i/D)B})$. Applying Theorem~\ref{thm:budget-tree} to $S(B) := \max_{\deg(g) \le B,\; g(0)=0} s_0(g)$ finishes the proof.
 \end{proof}
+
+\begin{remark}[Formalization Scope of Section~\ref{sec:recursive}]
+The abstract real-recurrence bound Theorem~\ref{thm:budget-tree} is formally verified in Lean~4 (\texttt{general\_heterogeneous\_\allowbreak recursive\_separation}, \texttt{M4}), together with the concrete dyadic rational certificate and recurrence bound below. Corollary~\ref{cor:boolean-budget} is proved in prose above; formalizing the recursive Boolean budget-tree construction itself inside Lean~4 is left for future work.
+\end{remark}
 
 For concrete dyadic/integer recurrences, we also formalize exact rational certificates avoiding floating-point logarithms. For example, if a weighted outer function existed for $D = 8, w = (2^9, 1^2)$, its characteristic equation $9 \cdot (1/4)^\alpha + 2 \cdot (1/8)^\alpha = 1$ reduces via $\rho := 2^\alpha$ to $\rho^3 - 9\rho - 2 = 0$, whose root satisfies $\log_3 6 < \frac{67}{41} < \log_2 \frac{621}{200} < \log_2 \rho$ (verified in Lean~4 by $6^{41} < 3^{67}$, $2^{67} \cdot 200^{41} < 621^{41}$, and $(621/200)^3 - 9(621/200) - 2 < 0$, together with inductive growth $9 s_{k+1} + 2 s_k \le s_{k+3} \implies s_k \ge c (621/200)^k$).
 
@@ -161,7 +167,17 @@ For each bi-graded Hamming layer $(k, l) \in \{0..3\} \times \{0..10\}$, let $L_
 \[
   \mathcal{L}(H) \ge \frac{1}{144}\Bigl(13257 \cdot 32 + (22680 + 18090)\cdot 32 - 32\sum_{(k,l) \notin \{(0,0),(1,0),(0,1)\}} |c_{k,l}|\Bigr) = 1408.
 \]
-On the other hand, by the factorized bi-graded Krawtchouk identity $\sum_{|x_H|=k, |x_L|=l} \chi_T(x) = K_a^{(3)}(k) K_b^{(10)}(l)$, exact arithmetic over all $16$ Fourier blocks $(a, b)$ with $2a + b \le 6$ gives $\mathcal{L}(H) = \sum_{2a+b \le 6} \lambda_{a,b} A_{a,b}$, where:
+On the other hand, for any subset $T \subseteq [13]$ with $|T \cap H| = a$ and $|T \cap L| = b$, the factorized bi-graded Krawtchouk expectation identity gives
+\[
+  \E\bigl[\chi_T(x) \mid |x_H|=k,\; |x_L|=l\bigr]
+  = \frac{K_a^{(3)}(k)}{\binom{3}{a}} \cdot \frac{K_b^{(10)}(l)}{\binom{10}{b}},
+\]
+or equivalently, summing over the bi-graded layer,
+\[
+  \sum_{\substack{|x_H|=k \\ |x_L|=l}} \chi_T(x)
+  = \frac{\binom{3}{k}\binom{10}{l}}{\binom{3}{a}\binom{10}{b}}\, K_a^{(3)}(k) K_b^{(10)}(l).
+\]
+Consequently, $H_{k,l} = \sum_{2a+b \le 6} \frac{K_a^{(3)}(k)}{\binom{3}{a}} \frac{K_b^{(10)}(l)}{\binom{10}{b}} A_{a,b}$, and exact arithmetic over all $16$ Fourier blocks $(a, b)$ with $2a + b \le 6$ gives $\mathcal{L}(H) = \sum_{2a+b \le 6} \lambda_{a,b} A_{a,b}$, where:
 \begin{itemize}[leftmargin=1.5em]
   \item $a = 0$ ($b = 0,\dots,6$): $\lambda_{0,b} = (29,\, 1,\, -1,\, -1,\, -1,\, 1,\, 1)$;
   \item $a = 1$ ($b = 0,\dots,4$): $\lambda_{1,b} = (2,\, 2,\, -2,\, \frac{34}{27},\, 2)$;
@@ -192,9 +208,72 @@ $(0,10)$ & $-576$   & $-5184$  & $(2,3)$ & $-3240$  & $-81$    & $(3,8)$  & $-80
 \end{tabular}
 \end{table}
 
+\section{$\mathrm{NAE}_3$-Lifting, Weighted Self-Dualization, and Complete Exclusion of $D = 5, w = (2^1, 1^{11})$}\label{sec:nae-d5}
+
+A key structural bridge unites heterogeneous weighted composition with the uniform degree-$5$ rigidity theory developed in our companion paper. For the smallest previously open weighted candidate $D = 5, w = (2^1, 1^{11})$ (conditional exponent $\alpha^* \approx 1.645410 > \alpha_0$), substituting the $3$-variable not-all-equal function
+\[
+  g(x_1, x_2, x_3) := x_1 + x_2 + x_3 - x_1 x_2 - x_1 x_3 - x_2 x_3 \qquad (\deg(g) = 2,\; s_0(g) = 3)
+\]
+into the single weight-$2$ coordinate lifts any normalized, origin-sensitive $F(b, y) : \{0,1\} \times \{0,1\}^{11} \to \{0,1\}$ with $\deg_w(F) \le 5$ to a normalized, origin-sensitive $14$-variable Boolean function
+\[
+  f(x_1, x_2, x_3, y) := F\bigl(g(x_1, x_2, x_3),\, y\bigr)
+\]
+of uniform degree $\deg(f) \le 5$ and $s_0(f) = 14$. Write the slices $F_0(y) := F(0, y)$, $F_1(y) := F(1, y)$, and the ternary cubic difference $\Delta(y) := F_1(y) - F_0(y) \in \{-1, 0, 1\}$ ($\deg(\Delta) \le 3$).
+
+\begin{theorem}[General Weighted Self-Dualization]\label{thm:weighted-selfdual}
+Let $D \ge 1$ be odd, let $H$ be a finite set of coordinates carrying positive \emph{even} integer weights $w_h \in 2\Z_{\ge 1}$, and let $L = \{1, \dots, n\}$ carry unit weights $w_\ell = 1$. Suppose $F : \{0,1\}^{|H|} \times \{0,1\}^n \to \{0,1\}$ is normalized, origin-sensitive, and has weighted degree at most $D$. If there exists $k \in [n]$ with $F(0^H, \1^n - e_k) = 0$, then
+\[
+  \widetilde{F}(u, y) := \begin{cases}
+    F(u, y) & \text{if } y_k = 0,\\
+    1 - F(u, \1^n - y) & \text{if } y_k = 1
+  \end{cases}
+\]
+is normalized, origin-sensitive, has weighted degree at most $D$, and is pointwise self-dual on the unit-weight block: $\widetilde{F}(u, \1^n - y) = 1 - \widetilde{F}(u, y)$ for all $(u, y)$.
+\end{theorem}
+
+\begin{proof}
+Pointwise self-duality and normalization/origin sensitivity are immediate (in particular $\widetilde{F}(0^H, e_k) = 1 - F(0^H, \1^n - e_k) = 1$). Writing $H_F := 1 - 2F = H_{\mathrm{odd}} + H_{\mathrm{even}}$ according to the parity of $|T \cap L|$ in the Walsh--Fourier expansion, we have $1 - 2\widetilde{F} = H_{\mathrm{odd}} + \chi_{\{k\}} H_{\mathrm{even}}$. Because every heavy weight $w_h$ is even, every monomial in $H_{\mathrm{even}}$ has even weighted degree; since $D$ is odd and $\deg_w(F) \le D$, we obtain $\deg_w(H_{\mathrm{even}}) \le D - 1$. Multiplying by the unit-weight character $\chi_{\{k\}}$ increases weighted degree by at most $1$, so $\deg_w(\widetilde{F}) \le D$.
+\end{proof}
+
+Applying the uniform degree-$5$ Forced Antipode Theorem ($f(\1^{14}) = 1$), Antipodal Spectral Rigidity ($e + t \le 2$), and Unconditional $S_{13} \le 1$ Theorem from our companion paper to $f = \mathrm{NAE}_3\text{-lift}(F)$ forces $F_0(\1^{11}) = 1$, $F_1(\1^{11}) = 0$, $F_1(e_j) = 1$ for all $j \in [11]$ (since $F_1(e_j) = 0$ creates three defect edges in $G_f$, violating $e \le 2$), and $\sum_{j=1}^{11} F_0(\1^{11} - e_j) = S_{13}(f) \le 1$. Thus Theorem~\ref{thm:weighted-selfdual} applies unconditionally to $D = 5, w = (2, 1^{11})$, reducing to pointwise self-dual slices $F_b(\1^{11} - y) = 1 - F_b(y)$ and hence antisymmetric $\Delta(\1^{11} - y) = -\Delta(y)$.
+
+\begin{theorem}[$\mathrm{NAE}_3$ Triple-Replication Spectral Rigidity]\label{thm:nae-triple}
+Let $F : \{0,1\} \times \{0,1\}^{11} \to \{0,1\}$ be normalized, origin-sensitive, light-self-dual, and of weighted degree at most $5$ under $w = (2, 1^{11})$, and let $f = \mathrm{NAE}_3\text{-lift}(F)$ with scaled Walsh coefficients $z_S := 16\widehat{h}_f(S) \in \Z$ ($|S| \le 5$). Define the scaled cubic Walsh coefficients of $\Delta = F_1 - F_0$ by $u_T := 8\widehat{\Delta}(T) \in \Z$ ($|T| \in \{1, 3\}$), energy $E_\Delta := \sum_{|T|\in\{1,3\}} u_T^2$, and nonnegative even slack $R_\Delta := \sum_{|T|=1} u_T(u_T+1) + \sum_{|T|=3} u_T(u_T-1)$. Then:
+\begin{enumerate}[label=(\roman*),leftmargin=2em]
+  \item $z_{\{0\}} = z_{\{1\}} = z_{\{2\}} = 0$ (contributing $6$ to the uniform degree-$5$ slack $R(f)$), and for every $T \subseteq [11]$ with $|T| \in \{1, 3\}$, the three shifted supports $\{a, b\} \cup (T+3)$ ($\{a,b\} \subset \{0,1,2\}$) satisfy the triple-replication identity
+  \[
+    z_{\{0,1\}\cup(T+3)} = z_{\{0,2\}\cup(T+3)} = z_{\{1,2\}\cup(T+3)} = u_T;
+  \]
+  \item $\sum_{|T|=1} u_T = -10$, $\sum_{|T|=3} u_T = 18$, and $E_\Delta = 28 + R_\Delta$;
+  \item the lifted defect count $e = 91 - S_2(f)$ satisfies $e \le 1$ (so $S_2(f) \in \{90, 91\}$, unconditionally ruling out $e = 2$), with $R_\Delta \le 2$ ($E_\Delta \le 30$) when $S_2(f) = 90$ and $R_\Delta \le 6$ ($E_\Delta \le 34$) when $S_2(f) = 91$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch (formally verified in Lean~4, \texttt{M4})]
+The exact Walsh expansion $1 - 2g(x_1, x_2, x_3) = -\tfrac{1}{2} + \tfrac{1}{2}(\chi_{\{1,2\}} + \chi_{\{1,3\}} + \chi_{\{2,3\}})$ yields $h_f(x_1, x_2, x_3, y) = \tfrac{1}{2}(h_{F_0} + h_{F_1}) + \tfrac{1}{2}\Delta(y) - \tfrac{1}{2}\Delta(y)(\chi_{\{1,2\}} + \chi_{\{1,3\}} + \chi_{\{2,3\}})$ (using $h_{F_0} - h_{F_1} = 2\Delta$). Extracting Walsh coefficients immediately gives $z_{\{0\}} = z_{\{1\}} = z_{\{2\}} = 0$ (each contributing $(0-1)(0-2)=2$ to $R(f)$) and triple replication of every $u_T$ on $\{a,b\}\cup(T+3)$ ($|T| \in \{1, 3\}$), contributing $3 R_\Delta$ to $R(f)$. Combining with the companion identity $12e + R(f) = 28$ for self-dual $(14,5)$ functions gives $12e + 6 + 3R_\Delta \le 28$, i.e.\ $12e + 3R_\Delta \le 22$, which forces $e \le 1$, $R_\Delta \le 2$ for $e = 1$, and $R_\Delta \le 6$ for $e = 0$ (as $R_\Delta$ is even). Evaluating $\Delta(0)=1$ and $\sum_i \Delta(e_i)=0$ yields $\sum_{|T|=1} u_T = -10$ and $\sum_{|T|=3} u_T = 18$, hence $E_\Delta = R_\Delta - \sum_{|T|=1} u_T + \sum_{|T|=3} u_T = 28 + R_\Delta$.
+\end{proof}
+
+\begin{theorem}[Complete Hybrid Exclusion of $D = 5, w = (2^1, 1^{11})$]\label{thm:d5-hybrid}
+No normalized, origin-sensitive Boolean function $F : \{0,1\}^{12} \to \{0,1\}$ has weighted degree at most $5$ under weights $w = (2, 1^{11})$.
+\end{theorem}
+
+\begin{proof}[Proof structure (Hybrid \texttt{M4}+\texttt{M2})]
+By Theorems~\ref{thm:weighted-selfdual} and~\ref{thm:nae-triple} (both 3-kernel Lean~4 verified, \texttt{M4}), any witness reduces without loss of generality to a light-self-dual pair $(F_0, \Delta)$ whose ternary antisymmetric cubic difference $\Delta : \{0,1\}^{11} \to \{-1, 0, 1\}$ satisfies $\Delta(0) = 1$, $\Delta(e_j) = 0$, $\sum_{|T|=1} u_T = -10$, $\sum_{|T|=3} u_T = 18$, and even slack $R_\Delta \in \{0, 2, 4, 6\}$ (collapsing the seven pre-self-dual layer profiles to two: Profile~B with $e=1, R_\Delta \le 2$ and Profile~A with $e=0, R_\Delta \le 6$). Exhaustive classification of the anomaly slack partitions $(R_1, R_3)$ with $R_1 + R_3 = R_\Delta \le 6$ is certified by $74$ independent \texttt{VeriPB~3.0.2} UNSAT proofs (\texttt{M2}, \texttt{work/tier7-pb-d5/\allowbreak mlda\_d5\_complete\_veripb.log}):
+\begin{enumerate}[leftmargin=1.5em]
+  \item $R_\Delta = 0$ ($1$ proof), $R_\Delta = 2$ ($6$ proofs, eliminating Profile~B in full), and $R_\Delta = 4$ ($7$ proofs) are all UNSAT already for the ternary cubic $\Delta$ alone.
+  \item At $R_\Delta = 6$, $15$ of the $16$ anomaly-pattern subcases ($16$ proofs, with the three-$(-1)$ degree-$3$ anomaly case split losslessly into two $S_{10}$-symmetry halves) are UNSAT. In the sole surviving pattern ($R_1 = 2, R_3 = 4$ with two anomalous triples $u_{t_1} = u_{t_2} = -1$), $43$ of the $44$ symmetry orbits of $\{t_1, t_2\}$ are certified UNSAT ($43$ proofs), and the unique surviving Orbit~\#41 ($t_1 = \{0,1,3\}, t_2 = \{0,2,3\}$) admits a \emph{unique} ternary cubic function $\Delta^*$ up to coordinate permutation ($1$ uniqueness proof).
+  \item Lifting the unique $\Delta^*$ to a Boolean slice $F_0 : \{0,1\}^{11} \to \{0,1\}$ with $\deg(F_0) \le 5$, $F_0(\1-y)=1-F_0(y)$, empty defect graph ($e=0$, fixing $F_0(y)=1$ on $|y|\in\{1,2\}$ and $F_0(y)=0$ on $|y|\in\{0,9,10\}$), and $F_0(y) + \Delta^*(y) \in \{0, 1\}$ (fixing $F_0(y) = 0$ where $\Delta^*(y) = 1$ and $F_0(y) = 1$ where $\Delta^*(y) = -1$) determines $h_{F_0}$ on a fixed set of antipodal pairs ($y_0 = 0$ half-cube of size $1024$). An exact integer High-Walsh Farkas dual vector $c_{\mathrm{hi}} \in \Z^{386}$ ($382$ nonzero entries) supported purely on odd Walsh characters of degrees $7, 9, 11$ yields an odd vector $Y = W_{\mathrm{hi}} c_{\mathrm{hi}} \in \Z^{2048}$ strictly orthogonal to all $638$ odd degree-$\le 5$ Walsh characters ($W_{\le 5}^\top Y = 0$ in exact integer arithmetic), while violating boundedness of $h_{F_0} \in \{-1, 1\}$ on the free half-cube inputs:
+  \[
+    \sum_{\substack{y \text{ fixed} \\ y_0 = 0}} Y(y) h_{F_0}(y) = 4068 > 2540 = \sum_{\substack{y \text{ free} \\ y_0 = 0}} |Y(y)|,
+  \]
+  a strict integer contradiction of margin $+1528$ ($8136 > 5080$ over the full cube $\{0,1\}^{11}$; \texttt{work/tier7-delta/\allowbreak orbit41\_unique\_delta\_\allowbreak farkas\_cert.json}, \texttt{M2}).
+\end{enumerate}
+\emph{Epistemic boundary:} The three reduction theorems (Theorems~\ref{thm:weighted-selfdual}--\ref{thm:nae-triple} and \texttt{nae\_lifting\_\allowbreak forced\_endpoints}) are 3-kernel Lean~4 verified (\texttt{M4}); the $74$ \texttt{VeriPB} proofs and the integer High-Walsh Farkas certificate are exact independently verifiable certificates (\texttt{M2}), while formalizing the OPB semantic bridge and the Farkas lift check inside Lean~4 remains future work.
+\end{proof}
+
 \section{Exact Rational Farkas Exclusions and Remaining Open Candidates}\label{sec:landscape}
 
-Beyond our three-kernel Lean~4 theorems, we maintain a strict epistemic boundary separating exact rational certificates (\texttt{M2}), integer-symmetrization MILP checks, and floating-point LP screening (\texttt{M1}).
+Beyond our three-kernel Lean~4 theorems, we maintain a strict epistemic boundary separating exact rational/integer/PB certificates (\texttt{M2}), integer-symmetrization MILP checks, and floating-point LP screening (\texttt{M1}).
 
 \begin{proposition}[Exact Rational Bi-Graded Farkas Exclusion of $D = 12, w = (3^6, 2^7)$]\label{prop:farkas-3-6-2-7}
 No normalized, origin-sensitive Boolean function $F : \{0,1\}^{13} \to \{0,1\}$ has weighted degree at most $12$ under weights $w = (3^6, 2^7)$. Explicitly, two exact rational bi-graded Farkas dual vectors on the symmetrized layer constraints force the antipodal value $F(\1^{13}) \in \{0, 1\}$ into the integer-free interval
@@ -204,38 +283,15 @@ No normalized, origin-sensitive Boolean function $F : \{0,1\}^{13} \to \{0,1\}$ 
 a contradiction verified in exact Python \texttt{Fraction} arithmetic (\texttt{audit\_tier5\_farkas\_3\_6\_2\_7.py}, \texttt{M2\_CERTIFIED}).
 \end{proposition}
 
-\begin{table}[ht]
-\centering
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\caption{Status and strict epistemic classification of two-block and three-block weighted composition candidates exceeding $\alpha_0 = \log_3 6 \approx 1.63093$. Floating-point LP screening (\texttt{M1}) is explicitly separated from exact certificates (\texttt{M2}) and 3-kernel Lean~4 theorems (\texttt{M4}).}
-\label{tab:landscape}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-Configuration & Cond.\ $\alpha^*$ & Granular LP / Parseval & Status & Evidence \\
-\midrule
-$D=8,\; w=(2^9, 1^k)$ ($k\ge 1$)  & $\ge 1.6347$ & Excluded (slice $64 \ge 74$) & \textbf{EXCLUDED} & \texttt{M4} (Lean 4) \\
-$D=12,\; w=(3^9, 1^k)$ ($k\ge 1$) & $\ge 1.6347$ & Excluded (via $D=8$ slice)   & \textbf{EXCLUDED} & \texttt{M4} (Lean 4) \\
-$D=6,\; w=(2^3, 1^{10})$          & $1.6566$     & $1102 / 1024$ ($107.62\%$)   & \textbf{EXCLUDED} & \texttt{M4} (Lean 4) \\
-$D=12,\; w=(3^6, 2^7)$            & $1.6403$     & $\frac{4093}{5899} \le F(\1) \le \frac{53}{70}$ & \textbf{EXCLUDED} & \texttt{M2} (Exact-$\Q$) \\
-$D=12,\; w=(3^5, 2^9)$            & $1.6383$     & Bi-graded int.\ MILP infeas. & Screened out      & \texttt{M1} (HiGHS MILP) \\
-$2{,}183$ three-block configs     & $> \log_3 6$ & Floating-point LP infeas.    & Screened out      & \texttt{M1} (HiGHS LP) \\
-\midrule
-$D=5,\; w=(2^1, 1^{11})$          & $1.6317$     & $224 / 256$ ($87.50\%$)      & \textbf{OPEN} ($7$ coupled profiles) & Live \\
-$D=6,\; w=(3^1, 1^{13})$          & $1.6327$     & $880.6 / 1024$ ($85.99\%$)   & \textbf{OPEN} & Live \\
-$D=8,\; w=(2^8, 1^5)$             & $1.6363$     & $10956 / 16384$ ($66.87\%$)  & \textbf{OPEN} & Live \\
-$D=8,\; w=(2^8, 1^6)$             & $1.6566$     & $13386 / 16384$ ($81.70\%$)  & \textbf{OPEN} & Live \\
-\bottomrule
-\end{tabular}
-\end{table}
+\input{generated_landscape_table}
 
-For the smallest remaining open candidate $D = 5, w = (2^1, 1^{11})$, slicing along the single weight-$2$ variable into $F_0, F_1 : \{0,1\}^{11} \to \{0,1\}$ and $\Delta := F_1 - F_0 \in \{-1, 0, 1\}$ ($\deg(\Delta) \le 3$, $u_T = 8\widehat{\Delta}(T) \in \Z$) reveals via exhaustive integer enumeration (`attack\_tier6\_trackA\_and\_trackB.py`) that only $7$ coupled integer layer profiles survive simultaneous $2^5$-granular Parseval on $F_0, F_1$ and global weighted Parseval on $F$, tightening the cubic spectral energy bound to $\sum_{|T| \le 3} u_T^2 \le 36$ (with minimum granular energy $224$ to $254$ out of $256$). Resolving these four remaining candidates---either by constructing an explicit heterogeneous breakthrough witness or by extending Weighted Granular Parseval to coupled slices---remains open.
+With $D = 5, w = (2^1, 1^{11})$ eliminated by Theorem~\ref{thm:d5-hybrid}, only \emph{three} live two-block weighted composition candidates remain open in our catalog: $D = 6, w = (3^1, 1^{13})$ ($\alpha^* \approx 1.646320$), $D = 8, w = (2^8, 1^5)$ ($\alpha^* \approx 1.632469$), and $D = 8, w = (2^8, 1^6)$ ($\alpha^* \approx 1.654174$). Note that the $\mathrm{NAE}_3$-lifting mechanism of Section~\ref{sec:nae-d5} naturally extends to $D = 6, w = (3^1, 1^{13})$ (by substituting Kushilevitz's $(6, 3)$ function to obtain a $(19, 6)$ uniform function) and to $D = 8, w = (2^8, 1^k)$ (by substituting $\mathrm{NAE}_3$ into the weight-$2$ variables). Resolving these three remaining candidates---either by constructing an explicit heterogeneous breakthrough witness or by extending Weighted Granular Parseval and lifting-based self-dualization to higher degree---remains open.
 
 \appendix
 \section{Formal Verification, Reproducibility, and AI-Assisted Disclosure}\label{app:formal}
 
 \paragraph{Three-Kernel Lean~4 Verification.}
-Theorem~\ref{thm:budget-tree} (\texttt{general\_heterogeneous\_\allowbreak recursive\_separation}), the $\rho^3 - 9\rho - 2 = 0$ rational certificate and recurrence growth (\texttt{recursive\_d8\_\allowbreak rational\_exponent\_cert}, \texttt{heterogeneous\_\allowbreak recurrence\_growth}), Theorem~\ref{thm:nogo-2-9-1} (\texttt{weighted\_d8\_\allowbreak no\_2\_9\_1\_poly}), and Theorem~\ref{thm:nogo-2-3-1-10} (\texttt{weighted\_d6\_\allowbreak no\_2\_3\_1\_10\_poly}) are formalized in Lean~\texttt{v4.35.0-rc2} inside our private workspace (\texttt{lean-m4/Challenge.lean} and \texttt{Solution.lean}) with zero \texttt{sorry}, zero \texttt{native\_decide}, and axioms restricted strictly to (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}), independently checked by Lean~4 default kernel, \texttt{nanoda}, and \texttt{con-ron}.
+Theorem~\ref{thm:budget-tree} (\texttt{general\_heterogeneous\_\allowbreak recursive\_separation}), the $\rho^3 - 9\rho - 2 = 0$ rational certificate and recurrence growth (\texttt{recursive\_d8\_\allowbreak rational\_exponent\_cert}, \texttt{heterogeneous\_\allowbreak recurrence\_growth}), Theorem~\ref{thm:nogo-2-9-1} (\texttt{weighted\_d8\_\allowbreak no\_2\_9\_1\_poly}), Theorem~\ref{thm:nogo-2-3-1-10} (\texttt{weighted\_d6\_\allowbreak no\_2\_3\_1\_10\_poly}), Theorem~\ref{thm:weighted-selfdual} (\texttt{weighted\_self\_\allowbreak dualization\_general}), the $\mathrm{NAE}_3$-lifting forced endpoints (\texttt{nae\_lifting\_\allowbreak forced\_endpoints}), and Theorem~\ref{thm:nae-triple} (\texttt{nae\_triple\_\allowbreak replication\_spectral\_rigidity}) are formalized in Lean~\texttt{v4.35.0-rc2} inside our private workspace (\texttt{lean-m4/Challenge.lean} and \texttt{Solution.lean}; $23$ exported theorems across our companion Lean~4 suite) with zero \texttt{sorry}, zero \texttt{native\_decide}, and axioms restricted strictly to (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}), independently checked by Lean~4 default kernel, \texttt{nanoda}, and \texttt{con-ron} via \texttt{lake comparator}. Corollary~\ref{cor:boolean-budget} is proved in prose in Section~\ref{sec:recursive}; Proposition~\ref{prop:farkas-3-6-2-7} and the PB/Farkas steps of Theorem~\ref{thm:d5-hybrid} carry \texttt{M2} exact certificates outside Lean~4.
 
 \paragraph{AI-Assisted Research Disclosure.}
 This manuscript is a private working draft developed within an autonomous AI-assisted mathematics research workflow combining local computational exploration, Lean~4 formalization, and iterative AI-assisted mathematical critique. No claim of external human peer review is made.
