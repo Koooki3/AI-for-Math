@@ -27,7 +27,13 @@
     "DegreeSensitivity.nae_triple_replication_spectral_rigidity",
     "DegreeSensitivity.weighted_evenization_general",
     "DegreeSensitivity.weighted_d6_no_3_1_13_poly",
-    "DegreeSensitivity.weighted_d12_no_3_6_2_7_poly"
+    "DegreeSensitivity.weighted_d12_no_3_6_2_7_poly",
+    "DegreeSensitivity.s2_eq_90_intersecting_clean_pair_or_eight_min_anomalies",
+    "DegreeSensitivity.intersecting_clean_pair_link_compatibility",
+    "DegreeSensitivity.s2_eq_91_low_anomaly_pair_count",
+    "DegreeSensitivity.support_extension_fourier_granularity",
+    "DegreeSensitivity.d8_2x8_1x5_forced_layer_bounds",
+    "DegreeSensitivity.d8_2x8_1x5_three_profile_reduction"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

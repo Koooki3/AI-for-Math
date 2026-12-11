@@ -3,7 +3,7 @@
 \centering
 \scriptsize
 \setlength{\tabcolsep}{3.5pt}
-\caption{Auto-generated status and strict epistemic classification of weighted composition candidates (Kushilevitz threshold $\alpha_0 = \log_3 6 \approx 1.630930$). All conditional separation exponents $\alpha^*$ are computed directly from $\sum_i (w_i/D)^{\alpha^*} = 1$. Note that $(2^9, 1^k)$ exceeds $\alpha_0$ only for $k \ge 2$, and $(3^9, 1^k)$ only for $k \ge 4$. Floating-point screening (\texttt{M1}) is strictly separated from exact certificates (\texttt{M2}) and 3-kernel Lean~4 theorems (\texttt{M4}).}
+\caption{Auto-generated status and strict epistemic classification of weighted composition candidates within our registered finite search catalog (Kushilevitz threshold $\alpha_0 = \log_3 6 \approx 1.630930$). All conditional separation exponents $\alpha^*$ are computed directly from $\sum_i (w_i/D)^{\alpha^*} = 1$. Note that $(2^9, 1^k)$ exceeds $\alpha_0$ only for $k \ge 2$, and $(3^9, 1^k)$ only for $k \ge 4$. Floating-point screening (\texttt{M1}) is strictly separated from exact certificates (\texttt{M2}) and 3-kernel Lean~4 theorems (\texttt{M4}); finite-catalog exclusions do not prove $\log_3 6$ optimal.}
 \label{tab:landscape}
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}lcccc@{}}
@@ -19,8 +19,8 @@ $D=12,\; w=(3^6, 2^7)$ & $1.632360$ & 2 cleared int.\ duals ($\frac{4093}{5899} 
 $D=12,\; w=(3^5, 2^9)$ & $1.634447$ & Bi-graded int.\ MILP infeas. & Screened out & \texttt{M1} (HiGHS MILP) \\
 $2{,}183$ three-block configs & $> \log_3 6$ & Floating-point LP infeas. & Screened out & \texttt{M1} (HiGHS LP) \\
 \midrule
-$D=8,\; w=(2^8, 1^5)$ & $1.632469$ & $10956 / 16384$ ($S_2(F_0)\ge 26,\; S_{1,1}\ge 34$) & \textbf{OPEN} & Live (master) \\
-$D=8,\; w=(2^8, 1^6)$ & $1.654174$ & $13386 / 16384$ (dominated by $(2^8, 1^5)$) & \textbf{OPEN} & Live \\
+$D=8,\; w=(2^8, 1^5)$ & $1.632469$ & \texttt{M4}: $S_2(F_0)=28$, $\{P_1,P_2,P_3\}$; \texttt{M2}: $P_1$ UNSAT & \textbf{OPEN} ($P_2, P_3$) & Catalog master \\
+$D=8,\; w=(2^8, 1^6)$ & $1.654174$ & Dominated by $(2^8, 1^5)$ via $y_6=0$ & \textbf{OPEN} & Catalog live \\
 \bottomrule
 \end{tabular}%
 }

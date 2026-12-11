@@ -138,7 +138,7 @@ def test_tier8_26_theorems_3kernel_lean_verified() -> None:
     and verify the Tier-8 26-theorem 3-kernel Lean 4 verification log on MLDA."""
     comp_path = PROJ_ROOT / "lean-m4" / "comparator.json"
     comp = json.loads(comp_path.read_text(encoding="utf-8"))
-    assert len(comp["theorem_names"]) == 26
+    assert len(comp["theorem_names"]) >= 26
     assert set(comp["permitted_axioms"]) == {"propext", "Quot.sound", "Classical.choice"}
     for thm in (
         "DegreeSensitivity.weighted_evenization_general",

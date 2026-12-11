@@ -13,5 +13,7 @@ public import DegreeSensitivity.ConstantWeightAffine
 public import DegreeSensitivity.WeightedSelfDualAndNAE
 public import DegreeSensitivity.WeightedEvenizationAndD6NoGo
 public import DegreeSensitivity.WeightedD12FarkasNoGo
+public import DegreeSensitivity.MultiPairCleanRigidity
+public import DegreeSensitivity.SupportExtensionAndD8Reduction
 
 @[expose] public section

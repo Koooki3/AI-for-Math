@@ -520,4 +520,161 @@ theorem weighted_d12_no_3_6_2_7_poly :
       False := by
   sorry
 
+/-- **Unconditional + Conditional `S_2 = 90` Intersecting Clean-Pair Dichotomy**:
+Every pointwise self-dual normalized `(14, 5)` Boolean function with `S_2(f) = 90` either
+admits three pairwise distinct isolated coordinates `i, j, k` sharing two intersecting clean
+pairs `R_{ij} = 0` and `R_{ik} = 0` (Branch A), OR (Branch B, unconditional) has exact 8
+anomalous coefficients each with minimal slack `r_T = 2`, total incidence on `I` at least `36`,
+`2 * n_1 + n_3 ≤ 2`, and conditionally under Full Anomaly Coverage `n_1 = 0 ∧ n_3 ≤ 1 ∧ 7 ≤ n_5`. -/
+theorem s2_eq_90_intersecting_clean_pair_or_eight_min_anomalies :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ k : Fin 14, f (fun m => decide (m = k)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun k => !x k) = !(f x)) →
+      (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 2 ∧ f x = true)).card = 90 →
+      let rawZ : Finset (Fin 14) → ℤ := fun T =>
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+      let rawCS : Finset (Fin 14) → ℤ := fun T =>
+        if T.card = 1 then (rawZ T - 1) * (rawZ T - 2)
+        else if T.card = 2 ∨ T.card = 3 then rawZ T * (rawZ T + 1)
+        else if T.card = 4 ∨ T.card = 5 then rawZ T * (rawZ T - 1)
+        else 0
+      let rawPS : Fin 14 → Fin 14 → ℤ := fun i j =>
+        ∑ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ i ∈ T ∧ j ∈ T), rawCS T
+      let Iso : Finset (Fin 14) := Finset.univ.filter (fun i =>
+        (∑ k ∈ Finset.univ.erase i, if f (fun m => decide (m = i ∨ m = k)) = false then (1 : ℤ) else 0) = 0)
+      let anom : Finset (Finset (Fin 14)) :=
+        ((Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5)).filter (fun T => rawCS T ≠ 0)
+      (∃ i j k : Fin 14, i ∈ Iso ∧ j ∈ Iso ∧ k ∈ Iso ∧
+        i ≠ j ∧ i ≠ k ∧ j ≠ k ∧ rawPS i j = 0 ∧ rawPS i k = 0) ∨
+      (anom.card = 8 ∧
+       (∀ T ∈ anom, rawCS T = 2) ∧
+       36 ≤ (∑ T ∈ anom, (T ∩ Iso).card) ∧
+       2 * (anom.filter (fun T => T.card = 1)).card + (anom.filter (fun T => T.card = 3)).card ≤ 2 ∧
+       ((∀ v : Fin 14, ∃ T ∈ anom, v ∈ T) →
+         (anom.filter (fun T => T.card = 1)).card = 0 ∧
+         (anom.filter (fun T => T.card = 3)).card ≤ 1 ∧
+         7 ≤ (anom.filter (fun T => T.card = 5)).card)) := by
+  sorry
+
+/-- **Intersecting Clean-Pair Link Compatibility**:
+Whenever three pairwise distinct isolated coordinates `i, j, k` satisfy `R_{ij} = 0` and
+`R_{ik} = 0`, the link graph `link_{K_{ij}}(k)` equals `link_{K_{ik}}(j)`, has edge count
+in `{0, 4, 5}`, and every vertex has degree `0` or `2` (empty, `C_4`, or `C_5`). -/
+theorem intersecting_clean_pair_link_compatibility :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ m : Fin 14, f (fun r => decide (r = m)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun m => !x m) = !(f x)) →
+      ∀ {i j k : Fin 14}, i ≠ j → i ≠ k → j ≠ k →
+      (∑ m ∈ Finset.univ.erase i, if f (fun r => decide (r = i ∨ r = m)) = false then (1 : ℤ) else 0) = 0 →
+      (∑ m ∈ Finset.univ.erase j, if f (fun r => decide (r = j ∨ r = m)) = false then (1 : ℤ) else 0) = 0 →
+      (∑ m ∈ Finset.univ.erase k, if f (fun r => decide (r = k ∨ r = m)) = false then (1 : ℤ) else 0) = 0 →
+      let rawZ : Finset (Fin 14) → ℤ := fun T =>
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+      let rawPS : Fin 14 → Fin 14 → ℤ := fun u v =>
+        ∑ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ u ∈ T ∧ v ∈ T),
+          if T.card = 1 then (rawZ T - 1) * (rawZ T - 2)
+          else if T.card = 2 ∨ T.card = 3 then rawZ T * (rawZ T + 1)
+          else if T.card = 4 ∨ T.card = 5 then rawZ T * (rawZ T - 1)
+          else 0
+      rawPS i j = 0 → rawPS i k = 0 →
+      let Lij := ((Finset.univ : Finset (Fin 14)).powersetCard 2).filter
+        (fun e => i ∉ e ∧ j ∉ e ∧ k ∉ e ∧ rawZ (insert i (insert j (insert k e))) = 1)
+      let Lik := ((Finset.univ : Finset (Fin 14)).powersetCard 2).filter
+        (fun e => i ∉ e ∧ j ∉ e ∧ k ∉ e ∧ rawZ (insert i (insert k (insert j e))) = 1)
+      Lij = Lik ∧
+      (Lij.card = 0 ∨ Lij.card = 4 ∨ Lij.card = 5) ∧
+      (∀ a : Fin 14, (Lij.filter (fun e => a ∈ e)).card = 0 ∨ (Lij.filter (fun e => a ∈ e)).card = 2) := by
+  sorry
+
+/-- **Unconditional `S_2 = 91` Low-Anomaly Pair Count Bounds**:
+For any pointwise self-dual normalized `(14, 5)` Boolean function with `S_2(f) = 91`,
+`2 * N_0 + N_2 ≥ 42`, `N_0 + N_2 ≥ 21`, some coordinate is incident to at least `3`
+pairs with `R_{ij} ≤ 2`, and if `N_0 = 0`, some coordinate is incident to at least `6`
+pairs with `R_{ij} = 2`. -/
+theorem s2_eq_91_low_anomaly_pair_count :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ m : Fin 14, f (fun r => decide (r = m)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun m => !x m) = !(f x)) →
+      (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 2 ∧ f x = true)).card = 91 →
+      let rawZ : Finset (Fin 14) → ℤ := fun T =>
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+      let rawPS : Fin 14 → Fin 14 → ℤ := fun u v =>
+        ∑ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ u ∈ T ∧ v ∈ T),
+          if T.card = 1 then (rawZ T - 1) * (rawZ T - 2)
+          else if T.card = 2 ∨ T.card = 3 then rawZ T * (rawZ T + 1)
+          else if T.card = 4 ∨ T.card = 5 then rawZ T * (rawZ T - 1)
+          else 0
+      let allPairs := (Finset.univ : Finset (Fin 14)).powersetCard 2
+      let N0 := (allPairs.filter (fun P => ∀ i ∈ P, ∀ j ∈ P, i ≠ j → rawPS i j = 0)).card
+      let N2 := (allPairs.filter (fun P => ∀ i ∈ P, ∀ j ∈ P, i ≠ j → rawPS i j = 2)).card
+      42 ≤ 2 * N0 + N2 ∧
+      21 ≤ N0 + N2 ∧
+      (∃ i : Fin 14, 3 ≤ ((Finset.univ.erase i).filter (fun j => rawPS i j ≤ 2)).card) ∧
+      (N0 = 0 → ∃ i : Fin 14, 6 ≤ ((Finset.univ.erase i).filter (fun j => rawPS i j = 2)).card) := by
+  sorry
+
+/-- **General Support-Extension Fourier Granularity Theorem**:
+For arbitrary `n, D, m : ℕ`, arbitrary weights `w : Fin n → ℕ`, and any `F : BooleanFun n`
+represented by `P : MvPolynomial (Fin n) ℝ` of weighted degree `≤ D`: if every subset
+`U ⊇ T` with `∑ i ∈ U, w i ≤ D` satisfies `U.card ≤ m` (and `T ≠ ∅ ∨ 1 ≤ m`), then
+`(2 : ℤ) ^ (n + 1 - m)` divides `∑ x, (1 - 2 F(x)) * χ_T(x)`. -/
+theorem support_extension_fourier_granularity :
+    ∀ {n D m : ℕ} (w : Fin n → ℕ)
+      (F : BooleanFun n) (P : MvPolynomial (Fin n) ℝ)
+      (T : Finset (Fin n)),
+      (∀ mon ∈ P.support, (∑ i : Fin n, w i * mon i) ≤ D) →
+      (∀ x : Fin n → Bool,
+        MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if F x then 1 else 0) →
+      (∀ U : Finset (Fin n), T ⊆ U → (∑ i ∈ U, w i) ≤ D → U.card ≤ m) →
+      (T ≠ ∅ ∨ 1 ≤ m) →
+      (2 : ℤ) ^ (n + 1 - m) ∣
+        (∑ x : Fin n → Bool,
+          (if F x then (-1 : ℤ) else 1) * (∏ i ∈ T, if x i then (-1 : ℤ) else 1)) := by
+  sorry
+
+/-- **Forced Layer Bounds for `D = 8, w = (2^8, 1^5)` (`S_{2,0} ≥ 26`, `S_{1,1} ≥ 34`)**:
+End-to-end pure-integer bi-graded Krawtchouk–Farkas theorem from a raw weighted-degree-`≤ 8`
+real polynomial. -/
+theorem d8_2x8_1x5_forced_layer_bounds :
+    ∀ (F : BooleanFun 13) (P : MvPolynomial (Fin 13) ℝ),
+      (∀ m ∈ P.support, (∑ i : Fin 13, (if i.val < 8 then 2 else 1) * m i) ≤ 8) →
+      (∀ x : Fin 13 → Bool,
+        MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if F x then 1 else 0) →
+      F (fun _ => false) = false →
+      (∀ i : Fin 13, F (fun j => decide (j = i)) = true) →
+      26 ≤ (Finset.univ.filter (fun x : Fin 8 → Bool =>
+        (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = 2 ∧
+        F (fun k : Fin 13 => if h : k.val < 8 then x ⟨k.val, h⟩ else false) = true)).card ∧
+      34 ≤ (Finset.univ.filter (fun p : Fin 8 × Fin 5 =>
+        F (fun k : Fin 13 => decide (k.val = p.1.val ∨ k.val = p.2.val + 8)) = true)).card := by
+  sorry
+
+/-- **End-to-End `D = 8, w = (2^8, 1^5)` Three-Profile Reduction (`S_2(F_0) = 28`)**:
+Every normalized, origin-sensitive Boolean function `F : {0,1}^{13} → {0,1}` represented by
+a real polynomial of weighted degree `≤ 8` under `w = (2^8, 1^5)` has empty heavy-slice
+defect graph (`S_2(F_0) = 28`) and base-slice profile in `{P1, P2, P3}`, with `P3` forcing
+a light-evenization folding coordinate `∃ k : Fin 5, F(0, 1 ⊕ e_k) = true`. -/
+theorem d8_2x8_1x5_three_profile_reduction :
+    ∀ (F : BooleanFun 13) (P : MvPolynomial (Fin 13) ℝ),
+      (∀ m ∈ P.support, (∑ i : Fin 13, (if i.val < 8 then 2 else 1) * m i) ≤ 8) →
+      (∀ x : Fin 13 → Bool,
+        MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if F x then 1 else 0) →
+      F (fun _ => false) = false →
+      (∀ i : Fin 13, F (fun j => decide (j = i)) = true) →
+      let sK : ℕ → ℕ := fun k =>
+        (Finset.univ.filter (fun x : Fin 8 → Bool =>
+          (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = k ∧
+          F (fun r : Fin 13 => if h : r.val < 8 then x ⟨r.val, h⟩ else false) = true)).card
+      sK 2 = 28 ∧
+      ((sK 3 = 33 ∧ sK 4 = 13) ∨
+       (sK 3 = 34 ∧ sK 4 = 16) ∨
+       (sK 3 = 35 ∧ sK 4 = 21 ∧
+        ∃ k : Fin 5, F (fun r : Fin 13 => if r.val < 8 then false else decide (r.val - 8 ≠ k.val)) = true)) := by
+  sorry
+
 end DegreeSensitivity
