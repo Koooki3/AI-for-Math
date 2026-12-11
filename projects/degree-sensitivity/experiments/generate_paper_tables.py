@@ -88,7 +88,7 @@ def generate_paperB_landscape_tex() -> dict:
             5,
             [2] + [1] * 11,
             f"${solve_exponent(5, [2]+[1]*11):.6f}$",
-            "NAE lift + $74$ VeriPB + Farkas ($4068>2540$)",
+            "NAE lift + Orbit \\#41 (\\texttt{M4}, $8136>5080$) + $74$ VeriPB (\\texttt{M2})",
             "\\textbf{EXCLUDED}",
             "\\texttt{M4}+\\texttt{M2} (Hybrid)",
         ),

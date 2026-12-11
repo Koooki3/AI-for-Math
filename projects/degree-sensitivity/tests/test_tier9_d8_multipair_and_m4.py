@@ -217,8 +217,13 @@ def test_tier9_papers_revisions_and_compiled_pdfs() -> None:
         "do not constitute a formal integrality-gap proof across all $45$ orbits"
         in tex_a
     )
-    assert "24{,}316" in tex_a or "24{,}603" in tex_a or "25{,}277" in tex_a
-    assert "32" in tex_a or "36" in tex_a or "44" in tex_a
+    assert (
+        "24{,}316" in tex_a
+        or "24{,}603" in tex_a
+        or "25{,}277" in tex_a
+        or "26{,}070" in tex_a
+    )
+    assert "32" in tex_a or "36" in tex_a or "44" in tex_a or "50" in tex_a
 
     # Paper B checks
     assert "thm:support-extension-gran" in tex_b
@@ -228,8 +233,13 @@ def test_tier9_papers_revisions_and_compiled_pdfs() -> None:
         "-383256" in tex_b and "-17697" in tex_b and "-9810" in tex_b and "140" in tex_b
     )
     assert "not prove Kushilevitz" in tex_b
-    assert "24{,}316" in tex_b or "24{,}603" in tex_b or "25{,}277" in tex_b
-    assert "32" in tex_b or "36" in tex_b or "44" in tex_b
+    assert (
+        "24{,}316" in tex_b
+        or "24{,}603" in tex_b
+        or "25{,}277" in tex_b
+        or "26{,}070" in tex_b
+    )
+    assert "32" in tex_b or "36" in tex_b or "44" in tex_b or "50" in tex_b
 
     # Both PDFs exist and are non-trivial valid PDFs
     for pdf in (pdf_a, pdf_b):

@@ -954,4 +954,265 @@ theorem s2_eq_91_no_clean_pair_pos2_le_nine :
         (fun T => T.card = 5 ∧ rawZ T = 2)).card ≤ 9 := by
   sorry
 
+/-- **Branch B Anomaly Coverage Irreducibility & Unconditional Collapse (`M4`, Tier-12)**:
+Without assuming Full Anomaly Coverage (FAC), in `S_2(f) = 90` Branch B:
+- Every anomaly support `P ∈ anom` (`|anom| = 8`, `r_P = 2`) has a Private Isolated Pair
+  `{i, j} ⊆ P ∩ I` (`pairSlack f i j = 2`, covered only by `P`);
+- Unconditionally: `n_1 = 0`, `p = 0`, `n_3 ≤ 1`, and `(n_3, q) ∈ {(0, 8), (1, 7)}`. -/
+theorem s2_eq_90_branchB_irreducibility_and_unconditional_bounds :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ k : Fin 14, f (fun m => decide (m = k)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun k => !x k) = !(f x)) →
+      (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 2 ∧ f x = true)).card = 90 →
+      let rawZ : Finset (Fin 14) → ℤ := fun T =>
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+      let rawCS : Finset (Fin 14) → ℤ := fun T =>
+        if T.card = 1 then (rawZ T - 1) * (rawZ T - 2)
+        else if T.card = 2 ∨ T.card = 3 then rawZ T * (rawZ T + 1)
+        else if T.card = 4 ∨ T.card = 5 then rawZ T * (rawZ T - 1)
+        else 0
+      let rawPS : Fin 14 → Fin 14 → ℤ := fun u v =>
+        ∑ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ u ∈ T ∧ v ∈ T), rawCS T
+      let rawDefDeg : Fin 14 → ℤ := fun u =>
+        ∑ m ∈ Finset.univ.erase u, if f (fun r => decide (r = u ∨ r = m)) = false then (1 : ℤ) else 0
+      (∀ i j k : Fin 14, i ≠ j → i ≠ k → j ≠ k →
+        rawDefDeg i = 0 → rawDefDeg j = 0 → rawDefDeg k = 0 →
+        ¬ (rawPS i j = 0 ∧ rawPS i k = 0)) →
+      let I : Finset (Fin 14) := Finset.univ.filter (fun k => rawDefDeg k = 0)
+      let anom : Finset (Finset (Fin 14)) :=
+        ((Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5)).filter (fun T => rawCS T ≠ 0)
+      let n1 : ℕ := (anom.filter (fun T => T.card = 1)).card
+      let n3 : ℕ := (anom.filter (fun T => T.card = 3)).card
+      let p : ℕ := (anom.filter (fun T => T.card = 5 ∧ rawZ T = 2)).card
+      let q : ℕ := (anom.filter (fun T => T.card = 5 ∧ rawZ T = -1)).card
+      anom.card = 8 ∧
+      (∀ T ∈ anom, rawCS T = 2) ∧
+      (∀ P ∈ anom, ∃ i ∈ I, ∃ j ∈ I, i ≠ j ∧ i ∈ P ∧ j ∈ P ∧
+        rawPS i j = 2 ∧ ∀ T ∈ anom, i ∈ T → j ∈ T → T = P) ∧
+      n1 = 0 ∧ p = 0 ∧ n3 ≤ 1 ∧ n3 + q = 8 ∧
+      ((n3 = 0 ∧ q = 8) ∨ (n3 = 1 ∧ q = 7)) := by
+  sorry
+
+/-- **Unique FAC Branch B Spectrum & Isolated `R_{ij} = 2` Partner Lower Bounds (`M4`, Tier-12)**:
+Under explicit Full Anomaly Coverage (`∀ v : Fin 14, ∃ T ∈ anom, v ∈ T`) in `S_2(f) = 90` Branch B:
+- Unique anomaly type `(n_1, n_3, p, q) = (0, 0, 8)` (exact Fourier counts: `10 × (+1), 4 × (+2)`
+  at deg 1; `108 × (-1)` at deg 3; `8 × (-1), 114 × (+1)` at deg 5; `|C_5^odd| = 122`);
+- At least `47` isolated `R_{ij} = 2` pairs (`N_2^I ≥ 47`) and at least `10` isolated coordinates
+  each possessing at least `8` isolated `R_{ij} = 2` partners. -/
+theorem s2_eq_90_branchB_fac_unique_spectrum_and_r2_partners :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ k : Fin 14, f (fun m => decide (m = k)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun k => !x k) = !(f x)) →
+      (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 2 ∧ f x = true)).card = 90 →
+      let rawZ : Finset (Fin 14) → ℤ := fun T =>
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+      let rawCS : Finset (Fin 14) → ℤ := fun T =>
+        if T.card = 1 then (rawZ T - 1) * (rawZ T - 2)
+        else if T.card = 2 ∨ T.card = 3 then rawZ T * (rawZ T + 1)
+        else if T.card = 4 ∨ T.card = 5 then rawZ T * (rawZ T - 1)
+        else 0
+      let rawPS : Fin 14 → Fin 14 → ℤ := fun u v =>
+        ∑ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ u ∈ T ∧ v ∈ T), rawCS T
+      let rawDefDeg : Fin 14 → ℤ := fun u =>
+        ∑ m ∈ Finset.univ.erase u, if f (fun r => decide (r = u ∨ r = m)) = false then (1 : ℤ) else 0
+      (∀ i j k : Fin 14, i ≠ j → i ≠ k → j ≠ k →
+        rawDefDeg i = 0 → rawDefDeg j = 0 → rawDefDeg k = 0 →
+        ¬ (rawPS i j = 0 ∧ rawPS i k = 0)) →
+      let I : Finset (Fin 14) := Finset.univ.filter (fun k => rawDefDeg k = 0)
+      let anom : Finset (Finset (Fin 14)) :=
+        ((Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5)).filter (fun T => rawCS T ≠ 0)
+      (∀ v : Fin 14, ∃ T ∈ anom, v ∈ T) →
+      let S1 := Finset.powersetCard 1 (Finset.univ : Finset (Fin 14))
+      let S3 := Finset.powersetCard 3 (Finset.univ : Finset (Fin 14))
+      let S5 := Finset.powersetCard 5 (Finset.univ : Finset (Fin 14))
+      (anom.filter (fun T => T.card = 1)).card = 0 ∧
+      (anom.filter (fun T => T.card = 3)).card = 0 ∧
+      (anom.filter (fun T => T.card = 5 ∧ rawZ T = 2)).card = 0 ∧
+      (anom.filter (fun T => T.card = 5 ∧ rawZ T = -1)).card = 8 ∧
+      (S1.filter (fun T => rawZ T = 1)).card = 10 ∧
+      (S1.filter (fun T => rawZ T = 2)).card = 4 ∧
+      (S3.filter (fun T => rawZ T = -1)).card = 108 ∧
+      (S5.filter (fun T => rawZ T = -1)).card = 8 ∧
+      (S5.filter (fun T => rawZ T = 1)).card = 114 ∧
+      (S5.filter (fun T => Odd (rawZ T))).card = 122 ∧
+      47 ≤ ((Finset.powersetCard 2 I).filter (fun e =>
+        ∃ i j, e = {i, j} ∧ i ≠ j ∧ rawPS i j = 2)).card ∧
+      10 ≤ (I.filter (fun i =>
+        8 ≤ ((I.erase i).filter (fun j => rawPS i j = 2)).card)).card := by
+  sorry
+
+/-- **Exact Fourier Booleanity Convolution & Mod-2 Parity (`M4`, Tier-12)**:
+For every degree-`≤ 5` Boolean function `f : {0,1}^{14} → {0,1}` and every nonempty `U ⊆ Fin 14`:
+exact integer convolution `∑ z_T z_{T ∆ U} = 0`, mod-2 unordered-pair parity of odd supports,
+and weight-10 specialization (`A ⊔ B = U`) with Hitting-Set Intersecting Corollary. -/
+theorem fourier_booleanity_convolution_exact_and_mod2_parity :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      ∀ U : Finset (Fin 14), U ≠ ∅ →
+        let rawZ : Finset (Fin 14) → ℤ := fun T =>
+          (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+        let SLe5 : Finset (Finset (Fin 14)) := (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5)
+        let oddSupp := SLe5.filter (fun T => Odd (rawZ T))
+        let oddPairsU := (Finset.powersetCard 2 oddSupp).filter (fun P =>
+          ∃ A B, P = {A, B} ∧ A ≠ B ∧ symmDiff A B = U)
+        (∑ T ∈ SLe5, rawZ T * (if symmDiff T U ∈ SLe5 then rawZ (symmDiff T U) else 0)) = 0 ∧
+        Even oddPairsU.card ∧
+        (U.card = 10 →
+          let S5U := Finset.powersetCard 5 U
+          let odd5U := S5U.filter (fun A => Odd (rawZ A))
+          let odd5PairsU := (Finset.powersetCard 2 odd5U).filter (fun P =>
+            ∃ A B, P = {A, B} ∧ Disjoint A B ∧ A ∪ B = U)
+          (∑ A ∈ S5U, rawZ A * rawZ (U \ A)) = 0 ∧
+          Even odd5PairsU.card ∧
+          ((∀ A ∈ S5U, 0 ≤ rawZ A) →
+            ∀ A ∈ S5U, rawZ A = 0 ∨ rawZ (U \ A) = 0)) := by
+  sorry
+
+/-- **Single-Negative-Triangle Complex (SNTC) Exact Structure & Euler Collapse (`M4`, Tier-12)**:
+For any isolated `R_{ij} = 2` pair with unique degree-5 `(-1)` anomaly `T^* = {i, j} ∪ t^*`:
+`F = 10 + m` (even), `d_K(k) ∈ {3, 6, 7}` on `t^*` vs `{0, 4, 5}` outside `t^*`,
+every active edge `⊄ t^*` has degree 2, every edge `⊂ t^*` has degree 2 or 4,
+`2 v4 + v5 + 3 u6 + 2 u7 = 15`, `χ(K) = 1 + u3 + E4`, and exhaustion-free topological collapse
+`u3 ≤ 1 ∧ E4 ≤ 1 ∧ u3 + E4 ≤ 1` (`χ(K) ∈ {1, 2}`). -/
+theorem isolated_r2_single_negative_triangle_complex_structure :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ k : Fin 14, f (fun m => decide (m = k)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun k => !x k) = !(f x)) →
+      let rawZ : Finset (Fin 14) → ℤ := fun T =>
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+      let rawCS : Finset (Fin 14) → ℤ := fun T =>
+        if T.card = 1 then (rawZ T - 1) * (rawZ T - 2)
+        else if T.card = 2 ∨ T.card = 3 then rawZ T * (rawZ T + 1)
+        else if T.card = 4 ∨ T.card = 5 then rawZ T * (rawZ T - 1)
+        else 0
+      let rawPS : Fin 14 → Fin 14 → ℤ := fun u v =>
+        ∑ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ u ∈ T ∧ v ∈ T), rawCS T
+      let rawDefDeg : Fin 14 → ℤ := fun u =>
+        ∑ m ∈ Finset.univ.erase u, if f (fun r => decide (r = u ∨ r = m)) = false then (1 : ℤ) else 0
+      ∀ i j : Fin 14, i ≠ j →
+        rawDefDeg i = 0 → rawDefDeg j = 0 →
+        rawPS i j = 2 →
+        ∀ Tstar : Finset (Fin 14), Tstar.card = 5 → i ∈ Tstar → j ∈ Tstar → rawZ Tstar = -1 →
+        let V12 : Finset (Fin 14) := (Finset.univ.erase i).erase j
+        let tstar : Finset (Fin 14) := Tstar \ {i, j}
+        let K : Finset (Finset (Fin 14)) :=
+          (Finset.powersetCard 3 V12).filter (fun t => rawZ (insert i (insert j t)) ≠ 0)
+        let Q : Finset (Fin 14) := V12.filter (fun k => rawZ {i, j, k} = -1)
+        let Vact : Finset (Fin 14) := V12.filter (fun k => 0 < (K.filter (fun t => k ∈ t)).card)
+        let Eact : Finset (Finset (Fin 14)) :=
+          (Finset.powersetCard 2 V12).filter (fun e => 0 < (K.filter (fun t => e ⊆ t)).card)
+        let u3 : ℕ := (tstar.filter (fun k => (K.filter (fun t => k ∈ t)).card = 3)).card
+        let u6 : ℕ := (tstar.filter (fun k => (K.filter (fun t => k ∈ t)).card = 6)).card
+        let u7 : ℕ := (tstar.filter (fun k => (K.filter (fun t => k ∈ t)).card = 7)).card
+        let v4 : ℕ := ((V12 \ tstar).filter (fun k => (K.filter (fun t => k ∈ t)).card = 4)).card
+        let v5 : ℕ := ((V12 \ tstar).filter (fun k => (K.filter (fun t => k ∈ t)).card = 5)).card
+        let E4 : ℕ := ((Finset.powersetCard 2 tstar).filter (fun e => (K.filter (fun t => e ⊆ t)).card = 4)).card
+        tstar ∈ K ∧ K.card = 10 + Q.card ∧ Even K.card ∧
+        (∀ k ∈ tstar, (K.filter (fun t => k ∈ t)).card = 3 ∨
+          (K.filter (fun t => k ∈ t)).card = 6 ∨ (K.filter (fun t => k ∈ t)).card = 7) ∧
+        (∀ k ∈ V12 \ tstar, (K.filter (fun t => k ∈ t)).card = 0 ∨
+          (K.filter (fun t => k ∈ t)).card = 4 ∨ (K.filter (fun t => k ∈ t)).card = 5) ∧
+        (∀ e ∈ Eact, ¬ (e ⊆ tstar) → (K.filter (fun t => e ⊆ t)).card = 2) ∧
+        (∀ e ∈ Finset.powersetCard 2 tstar,
+          (K.filter (fun t => e ⊆ t)).card = 2 ∨ (K.filter (fun t => e ⊆ t)).card = 4) ∧
+        2 * v4 + v5 + 3 * u6 + 2 * u7 = 15 ∧
+        (Vact.card : ℤ) - (Eact.card : ℤ) + (K.card : ℤ) = 1 + (u3 : ℤ) + (E4 : ℤ) ∧
+        u3 ≤ 1 ∧ E4 ≤ 1 ∧ u3 + E4 ≤ 1 ∧
+        ((Vact.card : ℤ) - (Eact.card : ℤ) + (K.card : ℤ) = 1 ∨
+         (Vact.card : ℤ) - (Eact.card : ℤ) + (K.card : ℤ) = 2) := by
+  sorry
+
+/-- **Complete `R_{ij} = 2` Degree-3 Anomaly Complex Structure (`M4`, Tier-12)**:
+For any isolated `R_{ij} = 2` pair with unique degree-3 anomaly `z_{i,j,c} ∈ {+1, -2}`:
+every active edge has degree 2, `Even K.card`, `χ(K) = 2`, with `(d_K(c), F, 2 v4 + v5) = (3, 7+v5, 9)`
+for `+1` and `(6, 10+v5, 12)` for `-2`. -/
+theorem isolated_r2_deg3_anomaly_complex_structure :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ k : Fin 14, f (fun m => decide (m = k)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun k => !x k) = !(f x)) →
+      let rawZ : Finset (Fin 14) → ℤ := fun T =>
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+      let rawCS : Finset (Fin 14) → ℤ := fun T =>
+        if T.card = 1 then (rawZ T - 1) * (rawZ T - 2)
+        else if T.card = 2 ∨ T.card = 3 then rawZ T * (rawZ T + 1)
+        else if T.card = 4 ∨ T.card = 5 then rawZ T * (rawZ T - 1)
+        else 0
+      let rawPS : Fin 14 → Fin 14 → ℤ := fun u v =>
+        ∑ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ u ∈ T ∧ v ∈ T), rawCS T
+      let rawDefDeg : Fin 14 → ℤ := fun u =>
+        ∑ m ∈ Finset.univ.erase u, if f (fun r => decide (r = u ∨ r = m)) = false then (1 : ℤ) else 0
+      ∀ i j : Fin 14, i ≠ j →
+        rawDefDeg i = 0 → rawDefDeg j = 0 →
+        rawPS i j = 2 →
+        ∀ c : Fin 14, c ≠ i → c ≠ j → (rawZ {i, j, c} = 1 ∨ rawZ {i, j, c} = -2) →
+        let V12 : Finset (Fin 14) := (Finset.univ.erase i).erase j
+        let K : Finset (Finset (Fin 14)) :=
+          (Finset.powersetCard 3 V12).filter (fun t => rawZ (insert i (insert j t)) ≠ 0)
+        let Vact : Finset (Fin 14) := V12.filter (fun k => 0 < (K.filter (fun t => k ∈ t)).card)
+        let Eact : Finset (Finset (Fin 14)) :=
+          (Finset.powersetCard 2 V12).filter (fun e => 0 < (K.filter (fun t => e ⊆ t)).card)
+        let v4 : ℕ := ((V12.erase c).filter (fun k => (K.filter (fun t => k ∈ t)).card = 4)).card
+        let v5 : ℕ := ((V12.erase c).filter (fun k => (K.filter (fun t => k ∈ t)).card = 5)).card
+        (∀ e ∈ Eact, (K.filter (fun t => e ⊆ t)).card = 2) ∧
+        (∀ k ∈ V12.erase c, (K.filter (fun t => k ∈ t)).card = 0 ∨
+          (K.filter (fun t => k ∈ t)).card = 4 ∨ (K.filter (fun t => k ∈ t)).card = 5) ∧
+        Even K.card ∧
+        (Vact.card : ℤ) - (Eact.card : ℤ) + (K.card : ℤ) = 2 ∧
+        (rawZ {i, j, c} = 1 → (K.filter (fun t => c ∈ t)).card = 3 ∧ K.card = 7 + v5 ∧ 2 * v4 + v5 = 9) ∧
+        (rawZ {i, j, c} = -2 → (K.filter (fun t => c ∈ t)).card = 6 ∧ K.card = 10 + v5 ∧ 2 * v4 + v5 = 12) := by
+  sorry
+
+/-- **Orbit #41 High-Walsh Farkas Lift Impossibility (`D = 5, w = (2^1, 1^{11})`, `M4`, Tier-12)**:
+No normalized, origin-sensitive, empty-defect, pointwise self-dual degree-`≤ 5` Boolean function
+`F₀ : {0,1}^{11} → {0,1}` can be compatible with the unique Orbit #41 ternary cubic `Δ*`
+(`8 * Δ*(y) = 8 ⇒ F₀(y) = false` and `8 * Δ*(y) = -8 ⇒ F₀(y) = true`), certified by the exact
+11-bit High-Walsh Farkas dual (`8136 > 5080`, upgrading this step of `D = 5` from `M2` to `M4`). -/
+theorem d5_orbit41_unique_delta_no_deg5_boolean_lift :
+    ∀ F0 : BooleanFun 11, polyDegree F0 ≤ 5 →
+      F0 (fun _ => false) = false →
+      (∀ k : Fin 11, F0 (fun m => decide (m = k)) = true) →
+      (∀ i j : Fin 11, i ≠ j → F0 (fun m => decide (m = i ∨ m = j)) = true) →
+      (∀ y : Fin 11 → Bool, F0 (fun k => !y k) = !(F0 y)) →
+      let delta8 : (Fin 11 → Bool) → ℤ := fun y =>
+        (-2 : ℤ) * (if y 0 then -1 else 1) +
+        (-1 : ℤ) * (if y 3 then -1 else 1) +
+        (-1 : ℤ) * (if y 4 then -1 else 1) +
+        (-1 : ℤ) * (if y 5 then -1 else 1) +
+        (-1 : ℤ) * (if y 6 then -1 else 1) +
+        (-1 : ℤ) * (if y 7 then -1 else 1) +
+        (-1 : ℤ) * (if y 8 then -1 else 1) +
+        (-1 : ℤ) * (if y 9 then -1 else 1) +
+        (-1 : ℤ) * (if y 10 then -1 else 1) +
+        (-1 : ℤ) * ((if y 0 then -1 else 1) * (if y 1 then -1 else 1) * (if y 3 then -1 else 1)) +
+        (1 : ℤ) * ((if y 0 then -1 else 1) * (if y 1 then -1 else 1) * (if y 4 then -1 else 1)) +
+        (-1 : ℤ) * ((if y 0 then -1 else 1) * (if y 2 then -1 else 1) * (if y 3 then -1 else 1)) +
+        (1 : ℤ) * ((if y 0 then -1 else 1) * (if y 2 then -1 else 1) * (if y 5 then -1 else 1)) +
+        (1 : ℤ) * ((if y 0 then -1 else 1) * (if y 3 then -1 else 1) * (if y 6 then -1 else 1)) +
+        (1 : ℤ) * ((if y 0 then -1 else 1) * (if y 3 then -1 else 1) * (if y 7 then -1 else 1)) +
+        (1 : ℤ) * ((if y 0 then -1 else 1) * (if y 4 then -1 else 1) * (if y 5 then -1 else 1)) +
+        (1 : ℤ) * ((if y 0 then -1 else 1) * (if y 6 then -1 else 1) * (if y 9 then -1 else 1)) +
+        (1 : ℤ) * ((if y 0 then -1 else 1) * (if y 7 then -1 else 1) * (if y 10 then -1 else 1)) +
+        (1 : ℤ) * ((if y 0 then -1 else 1) * (if y 9 then -1 else 1) * (if y 10 then -1 else 1)) +
+        (1 : ℤ) * ((if y 1 then -1 else 1) * (if y 2 then -1 else 1) * (if y 4 then -1 else 1)) +
+        (1 : ℤ) * ((if y 1 then -1 else 1) * (if y 2 then -1 else 1) * (if y 5 then -1 else 1)) +
+        (1 : ℤ) * ((if y 1 then -1 else 1) * (if y 3 then -1 else 1) * (if y 8 then -1 else 1)) +
+        (1 : ℤ) * ((if y 1 then -1 else 1) * (if y 5 then -1 else 1) * (if y 8 then -1 else 1)) +
+        (1 : ℤ) * ((if y 2 then -1 else 1) * (if y 3 then -1 else 1) * (if y 8 then -1 else 1)) +
+        (1 : ℤ) * ((if y 2 then -1 else 1) * (if y 4 then -1 else 1) * (if y 8 then -1 else 1)) +
+        (1 : ℤ) * ((if y 3 then -1 else 1) * (if y 6 then -1 else 1) * (if y 10 then -1 else 1)) +
+        (1 : ℤ) * ((if y 3 then -1 else 1) * (if y 7 then -1 else 1) * (if y 9 then -1 else 1)) +
+        (1 : ℤ) * ((if y 3 then -1 else 1) * (if y 9 then -1 else 1) * (if y 10 then -1 else 1)) +
+        (1 : ℤ) * ((if y 4 then -1 else 1) * (if y 5 then -1 else 1) * (if y 8 then -1 else 1)) +
+        (1 : ℤ) * ((if y 6 then -1 else 1) * (if y 7 then -1 else 1) * (if y 9 then -1 else 1)) +
+        (1 : ℤ) * ((if y 6 then -1 else 1) * (if y 7 then -1 else 1) * (if y 10 then -1 else 1))
+      (∀ y : Fin 11 → Bool, delta8 y = 8 → F0 y = false) →
+      (∀ y : Fin 11 → Bool, delta8 y = -8 → F0 y = true) →
+      False := by
+  sorry
+
 end DegreeSensitivity

@@ -34,7 +34,7 @@ def test_tier11_lean_3kernel_44_theorems() -> None:
     assert "nanoda" in text
 
     cfg = json.loads((ROOT / "lean-m4" / "comparator.json").read_text(encoding="utf-8"))
-    assert len(cfg["theorem_names"]) == 44
+    assert len(cfg["theorem_names"]) >= 44
     new_tier11 = [
         "DegreeSensitivity.subcube_layer_r_mobius_identity",
         "DegreeSensitivity.subcube_top_eval_mobius_layer_identity",

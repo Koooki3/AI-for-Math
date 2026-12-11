@@ -45,7 +45,13 @@
     "DegreeSensitivity.weighted_d12_no_3_a_2_b_poly",
     "DegreeSensitivity.isolated_r2_pair_no_deg5_pos2_anomaly",
     "DegreeSensitivity.s2_eq_90_branchB_anomaly_count_bounds",
-    "DegreeSensitivity.s2_eq_91_no_clean_pair_pos2_le_nine"
+    "DegreeSensitivity.s2_eq_91_no_clean_pair_pos2_le_nine",
+    "DegreeSensitivity.s2_eq_90_branchB_irreducibility_and_unconditional_bounds",
+    "DegreeSensitivity.s2_eq_90_branchB_fac_unique_spectrum_and_r2_partners",
+    "DegreeSensitivity.fourier_booleanity_convolution_exact_and_mod2_parity",
+    "DegreeSensitivity.isolated_r2_single_negative_triangle_complex_structure",
+    "DegreeSensitivity.isolated_r2_deg3_anomaly_complex_structure",
+    "DegreeSensitivity.d5_orbit41_unique_delta_no_deg5_boolean_lift"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],
