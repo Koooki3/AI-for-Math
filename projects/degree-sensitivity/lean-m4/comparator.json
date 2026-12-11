@@ -37,7 +37,15 @@
     "DegreeSensitivity.no_deg4_dim8_u_slice",
     "DegreeSensitivity.no_deg4_dim8_p1_slice",
     "DegreeSensitivity.d8_2x8_1x5_p2_p3_forces_u_slice",
-    "DegreeSensitivity.weighted_d8_no_2_8_1_k_poly"
+    "DegreeSensitivity.weighted_d8_no_2_8_1_k_poly",
+    "DegreeSensitivity.subcube_layer_r_mobius_identity",
+    "DegreeSensitivity.subcube_top_eval_mobius_layer_identity",
+    "DegreeSensitivity.self_dual_deg5_dim14_subcube_congruences",
+    "DegreeSensitivity.weighted_d12_no_3_5_2_9_poly",
+    "DegreeSensitivity.weighted_d12_no_3_a_2_b_poly",
+    "DegreeSensitivity.isolated_r2_pair_no_deg5_pos2_anomaly",
+    "DegreeSensitivity.s2_eq_90_branchB_anomaly_count_bounds",
+    "DegreeSensitivity.s2_eq_91_no_clean_pair_pos2_le_nine"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

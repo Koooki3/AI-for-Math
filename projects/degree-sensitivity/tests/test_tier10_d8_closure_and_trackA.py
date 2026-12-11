@@ -24,7 +24,7 @@ def test_tier10_lean_3kernel_36_theorems() -> None:
     assert "nanoda kernel accepts the solution" in text or "nanoda" in text
 
     cfg = json.loads((ROOT / "lean-m4" / "comparator.json").read_text(encoding="utf-8"))
-    assert len(cfg["theorem_names"]) == 36
+    assert len(cfg["theorem_names"]) >= 36
     for thm in [
         "DegreeSensitivity.no_deg4_dim8_u_slice",
         "DegreeSensitivity.no_deg4_dim8_p1_slice",

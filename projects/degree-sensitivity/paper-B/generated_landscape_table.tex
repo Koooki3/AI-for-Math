@@ -16,7 +16,8 @@ $D=6,\; w=(2^3, 1^{10})$ & $1.656627$ & $1102 / 1024$ ($107.62\%$) & \textbf{EXC
 $D=5,\; w=(2^1, 1^{11})$ & $1.645410$ & NAE lift + $74$ VeriPB + Farkas ($4068>2540$) & \textbf{EXCLUDED} & \texttt{M4}+\texttt{M2} (Hybrid) \\
 $D=6,\; w=(3^1, 1^{13})$ & $1.646320$ & Evenization + $\tau(\overline{G})\ge 13$ ($64\le E_\Delta < 64$) & \textbf{EXCLUDED} & \texttt{M4} (Lean 4) \\
 $D=12,\; w=(3^6, 2^7)$ & $1.632360$ & 2 cleared int.\ duals ($\frac{4093}{5899} \le F(\1) \le \frac{53}{70}$) & \textbf{EXCLUDED} & \texttt{M4} (Lean 4) \\
-$D=12,\; w=(3^5, 2^9)$ & $1.634447$ & Bi-graded int.\ MILP infeas. & Screened out & \texttt{M1} (HiGHS MILP) \\
+$D=12,\; w=(3^5, 2^9)$ & $1.634447$ & 4 cleared int.\ granular duals ($262144 \ge 268798$) & \textbf{EXCLUDED} & \texttt{M4} (Lean 4) \\
+$D=12,\; w=(3^a, 2^b)$ ($a\ge 5, b\ge 9$) & $\ge 1.634447$ & Dominated by $(3^5, 2^9)$ via restriction & \textbf{EXCLUDED} & \texttt{M4} (Lean 4) \\
 $2{,}183$ three-block configs & $> \log_3 6$ & Floating-point LP infeas. & Screened out & \texttt{M1} (HiGHS LP) \\
 $D=8,\; w=(2^8, 1^5)$ & $1.632469$ & 3-profile + $P_1$/$U$ 7-cube mod-3 ($S_5\equiv 0, S_7\equiv 2$) & \textbf{EXCLUDED} & \texttt{M4} (Lean 4) \\
 $D=8,\; w=(2^8, 1^k)$ ($k\ge 6$) & $1.654174$ ($k=6$) & Dominated by $(2^8, 1^5)$ via $y_{6..k}=0$ & \textbf{EXCLUDED} & \texttt{M4} (Lean 4) \\

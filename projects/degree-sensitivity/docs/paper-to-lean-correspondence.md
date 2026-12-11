@@ -1,29 +1,29 @@
-# Paper-to-Lean Correspondence & Mathematical Errata Audit (Tier-10)
+# Paper-to-Lean Correspondence & Mathematical Errata Audit (Tier-11)
 
-**Last Updated:** 2026-12-11 (Tier-10 — **All 36 Exported Theorems 3-Kernel `M4` Verified** [`con-ron` 24,603 decls + `nanoda` + Lean `v4.35.0-rc2`] + **Solver-Free End-to-End `M4` Closure of `D = 8, w = (2^8, 1^k)` ($\forall k \ge 5$)** via 7-Subcube Mod-3 Obstructions & Track A Relative-Embedding / Full-Odd-Spectrum / $R_{ij} = 2$ No-$(+2)$ Obstruction)
-**Lean 4 Trusted Surface:** [`lean-m4/Challenge.lean`](../lean-m4/Challenge.lean) (**36** exported theorems)
-**Independent Kernels:** Lean `v4.35.0-rc2`, `nanoda` (`nanoda_bin`), `con-ron` (`24,603` declarations accepted `--verified`, via Palomar `lake comparator`); standard axioms `[propext, Classical.choice, Quot.sound]` only; zero `sorry`, zero `native_decide`.
-- **Full Tier-10 3-Kernel `M4` Verification Log:** `work/tier10-lean/mlda_3kernel_tier10.log` (`TIER10_3KERNEL_ALL_36_PASSED`, `Your solution is okay!`, generated via `work/tier10-lean/run_mlda_lean10.sh`).
-- **Historical Baselines:** Tier-9 (`work/tier9-lean/mlda_3kernel_tier9.log`, 32 theorems, `24,316` `con-ron` decls); Tier-8 (`26` theorems, `21,851` decls); Tier-7 (`23` theorems, `21,323` decls); Tier-6 (`19` theorems, `20,921` decls); Tier-5 (`15` theorems, `17,585` decls).
+**Last Updated:** 2026-12-12 (Tier-11 — **All 44 Exported Theorems 3-Kernel `M4` Verified** [`con-ron` + `nanoda` + Lean `v4.35.0-rc2`], **Exhaustion-Free Track A $R_{ij} = 2$ No-$(+2)$ Obstruction & Sharpened Branch B / $S_2 = 91$ Bounds**, **Universal Subcube Möbius–Krawtchouk Congruence Rigidity (mod $3, 5, 7, 14$)**, and **Pure-Integer 4-Dual `M4` Upgrade of `D = 12, w = (3^a, 2^b)` ($a \ge 5, b \ge 9$) Eliminating the Last `M1` Two-Block Entry**)
+**Lean 4 Trusted Surface:** [`lean-m4/Challenge.lean`](../lean-m4/Challenge.lean) (**44** exported theorems)
+**Independent Kernels:** Lean `v4.35.0-rc2`, `nanoda` (`nanoda_bin`), `con-ron` (`25,277` declarations accepted `--verified`, via Palomar `lake comparator`); standard axioms `[propext, Classical.choice, Quot.sound]` only; zero `sorry`, zero `native_decide`.
+- **Full Tier-11 3-Kernel `M4` Verification Log:** `work/tier11-lean/mlda_3kernel_tier11.log` (`TIER11_3KERNEL_ALL_44_PASSED`, `Your solution is okay!`, generated via `work/tier11-lean/run_mlda_lean11.sh`).
+- **Historical Baselines:** Tier-10 (`work/tier10-lean/mlda_3kernel_tier10.log`, 36 theorems, `24,603` `con-ron` decls); Tier-9 (`32` theorems, `24,316` decls); Tier-8 (`26` theorems, `21,851` decls); Tier-7 (`23` theorems, `21,323` decls); Tier-6 (`19` theorems, `20,921` decls); Tier-5 (`15` theorems, `17,585` decls).
 
 ---
 
-## 1. Mathematical Errata Resolution Log (Tier-6 through Tier-10)
+## 1. Mathematical Errata Resolution Log (Tier-6 through Tier-11)
 
-Every P0 and P1 mathematical issue identified in adversarial audits of `paper-A/main.tex` and `paper-B/main.tex` has been audited and resolved, with auto-generated tables replacing manual transcription:
+Every P0, P1, and P2 mathematical and compilation issue identified in adversarial audits of `paper-A/main.tex` and `paper-B/main.tex` has been audited and resolved, with auto-generated tables replacing manual transcription:
 
 | # | Manuscript & Issue | Lean 4 / Exact Ground Truth Audit | Resolution |
 | :-: | :--- | :--- | :--- |
-| **A1–A5 (Tier-7/9)** | Paper A P21 coset lemma, $S_2=89$ shortcut, terminology, 7-manifold appendix, Remark 5.3 exploratory `M1` scope & Forced Antipode proof outline. | Verified across `ConstantWeightAffine.lean`, `P19P21CosetRigidity.lean`, `generated_manifolds_appendix.tex`. | Resolved & locked by Tier-7/8/9 tests. |
-| **A6 (P1, Tier-10)** | Paper A Introduction still listed `13` core / `26` exported theorems; Branch B remark claimed Fourier parity was strictly necessary and risked conflating the 8 anomalies with a zero-boundary cycle; 51 abstract manifold-type pairs were not explicitly separated from full relative embeddings. | `comparator.json` (`36` theorems); `work/tier10-trackA/tier10_trackA_audit.json` (`51` abstract / vertex-orbit pairs vs relative embeddings; `17` full-odd-spectrum families; isolated $R_{ij} = 2$ no-$(+2)$ obstruction). | Updated Intro (`16` core / `36` exported), softened & expanded Branch B remark (explicitly separating full odd spectrum `C_5^odd` from even `+2` anomalies + adding $R_{ij}=2$ no-$(+2)$ obstruction), distinguished 51 abstract pairs from full relative embeddings. |
-| **B1–B5 (Tier-7/8/9)** | Paper B bi-graded Krawtchouk normalization, landscape table, Theorem 2.1 $m \ge 2$ & Remark 2.3, NAE₃ sign fix & Orbit #41 appendix, Appendix C `D=12` integer weights & finite-catalog disclaimer. | Verified across `WeightedGranularNoGo.lean`, `WeightedSelfDualAndNAE.lean`, `WeightedD12FarkasNoGo.lean`, `generate_paper_tables.py`. | Resolved & locked by Tier-7/8/9 tests. |
-| **B6 (P1, Tier-10)** | Paper B §4 Support-Extension LP ratio comparison had a typo (`69.71% / 69.12% / 69.59%` instead of `66.87% / 69.12% / 69.59%`); §6.1 needed the `P2/P3 ⇒ U` reduction, `P3` `(P3, U, V)` full slice lock (revising the $M_3=21$ antipodal slice remark), and end-to-end `M4` closure of `D=8, w=(2^8, 1^k)` ($k \ge 5$). | Apples-to-apples LP audit (`66.87% → 69.71%`, `69.12% → 71.45%`, `69.59% → 72.19%`); `D8UnifiedClosure.lean` (`M4`, 3-kernel verified). | Fixed LP comparison verbatim, replaced §6.1 with Theorems `thm:d8-p2p3-u`, `thm:d8-mod3`, and Corollary `thm:d8-closure` (`M4`), regenerated `generated_landscape_table.tex`, preserved explicit disclaimer that finite-catalog closure does not prove $\log_3 6$ optimal. |
+| **A1–A6 (Tier-7–10)** | Paper A P21 coset lemma, $S_2=89$ shortcut, terminology, 7-manifold appendix, Remark 5.3 exploratory `M1` scope, Forced Antipode outline, full-odd-spectrum Branch B remark & 51 abstract vs relative embeddings. | Verified across `ConstantWeightAffine.lean`, `P19P21CosetRigidity.lean`, `MultiPairCleanRigidity.lean`, `generated_manifolds_appendix.tex`. | Resolved & locked by Tier-7–10 tests. |
+| **A7 (Tier-11)** | Promote isolated $R_{ij} = 2$ no-$(+2)$ obstruction from `M3` enumeration remark to exhaustion-free `M4` theorem; formalize sharpened Branch B & $S_2 = 91$ anomaly-count bounds and universal Subcube Möbius–Krawtchouk Congruence Rigidity. | `TrackAPos2ObstructionAndBounds.lean` & `SubcubeCongruenceRigidity.lean` (6 new 3-kernel `M4` theorems). | Added Theorems `thm:r2-no-pos2`, `thm:branchB-sharpened`, `thm:universal-subcube`, `thm:subcube-congruences`; updated Abstract, Intro (`24` Paper A / `44` total), Conclusion, Appendix B. |
+| **B1–B6 (Tier-7–10)** | Paper B bi-graded Krawtchouk normalization, landscape table, Theorem 2.1 $m \ge 2$ & Remark 2.3, NAE₃ sign fix & Orbit #41 appendix, Appendix C `D=12` integer weights, Support-Extension LP typo & `D=8, w=(2^8,1^k)` `M4` closure. | Verified across `WeightedGranularNoGo.lean`, `WeightedSelfDualAndNAE.lean`, `WeightedD12FarkasNoGo.lean`, `D8UnifiedClosure.lean`. | Resolved & locked by Tier-7–10 tests. |
+| **B7 (P0/P1/P2, Tier-11)** | (P0) Strictly qualify finite two-block catalog by evidence tier & upgrade the last `M1` two-block entry `D=12, w=(3^5, 2^9)` to `M4`; (P1) explicitly retain $0 < w_i < D$ ($0 < w_i / D < 1$) and tighten Abstract; (P2) eliminate page-16 `xdvipdfmx` hyperlink warning. | `WeightedD12No3x5_2x9.lean` (`M4`, 4 cleared pure-integer duals + restriction to $a \ge 5, b \ge 9$); `paper-B/main.tex` (`xurl`, `hyperref[breaklinks=true]`, `\clearpage` before bibliography). | Added Theorem `thm:granular-3-5-2-9` (`M4`), regenerated `generated_landscape_table.tex` (zero `M1` two-block entries remain; $D=5,(2^1,1^{11})$ stays hybrid `M4+M2`; 3-block scan stays `M1`), tightened Abstract with explicit $0 < w_i < D$, verified zero `xdvipdfmx` warnings on MLDA compile. |
 
 ---
 
-## 2. Complete Paper-to-Lean Theorem Correspondence (**36** Exported `M4` Theorems)
+## 2. Complete Paper-to-Lean Theorem Correspondence (**44** Exported `M4` Theorems)
 
-### Paper A — *Spectral and Topological Rigidity of Degree-Five Boolean Functions* (**18** Exported `M4` Theorems)
+### Paper A — *Spectral and Topological Rigidity of Degree-Five Boolean Functions* (**24** Exported `M4` Theorems)
 
 | Paper A Reference | Mathematical Statement | Lean 4 `Challenge.lean` Symbol | Implementation Module | Evidence Level |
 | :--- | :--- | :--- | :--- | :---: |
@@ -44,18 +44,22 @@ Every P0 and P1 mathematical issue identified in adversarial audits of `paper-A/
 | Thm. 4.5 | Corrected Universal Weighted Euler Derivative Identity | `universal_weighted_euler_derivative_identity` | `DegreeSensitivity/CleanPairRigidity.lean` | `M4` |
 | Thm. 4.6 | Local Parseval Energy Identity ($E_i = 54 + 8\delta_i + 6p_i + R_i$) | `local_parseval_energy_identity` | `DegreeSensitivity/CleanPairRigidity.lean` | `M4` |
 | Thm. 5.3 | $S_2 = 90$ Intersecting Clean-Pair Dichotomy (Branch A / Branch B) | `s2_eq_90_intersecting_clean_pair_or_eight_min_anomalies` | `DegreeSensitivity/MultiPairCleanRigidity.lean` | `M4` |
-| Thm. 5.4 | Intersecting Clean-Pair Link Compatibility ($\operatorname{link}_{K_{ij}}(k) = \operatorname{link}_{K_{ik}}(j)$) | `intersecting_clean_pair_link_compatibility` | `DegreeSensitivity/MultiPairCleanRigidity.lean` | `M4` |
-| Thm. 5.5 | $S_2 = 91$ Low-Anomaly Pair Count Bounds ($2N_0 + N_2 \ge 42$) | `s2_eq_91_low_anomaly_pair_count` | `DegreeSensitivity/MultiPairCleanRigidity.lean` | `M4` |
-| Prop. 5.1 & Rem. 5.4 | 7 closed 2-manifolds, 51 abstract/orbit pairs vs relative embeddings, isolated $R_{ij} = 2$ no-$(+2)$ obstruction | Verified in Python (`work/tier10-trackA/tier10_trackA_audit.json`) | `experiments/analyze_tier10_trackA_multipair_and_branchB.py` | `M3` / `M2` |
+| **Thm. 5.5 (Tier-11)** | **Exhaustion-Free $R_{ij} = 2$ No-$(+2)$ Obstruction** (spanning-tree/bridge-parity $\chi(C) \le 2$, zero graph enumeration) | `isolated_r2_pair_no_deg5_pos2_anomaly` | `DegreeSensitivity/TrackAPos2ObstructionAndBounds.lean` | `M4` |
+| **Thm. 5.6 (Tier-11)** | **Sharpened Branch B ($S_2=90$) Anomaly Counts** ($5p + 7n_3 + 10n_1 \le 20$; $n_1=0, n_3=1 \Rightarrow p \le 1, q \ge 6$; under explicit FAC: $p+n_3 \le 2, q \ge 6, |C_5^{\mathrm{odd}}| \ge 114$) & **$S_2=91$ ($N_0=0 \Rightarrow p \le 9$)** | `s2_eq_90_branchB_anomaly_count_bounds`, `s2_eq_91_no_clean_pair_pos2_le_nine` | `DegreeSensitivity/TrackAPos2ObstructionAndBounds.lean` | `M4` |
+| Thm. 5.7 | Intersecting Clean-Pair Link Compatibility ($\operatorname{link}_{K_{ij}}(k) = \operatorname{link}_{K_{ik}}(j)$) | `intersecting_clean_pair_link_compatibility` | `DegreeSensitivity/MultiPairCleanRigidity.lean` | `M4` |
+| Thm. 5.8 | $S_2 = 91$ Low-Anomaly Pair Count Bounds ($2N_0 + N_2 \ge 42$) | `s2_eq_91_low_anomaly_pair_count` | `DegreeSensitivity/MultiPairCleanRigidity.lean` | `M4` |
+| **Thm. 6.1 (Tier-11)** | **Universal Subcube Layer-$r$ & Top-Evaluation Möbius–Krawtchouk Identities** ($d < r \le m$) | `subcube_layer_r_mobius_identity`, `subcube_top_eval_mobius_layer_identity` | `DegreeSensitivity/SubcubeCongruenceRigidity.lean` | `M4` |
+| **Thm. 6.2 (Tier-11)** | **Self-Dual $(14, 5)$ Subcube Congruence Rigidity** (mod $3, 5, 7, 14$ across $|J| \in \{8, 10, 11, 12, 13, 14\}$) | `self_dual_deg5_dim14_subcube_congruences` | `DegreeSensitivity/SubcubeCongruenceRigidity.lean` | `M4` |
+| Prop. 5.1 | 7 closed 2-manifolds, 45 clean-pair orbits, 51 abstract/orbit pairs vs relative embeddings | Verified in Python (`work/tier6-audit/`, `work/tier10-trackA/`) | `experiments/audit_tier6_manifolds_euler.py` | `M3` / `M2` |
 | Comp. 5.2 | Computer-assisted exclusions: $S_2=89$ (`676`), Clean-Coordinate Subcase $S_2=90$ (`56`) & $S_2=91$ (`14`) | `VeriPB 3.0.2` verified `.opb`/`.pbp` proofs (OPB semantic bridge open) | `work/tier4-pb/`, `work/tier5-pb/` | `M2_CERTIFIED` |
 
-### Paper B — *Weighted Fourier Granularity and Obstructions to Heterogeneous Boolean Composition* (**18** Exported `M4` Theorems + 1 Hybrid `M4`+`M2` Exclusion)
+### Paper B — *Weighted Fourier Granularity and Obstructions to Heterogeneous Boolean Composition* (**20** Exported `M4` Theorems + 1 Hybrid `M4`+`M2` Exclusion)
 
-*Totals: 18 exported Lean 4 symbols in Paper A + 18 exported Lean 4 symbols in Paper B = **36 exported `M4` theorems** (`con-ron`: 24,603 declarations accepted `--verified`).*
+*Totals: 24 exported Lean 4 symbols in Paper A + 20 exported Lean 4 symbols in Paper B = **44 exported `M4` theorems** (`con-ron`: `25,277` declarations accepted `--verified`).*
 
 | Paper B Reference | Mathematical Statement | Lean 4 `Challenge.lean` Symbol | Implementation Module | Evidence Level |
 | :--- | :--- | :--- | :--- | :---: |
-| Thm. 2.1 | General Arbitrary-Ratio Budget-Tree Recursive Separation ($m \ge 2$) | `general_heterogeneous_recursive_separation` | `DegreeSensitivity/WeightedNoGoAndRecursive.lean` | `M4` |
+| Thm. 2.1 | General Arbitrary-Ratio Budget-Tree Recursive Separation ($m \ge 2, 0 < r_i < 1$) | `general_heterogeneous_recursive_separation` | `DegreeSensitivity/WeightedNoGoAndRecursive.lean` | `M4` |
 | Cor. 2.2 | Boolean budget-tree specialization ($s_0(G_B) \ge (B/C)^\alpha$) | Proved in prose (Remark 2.3) | `paper-B/main.tex` | `M3` (prose) |
 | §2 | Exact rational certificate for $\rho^3 - 9\rho - 2 = 0$ & recurrence growth | `recursive_d8_rational_exponent_cert`, `heterogeneous_recurrence_growth` | `DegreeSensitivity/WeightedNoGoAndRecursive.lean` | `M4` |
 | Thm. 3.1 | Unconditional Weighted No-Go for $D = 8, w = (2^9, 1^k)$ & $D = 12, w = (3^9, 1^k)$ | `weighted_d8_no_2_9_1_poly` | `DegreeSensitivity/WeightedNoGoAndRecursive.lean` | `M4` |
@@ -67,8 +71,9 @@ Every P0 and P1 mathematical issue identified in adversarial audits of `paper-A/
 | Thm. 6.1 | General Weighted Evenization (even $D$, odd heavy weights) | `weighted_evenization_general` | `DegreeSensitivity/WeightedEvenizationAndD6NoGo.lean` | `M4` |
 | Thm. 6.2 | Unconditional End-to-End Exclusion of $D = 6, w = (3^1, 1^{13})$ ($\alpha^* \approx 1.646320$) | `weighted_d6_no_3_1_13_poly` | `DegreeSensitivity/WeightedEvenizationAndD6NoGo.lean` | `M4` |
 | Thm. 7.1 & App. C | Unconditional Bi-Graded Farkas Exclusion of $D = 12, w = (3^6, 2^7)$ | `weighted_d12_no_3_6_2_7_poly` | `DegreeSensitivity/WeightedD12FarkasNoGo.lean` | `M4` |
-| Thm. 7.2 | Forced Bi-Graded Bounds & Three-Profile Reduction ($S_2(F_0)=28, \{P_1,P_2,P_3\}$) | `d8_2x8_1x5_forced_layer_bounds`, `d8_2x8_1x5_three_profile_reduction` | `DegreeSensitivity/SupportExtensionAndD8Reduction.lean` | `M4` |
-| **Thm. 7.3 (Tier-10)** | **Unified $P_2 / P_3 \Rightarrow U$ Slice Forcing** (quadratic $M_3$ identity + `ValidSlice8` at $M_4 = -14$) | `d8_2x8_1x5_p2_p3_forces_u_slice` | `DegreeSensitivity/D8UnifiedClosure.lean` | `M4` |
-| **Thm. 7.4 (Tier-10)** | **7-Subcube Mod-3 Nonexistence of $U$ ($S_1=8, S_4=1$) and $P_1$ ($S_0=0, S_1=8, S_2=28, S_5 \in \{1,2\}$)** | `no_deg4_dim8_u_slice`, `no_deg4_dim8_p1_slice` | `DegreeSensitivity/D8UnifiedClosure.lean` | `M4` |
-| **Cor. 7.5 (Tier-10)** | **Unconditional End-to-End `M4` Closure of $D = 8, w = (2^8, 1^k)$ ($\forall k \ge 5$)** | `weighted_d8_no_2_8_1_k_poly` | `DegreeSensitivity/D8UnifiedClosure.lean` | `M4` |
-| Tab. 7.2 | Auto-generated finite two-block weighted catalog (**0** open candidates remaining in registered finite two-block catalog; does NOT prove $\log_3 6$ globally optimal) | Auto-generated from `experiments/generate_paper_tables.py` | `paper-B/generated_landscape_table.tex` | `M1` / `M2` / `M4` |
+| **Thm. 7.2 (Tier-11)** | **Unconditional Pure-Integer 4-Dual Granular Exclusion of $D = 12, w = (3^5, 2^9)$ & Infinite Family $w = (3^a, 2^b)$ ($a \ge 5, b \ge 9$)** (upgrading the last `M1` two-block entry to `M4`!) | `weighted_d12_no_3_5_2_9_poly`, `weighted_d12_no_3_a_2_b_poly` | `DegreeSensitivity/WeightedD12No3x5_2x9.lean` | `M4` |
+| Thm. 7.3 | Forced Bi-Graded Bounds & Three-Profile Reduction ($S_2(F_0)=28, \{P_1,P_2,P_3\}$) | `d8_2x8_1x5_forced_layer_bounds`, `d8_2x8_1x5_three_profile_reduction` | `DegreeSensitivity/SupportExtensionAndD8Reduction.lean` | `M4` |
+| Thm. 7.4 | Unified $P_2 / P_3 \Rightarrow U$ Slice Forcing (quadratic $M_3$ identity + `ValidSlice8` at $M_4 = -14$) | `d8_2x8_1x5_p2_p3_forces_u_slice` | `DegreeSensitivity/D8UnifiedClosure.lean` | `M4` |
+| Thm. 7.5 | 7-Subcube Mod-3 Nonexistence of $U$ ($S_1=8, S_4=1$) and $P_1$ ($S_0=0, S_1=8, S_2=28, S_5 \in \{1,2\}$) | `no_deg4_dim8_u_slice`, `no_deg4_dim8_p1_slice` | `DegreeSensitivity/D8UnifiedClosure.lean` | `M4` |
+| Cor. 7.6 | Unconditional End-to-End `M4` Closure of $D = 8, w = (2^8, 1^k)$ ($\forall k \ge 5$) | `weighted_d8_no_2_8_1_k_poly` | `DegreeSensitivity/D8UnifiedClosure.lean` | `M4` |
+| Tab. 7.2 | Auto-generated finite catalog (**ZERO** `M1` two-block entries remain: all two-block candidates excluded at `M4` except $D=5,(2^1,1^{11})$ at hybrid `M4+M2`; $2{,}183$ three-block configs remain `M1`-screened; does NOT prove $\log_3 6$ globally optimal) | Auto-generated from `experiments/generate_paper_tables.py` | `paper-B/generated_landscape_table.tex` | `M1` / `M2` / `M4` |

@@ -752,4 +752,206 @@ theorem weighted_d8_no_2_8_1_k_poly :
       False := by
   sorry
 
+/-- **Universal Subcube Layer-`r` Möbius–Krawtchouk Identity (`d < r ≤ m`)**:
+For any Boolean function `g : {0,1}^m → {0,1}` represented by a real polynomial of total
+degree `≤ d` and any Hamming layer `d < r ≤ m`:
+`S_r(g) = ∑_{k=0}^d (-1)^{d-k} C(r - k - 1, d - k) C(m - k, r - k) S_k(g)`. -/
+theorem subcube_layer_r_mobius_identity :
+    ∀ {m d r : ℕ}, d < r → r ≤ m →
+    ∀ (g : BooleanFun m) (P : MvPolynomial (Fin m) ℝ),
+      (∀ mon ∈ P.support, (∑ i : Fin m, mon i) ≤ d) →
+      (∀ y : Fin m → Bool,
+        MvPolynomial.eval (fun i => if y i then (1 : ℝ) else 0) P = if g y then 1 else 0) →
+      ((Finset.univ.filter (fun y : Fin m → Bool =>
+          (Finset.univ.filter (fun i : Fin m => y i = true)).card = r ∧ g y = true)).card : ℤ) =
+        ∑ k ∈ Finset.range (d + 1),
+          (-1 : ℤ) ^ (d - k) * (Nat.choose (r - k - 1) (d - k) : ℤ) *
+            (Nat.choose (m - k) (r - k) : ℤ) *
+            ((Finset.univ.filter (fun y : Fin m → Bool =>
+              (Finset.univ.filter (fun i : Fin m => y i = true)).card = k ∧ g y = true)).card : ℤ) := by
+  sorry
+
+/-- **Universal Subcube Top-Evaluation Möbius–Layer Identity (`d < m`)**:
+For any Boolean function `g : {0,1}^m → {0,1}` represented by a real polynomial of total
+degree `≤ d` (`d < m`):
+`g(1^m) = ∑_{k=0}^d (-1)^{d-k} C(m - k - 1, d - k) S_k(g)`. -/
+theorem subcube_top_eval_mobius_layer_identity :
+    ∀ {m d : ℕ}, d < m →
+    ∀ (g : BooleanFun m) (P : MvPolynomial (Fin m) ℝ),
+      (∀ mon ∈ P.support, (∑ i : Fin m, mon i) ≤ d) →
+      (∀ y : Fin m → Bool,
+        MvPolynomial.eval (fun i => if y i then (1 : ℝ) else 0) P = if g y then 1 else 0) →
+      (if g (fun _ => true) then (1 : ℤ) else 0) =
+        ∑ k ∈ Finset.range (d + 1),
+          (-1 : ℤ) ^ (d - k) * (Nat.choose (m - k - 1) (d - k) : ℤ) *
+            ((Finset.univ.filter (fun y : Fin m → Bool =>
+              (Finset.univ.filter (fun i : Fin m => y i = true)).card = k ∧ g y = true)).card : ℤ) := by
+  sorry
+
+/-- **Self-Dual `(14, 5)` Subcube Congruence Rigidity**:
+For any normalized, origin-sensitive, pointwise self-dual Boolean function `f : {0,1}^14 → {0,1}`
+represented by a real polynomial of total degree `≤ 5`:
+- `(m = 14)` `3 ∣ (S_5(f) - 1)`
+- `(|J| = 8)` `3 ∣ (S_5(J) - (2 - e(J) - f(1_{J^c})))`
+- `(|J| = 11)` `3 ∣ (S_5(J) - (e(J) - f(1_{J^c})))`
+- `(|J| = 13)` `3 ∣ (S_4(J) + S_5(J))`, `14 ∣ S_7(J)`, `14 ∣ (S_8(J) - 6)`, `14 ∣ (S_9(J) - (1 + 6 * e(J)))`
+- `(|J| = 10)` `5 ∣ (S_5(J) - f(1_J))` and `5 ∣ S_6(J)`
+- `(|J| = 12)` `7 ∣ S_6(J)`, `7 ∣ S_7(J)`, `7 ∣ (S_8(J) - 5)`, `7 ∣ (S_9(J) - (3 - e(J)))`. -/
+theorem self_dual_deg5_dim14_subcube_congruences :
+    ∀ (f : BooleanFun 14) (P : MvPolynomial (Fin 14) ℝ),
+      (∀ mon ∈ P.support, (∑ i : Fin 14, mon i) ≤ 5) →
+      (∀ x : Fin 14 → Bool,
+        MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if f x then 1 else 0) →
+      f (fun _ => false) = false →
+      (∀ i : Fin 14, f (fun j => decide (j = i)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun j => !x j) = !(f x)) →
+      let supp : (Fin 14 → Bool) → Finset (Fin 14) := fun x => Finset.univ.filter (fun i => x i = true)
+      let scS : Finset (Fin 14) → ℕ → ℤ := fun J k =>
+        ((Finset.univ.filter (fun x : Fin 14 → Bool =>
+          supp x ⊆ J ∧ (supp x).card = k ∧ f x = true)).card : ℤ)
+      let scE : Finset (Fin 14) → ℤ := fun J =>
+        ((Finset.univ.filter (fun x : Fin 14 → Bool =>
+          supp x ⊆ J ∧ (supp x).card = 2 ∧ f x = false)).card : ℤ)
+      let indVal : Finset (Fin 14) → ℤ := fun S => if f (fun i => decide (i ∈ S)) then 1 else 0
+      ((3 : ℤ) ∣ (((Finset.univ.filter (fun x : Fin 14 → Bool =>
+          (supp x).card = 5 ∧ f x = true)).card : ℤ) - 1)) ∧
+      (∀ J : Finset (Fin 14), J.card = 8 →
+        (3 : ℤ) ∣ (scS J 5 - (2 - scE J - indVal Jᶜ))) ∧
+      (∀ J : Finset (Fin 14), J.card = 11 →
+        (3 : ℤ) ∣ (scS J 5 - (scE J - indVal Jᶜ))) ∧
+      (∀ J : Finset (Fin 14), J.card = 13 →
+        (3 : ℤ) ∣ (scS J 4 + scS J 5) ∧
+        (14 : ℤ) ∣ scS J 7 ∧
+        (14 : ℤ) ∣ (scS J 8 - 6) ∧
+        (14 : ℤ) ∣ (scS J 9 - (1 + 6 * scE J))) ∧
+      (∀ J : Finset (Fin 14), J.card = 10 →
+        (5 : ℤ) ∣ (scS J 5 - indVal J) ∧
+        (5 : ℤ) ∣ scS J 6) ∧
+      (∀ J : Finset (Fin 14), J.card = 12 →
+        (7 : ℤ) ∣ scS J 6 ∧
+        (7 : ℤ) ∣ scS J 7 ∧
+        (7 : ℤ) ∣ (scS J 8 - 5) ∧
+        (7 : ℤ) ∣ (scS J 9 - (3 - scE J))) := by
+  sorry
+
+/-- **Unconditional Pure-Integer `M4` No-Go for `D = 12, w = (3^5, 2^9)`**:
+No normalized, origin-sensitive Boolean function `F : {0,1}^{14} → {0,1}` admits a real
+multivariate polynomial representation of weighted degree `≤ 12` under weights `(3^5, 2^9)`.
+Upgrades the final `M1` two-block configuration in Paper B to end-to-end 3-kernel `M4`. -/
+theorem weighted_d12_no_3_5_2_9_poly :
+    ∀ (F : BooleanFun 14) (P : MvPolynomial (Fin 14) ℝ),
+      (∀ m ∈ P.support, (∑ i : Fin 14, (if i.val < 5 then 3 else 2) * m i) ≤ 12) →
+      (∀ x : Fin 14 → Bool,
+        MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if F x then 1 else 0) →
+      F (fun _ => false) = false →
+      (∀ i : Fin 14, F (fun j => decide (j = i)) = true) →
+      False := by
+  sorry
+
+/-- **Parametric Infinite-Family `M4` No-Go for `D = 12, w = (3^a, 2^b)` (`∀ a ≥ 5, b ≥ 9`)**:
+For all `a ≥ 5, b ≥ 9`, no normalized, origin-sensitive Boolean function `F : {0,1}^{a+b} → {0,1}`
+admits a real polynomial representation of weighted degree `≤ 12` under weights `(3^a, 2^b)`. -/
+theorem weighted_d12_no_3_a_2_b_poly :
+    ∀ (a b : ℕ), 5 ≤ a → 9 ≤ b →
+    ∀ (F : BooleanFun (a + b)) (P : MvPolynomial (Fin (a + b)) ℝ),
+      (∀ m ∈ P.support, (∑ i : Fin (a + b), (if i.val < a then 3 else 2) * m i) ≤ 12) →
+      (∀ x : Fin (a + b) → Bool,
+        MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if F x then 1 else 0) →
+      F (fun _ => false) = false →
+      (∀ i : Fin (a + b), F (fun j => decide (j = i)) = true) →
+      False := by
+  sorry
+
+/-- **Exhaustion-Free `R_{ij} = 2` No-`(+2)` Obstruction (`M4`)**:
+For any normalized, origin-sensitive, pointwise self-dual degree-`≤ 5` Boolean function
+`f : {0,1}^14 → {0,1}`, and any isolated pair `i ≠ j` with local pair slack `R_{ij} = 2`,
+there does NOT exist a 5-subset `T ⊇ {i, j}` with `z_T = +2`. -/
+theorem isolated_r2_pair_no_deg5_pos2_anomaly :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ k : Fin 14, f (fun m => decide (m = k)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun k => !x k) = !(f x)) →
+      let rawZ : Finset (Fin 14) → ℤ := fun T =>
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+      let rawCS : Finset (Fin 14) → ℤ := fun T =>
+        if T.card = 1 then (rawZ T - 1) * (rawZ T - 2)
+        else if T.card = 2 ∨ T.card = 3 then rawZ T * (rawZ T + 1)
+        else if T.card = 4 ∨ T.card = 5 then rawZ T * (rawZ T - 1)
+        else 0
+      let rawPS : Fin 14 → Fin 14 → ℤ := fun u v =>
+        ∑ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ u ∈ T ∧ v ∈ T), rawCS T
+      let rawDefDeg : Fin 14 → ℤ := fun u =>
+        ∑ m ∈ Finset.univ.erase u, if f (fun r => decide (r = u ∨ r = m)) = false then (1 : ℤ) else 0
+      ∀ i j : Fin 14, i ≠ j →
+        rawDefDeg i = 0 → rawDefDeg j = 0 →
+        rawPS i j = 2 →
+        ¬ ∃ T : Finset (Fin 14), T.card = 5 ∧ i ∈ T ∧ j ∈ T ∧ rawZ T = 2 := by
+  sorry
+
+/-- **Sharpened Branch B (`S_2 = 90`) Anomaly-Count Theorem (`M4`)**:
+In Branch B of `S_2(f) = 90` (no intersecting isolated clean pairs):
+- Unconditionally: `p + q + n_3 + n_1 = 8`, `5 * p + 7 * n_3 + 10 * n_1 ≤ 20`, and
+  `n_1 = 0 ∧ n_3 = 1 → p ≤ 1 ∧ 6 ≤ q`.
+- Conditionally under explicit Full Anomaly Coverage (`∀ v : Fin 14, ∃ T ∈ anom, v ∈ T`):
+  `p + n_3 ≤ 2 ∧ 6 ≤ q ∧ 114 ≤ |C_5^odd|`. -/
+theorem s2_eq_90_branchB_anomaly_count_bounds :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ k : Fin 14, f (fun m => decide (m = k)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun k => !x k) = !(f x)) →
+      (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 2 ∧ f x = true)).card = 90 →
+      let rawZ : Finset (Fin 14) → ℤ := fun T =>
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+      let rawCS : Finset (Fin 14) → ℤ := fun T =>
+        if T.card = 1 then (rawZ T - 1) * (rawZ T - 2)
+        else if T.card = 2 ∨ T.card = 3 then rawZ T * (rawZ T + 1)
+        else if T.card = 4 ∨ T.card = 5 then rawZ T * (rawZ T - 1)
+        else 0
+      let rawPS : Fin 14 → Fin 14 → ℤ := fun u v =>
+        ∑ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ u ∈ T ∧ v ∈ T), rawCS T
+      let rawDefDeg : Fin 14 → ℤ := fun u =>
+        ∑ m ∈ Finset.univ.erase u, if f (fun r => decide (r = u ∨ r = m)) = false then (1 : ℤ) else 0
+      (¬ ∃ i j k : Fin 14, i ≠ j ∧ i ≠ k ∧ j ≠ k ∧
+          rawDefDeg i = 0 ∧ rawDefDeg j = 0 ∧ rawDefDeg k = 0 ∧
+          rawPS i j = 0 ∧ rawPS i k = 0) →
+      let anom : Finset (Finset (Fin 14)) :=
+        ((Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5)).filter (fun T => rawCS T ≠ 0)
+      let p := (anom.filter (fun T => T.card = 5 ∧ rawZ T = 2)).card
+      let q := (anom.filter (fun T => T.card = 5 ∧ rawZ T = -1)).card
+      let n3 := (anom.filter (fun T => T.card = 3)).card
+      let n1 := (anom.filter (fun T => T.card = 1)).card
+      let c5odd := ((Finset.powersetCard 5 (Finset.univ : Finset (Fin 14))).filter (fun T => Odd (rawZ T))).card
+      (p + q + n3 + n1 = 8 ∧
+       5 * p + 7 * n3 + 10 * n1 ≤ 20 ∧
+       (n1 = 0 → n3 = 1 → p ≤ 1 ∧ 6 ≤ q)) ∧
+      ((∀ v : Fin 14, ∃ T ∈ anom, v ∈ T) →
+        p + n3 ≤ 2 ∧ 6 ≤ q ∧ 114 ≤ c5odd) := by
+  sorry
+
+/-- **Unconditional `S_2 = 91` (`N_0 = 0`) `(+2)`-Anomaly Cap (`p ≤ 9`, `M4`)**:
+For any normalized, origin-sensitive, pointwise self-dual degree-`≤ 5` Boolean function
+`f : {0,1}^14 → {0,1}` with `S_2(f) = 91` and no clean pair (`∀ i ≠ j, R_{ij} ≠ 0`),
+at most `9` degree-5 Fourier coefficients satisfy `z_T = +2`. -/
+theorem s2_eq_91_no_clean_pair_pos2_le_nine :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ k : Fin 14, f (fun m => decide (m = k)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun k => !x k) = !(f x)) →
+      (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 2 ∧ f x = true)).card = 91 →
+      let rawZ : Finset (Fin 14) → ℤ := fun T =>
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+      let rawCS : Finset (Fin 14) → ℤ := fun T =>
+        if T.card = 1 then (rawZ T - 1) * (rawZ T - 2)
+        else if T.card = 2 ∨ T.card = 3 then rawZ T * (rawZ T + 1)
+        else if T.card = 4 ∨ T.card = 5 then rawZ T * (rawZ T - 1)
+        else 0
+      let rawPS : Fin 14 → Fin 14 → ℤ := fun u v =>
+        ∑ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ u ∈ T ∧ v ∈ T), rawCS T
+      (∀ i j : Fin 14, i ≠ j → rawPS i j ≠ 0) →
+      (((Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5)).filter
+        (fun T => T.card = 5 ∧ rawZ T = 2)).card ≤ 9 := by
+  sorry
+
 end DegreeSensitivity

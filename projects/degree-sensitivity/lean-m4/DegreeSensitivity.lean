@@ -16,5 +16,8 @@ public import DegreeSensitivity.WeightedD12FarkasNoGo
 public import DegreeSensitivity.MultiPairCleanRigidity
 public import DegreeSensitivity.SupportExtensionAndD8Reduction
 public import DegreeSensitivity.D8UnifiedClosure
+public import DegreeSensitivity.SubcubeCongruenceRigidity
+public import DegreeSensitivity.WeightedD12No3x5_2x9
+public import DegreeSensitivity.TrackAPos2ObstructionAndBounds
 
 @[expose] public section
