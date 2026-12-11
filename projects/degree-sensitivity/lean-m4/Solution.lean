@@ -355,4 +355,52 @@ theorem nae_triple_replication_spectral_rigidity :
       (s2 = 91 → R_delta ≤ 6 ∧ E_delta ≤ 34) :=
   nae_triple_replication_spectral_rigidity_raw
 
+theorem weighted_evenization_general :
+    ∀ {n_h n_l D : ℕ} (w_h : Fin n_h → ℕ),
+      Even D → (∀ i : Fin n_h, Odd (w_h i)) →
+      ∀ (F : (Fin n_h → Bool) → (Fin n_l → Bool) → Bool)
+        (P : MvPolynomial (Fin n_h ⊕ Fin n_l) ℝ),
+      (∀ m ∈ P.support,
+        (∑ i : Fin n_h, w_h i * m (Sum.inl i)) + (∑ j : Fin n_l, m (Sum.inr j)) ≤ D) →
+      (∀ (x : Fin n_h → Bool) (y : Fin n_l → Bool),
+        MvPolynomial.eval (Sum.elim (fun i => if x i then (1 : ℝ) else 0) (fun j => if y j then (1 : ℝ) else 0)) P =
+          if F x y then 1 else 0) →
+      F (fun _ => false) (fun _ => false) = false →
+      (∀ i : Fin n_h, F (fun a => decide (a = i)) (fun _ => false) = true) →
+      (∀ j : Fin n_l, F (fun _ => false) (fun b => decide (b = j)) = true) →
+      ∀ k : Fin n_l, F (fun _ => true) (fun b => decide (b ≠ k)) = true →
+      let Ftilde : (Fin n_h → Bool) → (Fin n_l → Bool) → Bool :=
+        fun x y => if y k then F (fun a => !x a) (fun b => !y b) else F x y
+      Ftilde (fun _ => false) (fun _ => false) = false ∧
+      (∀ i : Fin n_h, Ftilde (fun a => decide (a = i)) (fun _ => false) = true) ∧
+      (∀ j : Fin n_l, Ftilde (fun _ => false) (fun b => decide (b = j)) = true) ∧
+      (∀ x y, Ftilde (fun a => !x a) (fun b => !y b) = Ftilde x y) ∧
+      ∃ Ptilde : MvPolynomial (Fin n_h ⊕ Fin n_l) ℝ,
+        (∀ m ∈ Ptilde.support,
+          (∑ i : Fin n_h, w_h i * m (Sum.inl i)) + (∑ j : Fin n_l, m (Sum.inr j)) ≤ D) ∧
+        ∀ x y,
+          MvPolynomial.eval (Sum.elim (fun i => if x i then (1 : ℝ) else 0) (fun j => if y j then (1 : ℝ) else 0)) Ptilde =
+            if Ftilde x y then 1 else 0 :=
+  weighted_evenization_general_raw
+
+theorem weighted_d6_no_3_1_13_poly :
+    ∀ (F : BooleanFun 14) (P : MvPolynomial (Fin 14) ℝ),
+      (∀ m ∈ P.support, (∑ i : Fin 14, (if i.val = 0 then 3 else 1) * m i) ≤ 6) →
+      (∀ x : Fin 14 → Bool,
+        MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if F x then 1 else 0) →
+      F (fun _ => false) = false →
+      (∀ i : Fin 14, F (fun j => decide (j = i)) = true) →
+      False :=
+  weighted_d6_no_3_1_13_poly_raw
+
+theorem weighted_d12_no_3_6_2_7_poly :
+    ∀ (F : BooleanFun 13) (P : MvPolynomial (Fin 13) ℝ),
+      (∀ m ∈ P.support, (∑ i : Fin 13, (if i.val < 6 then 3 else 2) * m i) ≤ 12) →
+      (∀ x : Fin 13 → Bool,
+        MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if F x then 1 else 0) →
+      F (fun _ => false) = false →
+      (∀ i : Fin 13, F (fun j => decide (j = i)) = true) →
+      False :=
+  weighted_d12_no_3_6_2_7_poly_raw
+
 end DegreeSensitivity

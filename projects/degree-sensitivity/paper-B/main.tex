@@ -33,7 +33,7 @@
 \maketitle
 
 \begin{abstract}
-Heterogeneous (non-uniformly weighted) Boolean function composition provides a mechanism for amplifying the separation between sensitivity $s(f)$ (or block sensitivity $\bs(f)$) and real multilinear polynomial degree $\deg(f)$ beyond Kushilevitz's thirty-year-old exponent $\alpha_0 = \log_3 6 \approx 1.63093$, even without improving any fixed low-degree sensitivity record. We first establish a general arbitrary-ratio budget-tree recursive separation theorem: any normalized, origin-sensitive outer Boolean function $F : \{0,1\}^m \to \{0,1\}$ ($m \ge 2$) of weighted degree at most $D$ under positive real weights $(w_1, \dots, w_m)$ generates a sequence of Boolean functions with $s(G_B) = \Omega(B^\alpha)$, where $\alpha > 0$ is the unique root of $\sum_{i=1}^m (w_i / D)^\alpha = 1$. Next, we introduce the \emph{Weighted Fourier Granularity Lemma}: for integer weights $w = (w_1, \dots, w_m)$ and weighted degree bound $D$, the scaled Walsh--Fourier coefficients $z_T = 2^{D-1}\widehat{h}(T) \in \Z$ satisfy the non-uniform divisibility $2^{\sum_{i \in T}(w_i - 1)} \mid z_T$, strictly strengthening uniform $2^d$-granularity. Applying this framework together with slice-coupling and exact bi-graded Krawtchouk--Farkas duality, we prove unconditional, pure-integer No-Go theorems ruling out the leading breakthrough candidates $D = 8, w = (2^9, 1^k)$ (exceeding $\alpha_0$ for $k \ge 2$) and $D = 12, w = (3^9, 1^k)$ (exceeding $\alpha_0$ for $k \ge 4$) for all $k \ge 1$, and $D = 6, w = (2^3, 1^{10})$ ($\alpha^* \approx 1.656627$, via $1024 \ge 1102$), alongside an exact rational Farkas exclusion of $D = 12, w = (3^6, 2^7)$. Finally, by coupling weighted composition to uniform degree-$5$ rigidity via $\mathrm{NAE}_3$-lifting, we prove a \emph{General Weighted Self-Dualization Theorem} and a \emph{Triple-Replication Spectral Rigidity Theorem} in Lean~4, and combine them with $74$ \texttt{VeriPB~3.0.2} proofs and an exact integer High-Walsh Farkas certificate ($4068 > 2540$) to eliminate $D = 5, w = (2^1, 1^{11})$ ($\alpha^* \approx 1.645410$). All core algebraic, recurrence, lifting, and No-Go theorems are formally verified in Lean~4 across three independent kernels, reducing the live two-block weighted frontier to three remaining open candidates.
+Heterogeneous (non-uniformly weighted) Boolean function composition provides a mechanism for amplifying the separation between sensitivity $s(f)$ (or block sensitivity $\bs(f)$) and real multilinear polynomial degree $\deg(f)$ beyond Kushilevitz's thirty-year-old exponent $\alpha_0 = \log_3 6 \approx 1.63093$, even without improving any fixed low-degree sensitivity record. We first establish a general arbitrary-ratio budget-tree recursive separation theorem: any normalized, origin-sensitive outer Boolean function $F : \{0,1\}^m \to \{0,1\}$ ($m \ge 2$) of weighted degree at most $D$ under positive real weights $(w_1, \dots, w_m)$ generates a sequence of Boolean functions with $s(G_B) = \Omega(B^\alpha)$, where $\alpha > 0$ is the unique root of $\sum_{i=1}^m (w_i / D)^\alpha = 1$. Next, we introduce the \emph{Weighted Fourier Granularity Lemma}: for integer weights $w = (w_1, \dots, w_m)$ and weighted degree bound $D$, the scaled Walsh--Fourier coefficients $z_T = 2^{D-1}\widehat{h}(T) \in \Z$ satisfy the non-uniform divisibility $2^{\sum_{i \in T}(w_i - 1)} \mid z_T$, strictly strengthening uniform $2^d$-granularity. Applying this framework together with slice-coupling and exact bi-graded Krawtchouk--Farkas duality, we prove unconditional, pure-integer No-Go theorems---all end-to-end formalized in Lean~4 across three independent kernels---ruling out $D = 8, w = (2^9, 1^k)$ (exceeding $\alpha_0$ for $k \ge 2$), $D = 12, w = (3^9, 1^k)$ (exceeding $\alpha_0$ for $k \ge 4$), $D = 6, w = (2^3, 1^{10})$ ($\alpha^* \approx 1.656627$, via $1024 \ge 1102$), and $D = 12, w = (3^6, 2^7)$ (via two cleared integer bi-graded Farkas duals). We further establish two complementary parity-folding reductions in Lean~4: a \emph{General Weighted Self-Dualization Theorem} (odd $D$, even heavy weights) and a \emph{General Weighted Evenization Theorem} (even $D$, odd heavy weights). Combining Weighted Evenization with two cleared integer Krawtchouk--Farkas duals and a complement-graph triangle bound ($\tau(\overline{G}) \ge 13$) yields a completely human-readable, end-to-end 3-kernel Lean~4 exclusion of $D = 6, w = (3^1, 1^{13})$ ($\alpha^* \approx 1.646320$, via $64 \le E_\Delta < 64$). Coupling Weighted Self-Dualization to uniform degree-$5$ rigidity via $\mathrm{NAE}_3$-lifting yields a Lean~4 \emph{Triple-Replication Spectral Rigidity Theorem} and, together with $74$ \texttt{VeriPB~3.0.2} proofs and an exact integer High-Walsh Farkas certificate ($4068 > 2540$), eliminates $D = 5, w = (2^1, 1^{11})$ ($\alpha^* \approx 1.645410$). These results collapse the live two-block weighted frontier to a single master remaining configuration $D = 8, w = (2^8, 1^5)$ (and its dominated extension $(2^8, 1^6)$).
 \end{abstract}
 
 \section{Introduction}
@@ -55,7 +55,8 @@ In a concurrent working paper, Eriksson~\cite{eriksson2026granular} formalized a
 \begin{enumerate}[leftmargin=1.5em]
   \item \textbf{Arbitrary-Ratio Self-Recursive Composition (Section~\ref{sec:recursive}):} We prove the abstract recurrence inequality in Lean~4 (Theorem~\ref{thm:budget-tree}, \texttt{M4}) and deduce its Boolean budget-tree specialization (Corollary~\ref{cor:boolean-budget}): \emph{any} weighted outer function $F$ ($m \ge 2$) with $\sum_{i=1}^m (w_i / D)^\alpha = 1$ yields $s_0(G_B) = \Omega(B^\alpha)$ for arbitrary positive ratios $r_i = w_i / D \in (0, 1)$, without requiring $r_i$ to be powers of a common base or first breaking any fixed low-degree sensitivity bound $B_d$.
   \item \textbf{Non-Uniform Weighted Fourier Granularity (Sections~\ref{sec:nogo-d8}--\ref{sec:granular}):} When variables carry integer weights $w_i \ge 1$, the Walsh--Fourier spectrum acquires strictly stronger, coordinate-dependent divisibility $2^{\sum_{i \in T}(w_i - 1)} \mid 2^{D-1}\widehat{h}(T)$ (Lemma~\ref{lem:weighted-granularity}). Coupling this non-uniform granularity to bi-graded Krawtchouk--Farkas duality yields short, pure-integer unconditional refutations of high-exponent heterogeneous candidates ($D = 8, w = (2^9, 1^k)$ and $D = 6, w = (2^3, 1^{10})$), formally verified across three Lean~4 kernels.
-  \item \textbf{$\mathrm{NAE}_3$-Lifting, Weighted Self-Dualization, and Exclusion of $D = 5, w = (2^1, 1^{11})$ (Section~\ref{sec:nae-d5}):} Embedding a weighted $(2, 1^{11})$ outer function into a uniform $(14, 5)$ Boolean function via $\mathrm{NAE}_3$ bridges heterogeneous composition directly to our companion paper's uniform degree-$5$ antipodal spectral rigidity. We formalize a \emph{General Weighted Self-Dualization Theorem} (Theorem~\ref{thm:weighted-selfdual}, \texttt{M4}) and \emph{Triple-Replication Spectral Rigidity} (Theorem~\ref{thm:nae-triple}, \texttt{M4}) in Lean~4, collapsing the seven coupled layer profiles to two and enabling a complete hybrid (\texttt{M4}+\texttt{M2}) refutation of $D = 5, w = (2^1, 1^{11})$ via $74$ \texttt{VeriPB~3.0.2} certificates and one exact integer High-Walsh Farkas certificate.
+  \item \textbf{$\mathrm{NAE}_3$-Lifting, Weighted Self-Dualization, and Exclusion of $D = 5, w = (2^1, 1^{11})$ (Section~\ref{sec:nae-d5}):} Embedding a weighted $(2, 1^{11})$ outer function into a uniform $(14, 5)$ Boolean function via $\mathrm{NAE}_3$ bridges heterogeneous composition directly to our companion paper's uniform degree-$5$ antipodal spectral rigidity. We formalize a \emph{General Weighted Self-Dualization Theorem} (Theorem~\ref{thm:weighted-selfdual}, \texttt{M4}) and \emph{Triple-Replication Spectral Rigidity} (Theorem~\ref{thm:nae-triple}, \texttt{M4}) in Lean~4, collapsing the seven coupled layer profiles to two and enabling a complete hybrid (\texttt{M4}+\texttt{M2}) refutation of $D = 5, w = (2^1, 1^{11})$ via $74$ \texttt{VeriPB~3.0.2} certificates and one exact integer High-Walsh Farkas certificate (with full reproducibility data in Appendix~\ref{app:d5-repro}).
+  \item \textbf{General Weighted Evenization and End-to-End Exclusion of $D = 6, w = (3^1, 1^{13})$ (Section~\ref{sec:even-d6}):} Complementing Weighted Self-Dualization (odd $D$, even heavy weights), we prove and formalize a \emph{General Weighted Evenization Theorem} (Theorem~\ref{thm:weighted-evenization}, \texttt{M4}) for even $D$ and odd heavy weights. Applying it to $D = 6, w = (3^1, 1^{13})$ alongside two cleared integer Krawtchouk--Farkas duals and a complement-graph triangle lower bound ($\tau(\overline{G}) \ge 13$) yields a completely solver-free, end-to-end 3-kernel Lean~4 exclusion (Theorem~\ref{thm:nogo-3-1-13}, \texttt{M4}), alongside a 3-kernel Lean~4 upgrade of $D = 12, w = (3^6, 2^7)$ (Theorem~\ref{thm:farkas-3-6-2-7}, \texttt{M4}).
 \end{enumerate}
 
 \section{General Arbitrary-Ratio Budget-Tree Recursive Separation}\label{sec:recursive}
@@ -250,7 +251,11 @@ Let $F : \{0,1\} \times \{0,1\}^{11} \to \{0,1\}$ be normalized, origin-sensitiv
 \end{theorem}
 
 \begin{proof}[Proof sketch (formally verified in Lean~4, \texttt{M4})]
-The exact Walsh expansion $1 - 2g(x_1, x_2, x_3) = -\tfrac{1}{2} + \tfrac{1}{2}(\chi_{\{1,2\}} + \chi_{\{1,3\}} + \chi_{\{2,3\}})$ yields $h_f(x_1, x_2, x_3, y) = \tfrac{1}{2}(h_{F_0} + h_{F_1}) + \tfrac{1}{2}\Delta(y) - \tfrac{1}{2}\Delta(y)(\chi_{\{1,2\}} + \chi_{\{1,3\}} + \chi_{\{2,3\}})$ (using $h_{F_0} - h_{F_1} = 2\Delta$). Extracting Walsh coefficients immediately gives $z_{\{0\}} = z_{\{1\}} = z_{\{2\}} = 0$ (each contributing $(0-1)(0-2)=2$ to $R(f)$) and triple replication of every $u_T$ on $\{a,b\}\cup(T+3)$ ($|T| \in \{1, 3\}$), contributing $3 R_\Delta$ to $R(f)$. Combining with the companion identity $12e + R(f) = 28$ for self-dual $(14,5)$ functions gives $12e + 6 + 3R_\Delta \le 28$, i.e.\ $12e + 3R_\Delta \le 22$, which forces $e \le 1$, $R_\Delta \le 2$ for $e = 1$, and $R_\Delta \le 6$ for $e = 0$ (as $R_\Delta$ is even). Evaluating $\Delta(0)=1$ and $\sum_i \Delta(e_i)=0$ yields $\sum_{|T|=1} u_T = -10$ and $\sum_{|T|=3} u_T = 18$, hence $E_\Delta = R_\Delta - \sum_{|T|=1} u_T + \sum_{|T|=3} u_T = 28 + R_\Delta$.
+Since $h_f = \tfrac{1}{2}(h_{F_0} + h_{F_1}) + \tfrac{1}{2}(h_{F_0} - h_{F_1})(1 - 2g)$ and $h_{F_0} - h_{F_1} = 2\Delta$, the exact Walsh expansion $1 - 2g(x_1, x_2, x_3) = -\tfrac{1}{2} + \tfrac{1}{2}(\chi_{\{1,2\}} + \chi_{\{1,3\}} + \chi_{\{2,3\}})$ yields
+\[
+  h_f(x_1, x_2, x_3, y) = \tfrac{1}{2}\bigl(h_{F_0}(y) + h_{F_1}(y)\bigr) - \tfrac{1}{2}\Delta(y) + \tfrac{1}{2}\Delta(y)\bigl(\chi_{\{1,2\}} + \chi_{\{1,3\}} + \chi_{\{2,3\}}\bigr).
+\]
+Extracting Walsh coefficients immediately gives $z_{\{0\}} = z_{\{1\}} = z_{\{2\}} = 0$ (each contributing $(0-1)(0-2)=2$ to $R(f)$) and exact positive triple replication $z_{\{a,b\}\cup(T+3)} = 16 \cdot \tfrac{1}{2}\widehat{\Delta}(T) = u_T$ on all three pairs $\{a,b\} \subset \{0,1,2\}$ ($|T| \in \{1, 3\}$), contributing $3 R_\Delta$ to $R(f)$. Combining with the companion identity $12e + R(f) = 28$ for self-dual $(14,5)$ functions gives $12e + 6 + 3R_\Delta \le 28$, i.e.\ $12e + 3R_\Delta \le 22$, which forces $e \le 1$, $R_\Delta \le 2$ for $e = 1$, and $R_\Delta \le 6$ for $e = 0$ (as $R_\Delta$ is even). Evaluating $\Delta(0)=1$ and $\sum_i \Delta(e_i)=0$ yields $\sum_{|T|=1} u_T = -10$ and $\sum_{|T|=3} u_T = 18$, hence $E_\Delta = R_\Delta - \sum_{|T|=1} u_T + \sum_{|T|=3} u_T = 28 + R_\Delta$.
 \end{proof}
 
 \begin{theorem}[Complete Hybrid Exclusion of $D = 5, w = (2^1, 1^{11})$]\label{thm:d5-hybrid}
@@ -271,27 +276,121 @@ By Theorems~\ref{thm:weighted-selfdual} and~\ref{thm:nae-triple} (both 3-kernel 
 \emph{Epistemic boundary:} The three reduction theorems (Theorems~\ref{thm:weighted-selfdual}--\ref{thm:nae-triple} and \texttt{nae\_lifting\_\allowbreak forced\_endpoints}) are 3-kernel Lean~4 verified (\texttt{M4}); the $74$ \texttt{VeriPB} proofs and the integer High-Walsh Farkas certificate are exact independently verifiable certificates (\texttt{M2}), while formalizing the OPB semantic bridge and the Farkas lift check inside Lean~4 remains future work.
 \end{proof}
 
-\section{Exact Rational Farkas Exclusions and Remaining Open Candidates}\label{sec:landscape}
+\section{General Weighted Evenization and End-to-End Exclusion of $D = 6, w = (3^1, 1^{13})$}\label{sec:even-d6}
+
+Complementing Theorem~\ref{thm:weighted-selfdual} (odd $D$, even heavy weights), the opposite parity regime---even weighted degree $D$ and odd heavy weights---admits a lossless \emph{global complement-evenization} folding.
+
+\begin{theorem}[General Weighted Evenization]\label{thm:weighted-evenization}
+Let $D \ge 2$ be even, let $H$ be a finite set of coordinates carrying positive \emph{odd} integer weights $w_h \in 2\Z_{\ge 0} + 1$, and let $L = \{1, \dots, n\}$ carry unit weights $w_\ell = 1$. Suppose $F : \{0,1\}^{|H|} \times \{0,1\}^n \to \{0,1\}$ is normalized, origin-sensitive, and has weighted degree at most $D$. If there exists $k \in [n]$ with $F(\1^H, \1^n - e_k) = 1$, then
+\[
+  \widetilde{F}(u, y) := \begin{cases}
+    F(u, y) & \text{if } y_k = 0,\\
+    F(\1^H - u, \1^n - y) & \text{if } y_k = 1
+  \end{cases}
+\]
+is normalized, origin-sensitive, has weighted degree at most $D$, and is globally complement-even: $\widetilde{F}(\1^H - u, \1^n - y) = \widetilde{F}(u, y)$ for all $(u, y)$.
+\end{theorem}
+
+\begin{proof}
+Global complement-evenness and normalization/origin sensitivity follow immediately (in particular $\widetilde{F}(0^H, e_k) = F(\1^H, \1^n - e_k) = 1$). Decompose $H_F := 1 - 2F = H_{\mathrm{even}} + H_{\mathrm{odd}}$ according to the parity of total monomial degree $|T|$ in the Walsh--Fourier expansion; then $1 - 2\widetilde{F} = H_{\mathrm{even}} + \chi_{\{k\}} H_{\mathrm{odd}}$. Because every weight $w_i$ (both heavy and light) is odd, the weighted degree $w(T) = \sum_{i \in T} w_i$ has the same parity as $|T|$. Since $D$ is even and $\deg_w(F) \le D$, every monomial in $H_{\mathrm{odd}}$ has odd weighted degree and therefore $\deg_w(H_{\mathrm{odd}}) \le D - 1$. Multiplying by the unit-weight character $\chi_{\{k\}}$ increases weighted degree by at most $1$, whence $\deg_w(\widetilde{F}) \le D$.
+\end{proof}
+
+Applying Theorem~\ref{thm:weighted-evenization} together with two cleared pure-integer bi-graded Krawtchouk--Farkas duals and an elementary complement-graph triangle count eliminates the $D = 6, w = (3^1, 1^{13})$ candidate ($\alpha^* \approx 1.646320$) completely without any PB/SAT enumeration.
+
+\begin{theorem}[Unconditional End-to-End Exclusion of $D = 6, w = (3^1, 1^{13})$]\label{thm:nogo-3-1-13}
+No normalized, origin-sensitive Boolean function $F : \{0,1\}^{14} \to \{0,1\}$ admits a real polynomial representation of weighted degree at most $6$ under weights $w = (3, 1^{13})$.
+\end{theorem}
+
+\begin{proof}
+Write $F(b, y)$ with $b \in \{0,1\}$ (weight $3$) and $y \in \{0,1\}^{13}$ (weight $1$), slices $F_b(y) := F(b, y)$, ternary cubic difference $\Delta(y) := F_1(y) - F_0(y) \in \{-1, 0, 1\}$ ($\deg(\Delta) \le 3$), and un-averaged signed layer sums $L(b, \ell) := \sum_{|y|=\ell} (1 - 2F_b(y)) \in [-\binom{13}{\ell}, \binom{13}{\ell}]$. Normalization and origin sensitivity fix $L(0, 0) = 1$, $L(1, 0) = -1$, and $L(0, 1) = -13$.
+
+\emph{Step 1 (Dual~\#1 forces an evenization coordinate):} Because $h(b, y) = 1 - 2F(b, y)$ is supported on Walsh blocks $(a, b_\ell)$ with $3a + b_\ell \le 6$ ($11$ blocks), the cleared $12$-term integer weight vector $W^{(1)}$ with nonzero entries
+\begin{align*}
+  W^{(1)}(0, \cdot):&\; (0,-7392),\,(1,1232),\,(2,-105),\,(6,-1),\,(10,7),\,(13,-720),\\
+  W^{(1)}(1, \cdot):&\; (0,5775),\,(1,-720),\,(4,7),\,(8,-1),\,(12,-105),\,(13,1232)
+\end{align*}
+satisfies exact bi-graded Krawtchouk orthogonality $\sum_{b,\ell} W^{(1)}(b, \ell) L(b, \ell) = 0$ on all $11$ allowed blocks (verified by \texttt{decide} in \texttt{WeightedEvenizationAndD6NoGo.lean}). Bounding all free layers by $|L(b,\ell)| \le \binom{13}{\ell}$ forces $105 L(1, 12) \le 329$, hence $L(1, 12) \le 3$ (equivalently $\sum_{j=1}^{13} F_1(\1 - e_j) \ge 5$). In particular, there exists $k \in [13]$ with $F_1(\1 - e_k) = 1$.
+
+\emph{Step 2 (Weighted Evenization and Dual~\#2 force $F_1(e_j) = 1$):} Applying Theorem~\ref{thm:weighted-evenization} at coordinate $k$ reduces without loss of generality to a globally complement-even function $F(1 - b, \1 - y) = F(b, y)$, for which only the $6$ even-parity blocks ($3a + b_\ell \le 6$, $a + b_\ell$ even) survive. The $7$-term cleared integer dual $W^{(2)}$ with nonzero entries
+\[
+  W^{(2)}(0,\cdot):\;(0,-5544),\,(1,1050),\,(2,-105),\,(5,-1),\,(10,21),\qquad
+  W^{(2)}(1,\cdot):\;(0,4725),\,(1,-720)
+\]
+is exactly orthogonal to all $6$ surviving blocks, forcing $720 L(1, 1) \le -8436$, i.e.\ $L(1, 1) \le -12$. Since $L(1, 1) = 13 - 2\sum_j F_1(e_j)$ is odd, $L(1, 1) = -13$ and therefore $F_1(e_j) = 1$ for all $j \in [13]$.
+
+\emph{Step 3 (Cubic moments and pair degrees):} Complement-evenness of $F$ makes $\Delta(\1 - y) = -\Delta(y)$ antisymmetric, with $\Delta(0) = 1$ and $\Delta(e_j) = 0$ for all $j \in [13]$. Because $\deg(\Delta) \le 3$, the scaled integer Walsh coefficients $u_T := 8\widehat{\Delta}(T) \in \Z$ are supported solely on $|T| \in \{1, 3\}$. Evaluating $8\Delta(0) = 8$ and $\sum_{j=1}^{13} (8\Delta(0) - 8\Delta(e_j)) = 104$ gives $U_1 + U_3 = 8$ and $U_1 + 3U_3 = 52$ (where $U_r := \sum_{|T|=r} u_T$), whence $U_1 = -14$ and $U_3 = 22$. Define the nonnegative even integer slacks $R_1 := \sum_{|T|=1} u_T(u_T+1)$ and $R_3 := \sum_{|T|=3} u_T(u_T-1)$. Since $\sum_{|T|=1} u_T = -14 < -13$, at least one $u_{\{i\}} \le -2$, so $R_1 \ge 2$.
+
+For each unordered pair $e = \{i, j\} \in \binom{[13]}{2}$, the second-order discrete difference identity
+\[
+  8\bigl(\Delta(0) - \Delta(e_i) - \Delta(e_j) + \Delta(e_i + e_j)\bigr) = 4 \sum_{\substack{|T|=3 \\ e \subseteq T}} u_T
+\]
+gives $d(e) := \sum_{e \subseteq T, |T|=3} u_T = 2(1 + \Delta(e_i + e_j)) \in \{0, 2, 4\}$. Summing over all $78$ pairs yields $\sum_e d(e) = 3 U_3 = 66$. Hence at most $33$ pairs have $d(e) \ge 2$, and the zero-degree complement graph $\overline{G} = ([13], E_{\overline{G}})$ where $E_{\overline{G}} := \{e : d(e) = 0\}$ has $m := |E_{\overline{G}}| \ge 78 - 33 = 45$ edges.
+
+\emph{Step 4 (Complement-graph triangles and Parseval contradiction):} Let $\tau(\overline{G})$ be the number of triangles in $\overline{G}$. For every edge $uw \in E_{\overline{G}}$, the number of common neighbors is at least $\deg_{\overline{G}}(u) + \deg_{\overline{G}}(w) - 13$; summing over all $m$ edges and applying Cauchy--Schwarz gives
+\[
+  3\tau(\overline{G}) \ge \sum_{v \in [13]} \deg_{\overline{G}}(v)^2 - 13m \ge \frac{(2m)^2}{13} - 13m
+  \implies 39\tau(\overline{G}) \ge 4m^2 - 169m.
+\]
+For $m \ge 45$, $4m^2 - 169m \ge 4(45)^2 - 169(45) = 495$, so $\tau(\overline{G}) \ge \lceil 495 / 39 \rceil = 13$.
+
+Finally, for any triangle $T = \{i, j, k\}$ in $\overline{G}$, all three pairs satisfy $d(e) = 0$ and thus $\Delta(e_i + e_j) = \Delta(e_i + e_k) = \Delta(e_j + e_k) = -1$. The third-order discrete difference on $T$ yields
+\[
+  u_T = \Delta(0) - \Delta(e_i) - \Delta(e_j) - \Delta(e_k) + \Delta(e_i+e_j) + \Delta(e_i+e_k) + \Delta(e_j+e_k) - \Delta(e_i+e_j+e_k)
+  = -2 - \Delta(e_i+e_j+e_k) \le -1.
+\]
+Therefore every triangle $T$ in $\overline{G}$ contributes $u_T(u_T - 1) \ge 2$ to $R_3$, giving $R_3 \ge 2\tau(\overline{G}) \ge 26$. Consequently the total integer spectral energy satisfies
+\[
+  E_\Delta := \sum_{|T| \in \{1, 3\}} u_T^2 = -U_1 + U_3 + R_1 + R_3 = 36 + R_1 + R_3 \ge 36 + 2 + 26 = 64.
+\]
+On the other hand, Parseval's identity gives $\sum_{y \in \{0,1\}^{13}} \Delta(y)^2 = 128 E_\Delta$, whereas $\Delta(y)^2 \le 1$ everywhere and $\Delta(e_0) = 0$ force $\sum_y \Delta(y)^2 \le 2^{13} - 1 = 8191 < 128 \cdot 64 = 8192$, contradiction!
+\end{proof}
+
+\section{Formalized Bi-Graded Exclusion of $D = 12, w = (3^6, 2^7)$ and Master Open Frontier}\label{sec:landscape}
 
 Beyond our three-kernel Lean~4 theorems, we maintain a strict epistemic boundary separating exact rational/integer/PB certificates (\texttt{M2}), integer-symmetrization MILP checks, and floating-point LP screening (\texttt{M1}).
 
-\begin{proposition}[Exact Rational Bi-Graded Farkas Exclusion of $D = 12, w = (3^6, 2^7)$]\label{prop:farkas-3-6-2-7}
-No normalized, origin-sensitive Boolean function $F : \{0,1\}^{13} \to \{0,1\}$ has weighted degree at most $12$ under weights $w = (3^6, 2^7)$. Explicitly, two exact rational bi-graded Farkas dual vectors on the symmetrized layer constraints force the antipodal value $F(\1^{13}) \in \{0, 1\}$ into the integer-free interval
-\[
-  \frac{4093}{5899} \le F(\1^{13}) \le \frac{53}{70},
-\]
-a contradiction verified in exact Python \texttt{Fraction} arithmetic (\texttt{audit\_tier5\_farkas\_3\_6\_2\_7.py}, \texttt{M2\_CERTIFIED}).
-\end{proposition}
+\begin{theorem}[Unconditional Bi-Graded Farkas Exclusion of $D = 12, w = (3^6, 2^7)$]\label{thm:farkas-3-6-2-7}
+No normalized, origin-sensitive Boolean function $F : \{0,1\}^{13} \to \{0,1\}$ admits a real polynomial representation of weighted degree at most $12$ under weights $w = (3^6, 2^7)$.
+\end{theorem}
+
+\begin{proof}
+Write $L(k, \ell) := \sum_{|x|=k, |y|=\ell} (1 - 2F(x, y)) \in [-\binom{6}{k}\binom{7}{\ell}, \binom{6}{k}\binom{7}{\ell}]$ on $\{0,1\}^6 \times \{0,1\}^7$, with $L(0,0)=1$, $L(1,0)=-6$, $L(0,1)=-7$, and $L(6,7) \in \{-1, +1\}$. Two cleared pure-integer bi-graded Krawtchouk--Farkas dual vectors ($20$ and $19$ nonzero integer weights, respectively, formally verified orthogonal to all $21$ allowed blocks $3a + 2b \le 12$ by \texttt{decide} in \texttt{WeightedD12FarkasNoGo.lean}) force $17697 L(6,7) \le -6861$ (ruling out $L(6,7)=+1$, i.e.\ $F(\1^{13})=0$) and $-140 L(6,7) \le 72$ (ruling out $L(6,7)=-1$, i.e.\ $F(\1^{13})=1$); equivalently, $\frac{4093}{5899} \le F(\1^{13}) \le \frac{53}{70}$, contradiction.
+\end{proof}
 
 \input{generated_landscape_table}
 
-With $D = 5, w = (2^1, 1^{11})$ eliminated by Theorem~\ref{thm:d5-hybrid}, only \emph{three} live two-block weighted composition candidates remain open in our catalog: $D = 6, w = (3^1, 1^{13})$ ($\alpha^* \approx 1.646320$), $D = 8, w = (2^8, 1^5)$ ($\alpha^* \approx 1.632469$), and $D = 8, w = (2^8, 1^6)$ ($\alpha^* \approx 1.654174$). Note that the $\mathrm{NAE}_3$-lifting mechanism of Section~\ref{sec:nae-d5} naturally extends to $D = 6, w = (3^1, 1^{13})$ (by substituting Kushilevitz's $(6, 3)$ function to obtain a $(19, 6)$ uniform function) and to $D = 8, w = (2^8, 1^k)$ (by substituting $\mathrm{NAE}_3$ into the weight-$2$ variables). Resolving these three remaining candidates---either by constructing an explicit heterogeneous breakthrough witness or by extending Weighted Granular Parseval and lifting-based self-dualization to higher degree---remains open.
+\paragraph{Master Remaining Frontier: $D = 8, w = (2^8, 1^5)$ and Dominance.}
+With $D = 6, w = (3^1, 1^{13})$ and $D = 12, w = (3^6, 2^7)$ now unconditionally eliminated in Lean~4 (\texttt{M4}), only \emph{two} live two-block weighted composition candidates remain open in our catalog: $D = 8, w = (2^8, 1^5)$ ($\alpha^* \approx 1.632469 > \alpha_0$) and $D = 8, w = (2^8, 1^6)$ ($\alpha^* \approx 1.654174$). Crucially, these two candidates are linked by coordinate restriction: setting $y_6 = 0$ restricts any $(2^8, 1^6)$ function to $(2^8, 1^5)$, so \emph{refuting $D = 8, w = (2^8, 1^5)$ simultaneously eliminates $(2^8, 1^k)$ for all $k \ge 5$}, while constructing $(2^8, 1^5)$ would immediately surpass Kushilevitz's exponent $\alpha_0$.
+
+As a structural foundation for $D = 8, w = (2^8, 1^5)$, we extract two exact rational bi-graded Krawtchouk--Farkas duals ($17$ nonzero weights each, zero orthogonality error on all $21$ allowed blocks $2a + b \le 8$, \texttt{experiments/attack\_tier8\_d8\_2x8\_1x5.py}):
+\[
+  H_{2,0} \le -\frac{6}{7} \implies S_2(F_0) \ge 26 \quad (\text{out of } 28), \qquad
+  H_{1,1} \le -\frac{2}{3} \implies \sum_{i=1}^8 \sum_{j=1}^5 F(e_i, e_j) \ge 34 \quad (\text{out of } 40).
+\]
+Furthermore, every light slice $F(\cdot, y)$ ($y \in \{0,1\}^5$) has $\deg \le 4$ on $\{0,1\}^8$ and shares the identical degree-$4$ homogeneous part ($\deg_x(F(\cdot, y) - F(\cdot, 0)) \le 3$), and the even degree $D = 8$ with even heavy weights $2$ admits lossless \emph{light-evenization} $F(x, \1^5 - y) = F(x, y)$ whenever $\exists j : F(0, \1^5 - e_j) = 1$ (leaving a dichotomy between light-evenized functions, granular Parseval lower bound $11324/16384$, and $H_{0,4} = +1$, granular bound $11401.19/16384$). Exploratory symmetry-restricted MILP searches ($S_8 \times S_5$, $(S_4 \wr S_2) \times S_5$, $D_8 \times S_5$, $C_8 \times S_5$, $D_8 \times D_5$) are all infeasible, while unrestricted PB (\texttt{RoundingSat}) and short-horizon RRR searches on $(2^8, 1^k)$ ($k \le 5$) have not yet yielded a witness or refutation; resolving $D = 8, w = (2^8, 1^5)$ remains the primary open problem of Track~B.
 
 \appendix
 \section{Formal Verification, Reproducibility, and AI-Assisted Disclosure}\label{app:formal}
 
 \paragraph{Three-Kernel Lean~4 Verification.}
-Theorem~\ref{thm:budget-tree} (\texttt{general\_heterogeneous\_\allowbreak recursive\_separation}), the $\rho^3 - 9\rho - 2 = 0$ rational certificate and recurrence growth (\texttt{recursive\_d8\_\allowbreak rational\_exponent\_cert}, \texttt{heterogeneous\_\allowbreak recurrence\_growth}), Theorem~\ref{thm:nogo-2-9-1} (\texttt{weighted\_d8\_\allowbreak no\_2\_9\_1\_poly}), Theorem~\ref{thm:nogo-2-3-1-10} (\texttt{weighted\_d6\_\allowbreak no\_2\_3\_1\_10\_poly}), Theorem~\ref{thm:weighted-selfdual} (\texttt{weighted\_self\_\allowbreak dualization\_general}), the $\mathrm{NAE}_3$-lifting forced endpoints (\texttt{nae\_lifting\_\allowbreak forced\_endpoints}), and Theorem~\ref{thm:nae-triple} (\texttt{nae\_triple\_\allowbreak replication\_spectral\_rigidity}) are formalized in Lean~\texttt{v4.35.0-rc2} inside our private workspace (\texttt{lean-m4/Challenge.lean} and \texttt{Solution.lean}; $23$ exported theorems across our companion Lean~4 suite) with zero \texttt{sorry}, zero \texttt{native\_decide}, and axioms restricted strictly to (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}), independently checked by Lean~4 default kernel, \texttt{nanoda}, and \texttt{con-ron} via \texttt{lake comparator}. Corollary~\ref{cor:boolean-budget} is proved in prose in Section~\ref{sec:recursive}; Proposition~\ref{prop:farkas-3-6-2-7} and the PB/Farkas steps of Theorem~\ref{thm:d5-hybrid} carry \texttt{M2} exact certificates outside Lean~4.
+Theorem~\ref{thm:budget-tree} (\texttt{general\_heterogeneous\_\allowbreak recursive\_separation}), the $\rho^3 - 9\rho - 2 = 0$ rational certificate and recurrence growth (\texttt{recursive\_d8\_\allowbreak rational\_exponent\_cert}, \texttt{heterogeneous\_\allowbreak recurrence\_growth}), Theorem~\ref{thm:nogo-2-9-1} (\texttt{weighted\_d8\_\allowbreak no\_2\_9\_1\_poly}), Theorem~\ref{thm:nogo-2-3-1-10} (\texttt{weighted\_d6\_\allowbreak no\_2\_3\_1\_10\_poly}), Theorem~\ref{thm:weighted-selfdual} (\texttt{weighted\_self\_\allowbreak dualization\_general}), the $\mathrm{NAE}_3$-lifting forced endpoints (\texttt{nae\_lifting\_\allowbreak forced\_endpoints}), Theorem~\ref{thm:nae-triple} (\texttt{nae\_triple\_\allowbreak replication\_spectral\_rigidity}), Theorem~\ref{thm:weighted-evenization} (\texttt{weighted\_evenization\_general}), Theorem~\ref{thm:nogo-3-1-13} (\texttt{weighted\_d6\_no\_3\_1\_13\_poly}), and Theorem~\ref{thm:farkas-3-6-2-7} (\texttt{weighted\_d12\_no\_3\_6\_2\_7\_poly}) are formalized in Lean~\texttt{v4.35.0-rc2} inside our private workspace (\texttt{lean-m4/Challenge.lean} and \texttt{Solution.lean}; $26$ exported theorems across our companion Lean~4 suite) with zero \texttt{sorry}, zero \texttt{native\_decide}, and axioms restricted strictly to (\texttt{propext}, \texttt{Quot.sound}, \texttt{Classical.choice}), independently checked by Lean~4 default kernel, \texttt{nanoda}, and \texttt{con-ron} ($21{,}851$ declarations) via \texttt{lake comparator}. Corollary~\ref{cor:boolean-budget} is proved in prose in Section~\ref{sec:recursive}; the PB/Farkas steps of Theorem~\ref{thm:d5-hybrid} carry \texttt{M2} exact certificates documented in Appendix~\ref{app:d5-repro}.
+
+\section{Reproducibility Appendix for the Hybrid Exclusion of $D = 5, w = (2^1, 1^{11})$}\label{app:d5-repro}
+
+To make Theorem~\ref{thm:d5-hybrid} independently auditable without access to intermediate search scripts, we record the exact combinatorial witness and exact integer certificate parameters from \texttt{work/tier7-pb-d5/\allowbreak mlda\_d5\_complete\_veripb.log} and \texttt{work/tier7-delta/\allowbreak orbit41\_unique\_delta\_farkas\_cert.json}:
+\begin{itemize}[leftmargin=1.5em]
+  \item \textbf{Exhaustive $74$-proof \texttt{VeriPB~3.0.2} breakdown:} $R_\Delta = 0$ ($1$ proof), $R_\Delta = 2$ ($6$ proofs), $R_\Delta = 4$ ($7$ proofs), $R_\Delta = 6$ non-surviving anomaly patterns ($16$ proofs across $15$ patterns, with the three-$(-1)$ degree-$3$ pattern split into two $S_{10}$-symmetric halves), $R_\Delta = 6$ surviving pattern ($R_1=2, R_3=4$, two $(-1)$ triples) non-surviving orbits ($43$ proofs across $44$ orbits), and Orbit~\#41 uniqueness ($1$ proof certifying a unique cubic spectrum $\Delta^*$ up to coordinate permutation).
+  \item \textbf{Unique Orbit~\#41 cubic spectrum $\Delta^*$ ($u_T = 8\widehat{\Delta}^*(T)$):}
+  \begin{align*}
+    u_1 &= (-2,\, 0,\, 0,\, -1,\, -1,\, -1,\, -1,\, -1,\, -1,\, -1,\, -1),\\
+    u_3^{-1} &= \bigl\{\{0,1,3\},\, \{0,2,3\}\bigr\},\\
+    u_3^{+1} &= \bigl\{\{0,1,4\},\{0,2,5\},\{0,3,6\},\{0,3,7\},\{0,4,5\},\{0,6,9\},\{0,7,10\},\\
+             &\qquad \{0,9,10\},\{1,2,4\},\{1,2,5\},\{1,3,8\},\{1,5,8\},\{2,3,8\},\{2,4,8\},\\
+             &\qquad \{3,6,10\},\{3,7,9\},\{3,9,10\},\{4,5,8\},\{6,7,9\},\{6,7,10\}\bigr\}.
+  \end{align*}
+  Direct check: $\sum u_1 = -10$, $\sum u_3 = 20 - 2 = 18$, $R_1 = 2$, $R_3 = 4$, $E_\Delta = 34$, and $\Delta^*(y) \in \{-1, 0, 1\}$ for all $y \in \{0,1\}^{11}$ with $\Delta^*(0) = 1$ and $\Delta^*(e_j) = 0$.
+  \item \textbf{Pure-integer arbitrary-precision High-Walsh Farkas verification:} On the $1024$-point half-cube ($y_0 = 0$), $\Delta^*$ together with the empty defect graph ($e=0$) locks $582$ inputs of $h_{F_0}$ and leaves $442$ free. Independent pure-Python arbitrary-precision \texttt{int} verification (\texttt{experiments/audit\_tier8\_d6\_and\_d8.py}) confirms $W_{\le 5}^\top Y = 0$ identically over $\Z$, $\max |Y| = 2588$, maximum FWHT intermediate magnitude $53{,}248$ ($< 10^{-14}$ of \texttt{int64} max, eliminating overflow), and strict contradiction $4068 > 2540$ (margin $+1528$; an $\ell_1$-sparsified certificate with $336$ nonzero High-Walsh entries also certifies $2558 > 2376$).
+\end{itemize}
 
 \paragraph{AI-Assisted Research Disclosure.}
 This manuscript is a private working draft developed within an autonomous AI-assisted mathematics research workflow combining local computational exploration, Lean~4 formalization, and iterative AI-assisted mathematical critique. No claim of external human peer review is made.

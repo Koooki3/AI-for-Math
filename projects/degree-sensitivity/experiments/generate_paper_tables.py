@@ -93,13 +93,22 @@ def generate_paperB_landscape_tex() -> dict:
             "\\texttt{M4}+\\texttt{M2} (Hybrid)",
         ),
         (
+            "$D=6,\\; w=(3^1, 1^{13})$",
+            6,
+            [3] + [1] * 13,
+            f"${solve_exponent(6, [3]+[1]*13):.6f}$",
+            "Evenization + $\\tau(\\overline{G})\\ge 13$ ($64\\le E_\\Delta < 64$)",
+            "\\textbf{EXCLUDED}",
+            "\\texttt{M4} (Lean 4)",
+        ),
+        (
             "$D=12,\\; w=(3^6, 2^7)$",
             12,
             [3] * 6 + [2] * 7,
             f"${solve_exponent(12, [3]*6+[2]*7):.6f}$",
-            "$\\frac{4093}{5899} \\le F(\\1) \\le \\frac{53}{70}$",
+            "2 cleared int.\\ duals ($\\frac{4093}{5899} \\le F(\\1) \\le \\frac{53}{70}$)",
             "\\textbf{EXCLUDED}",
-            "\\texttt{M2} (Exact-$\\Q$)",
+            "\\texttt{M4} (Lean 4)",
         ),
         (
             "$D=12,\\; w=(3^5, 2^9)$",
@@ -123,29 +132,20 @@ def generate_paperB_landscape_tex() -> dict:
 
     live_spec = [
         (
-            "$D=6,\\; w=(3^1, 1^{13})$",
-            6,
-            [3] + [1] * 13,
-            f"${solve_exponent(6, [3]+[1]*13):.6f}$",
-            "$880.57 / 1024$ ($85.99\\%$)",
-            "\\textbf{OPEN}",
-            "Live",
-        ),
-        (
             "$D=8,\\; w=(2^8, 1^5)$",
             8,
             [2] * 8 + [1] * 5,
             f"${solve_exponent(8, [2]*8+[1]*5):.6f}$",
-            "$10956 / 16384$ ($66.87\\%$)",
+            "$10956 / 16384$ ($S_2(F_0)\\ge 26,\\; S_{1,1}\\ge 34$)",
             "\\textbf{OPEN}",
-            "Live",
+            "Live (master)",
         ),
         (
             "$D=8,\\; w=(2^8, 1^6)$",
             8,
             [2] * 8 + [1] * 6,
             f"${solve_exponent(8, [2]*8+[1]*6):.6f}$",
-            "$13386 / 16384$ ($81.70\\%$)",
+            "$13386 / 16384$ (dominated by $(2^8, 1^5)$)",
             "\\textbf{OPEN}",
             "Live",
         ),
@@ -206,10 +206,15 @@ def generate_paperB_landscape_tex() -> dict:
 def main() -> None:
     pa = generate_paperA_manifolds_tex()
     pb = generate_paperB_landscape_tex()
-    out_dir = Path("projects/degree-sensitivity/work/tier7-audit")
-    out_dir.mkdir(parents=True, exist_ok=True)
-    manifest = {"paperA_manifolds": pa, "paperB_landscape": pb}
-    (out_dir / "generated_tables_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8", newline="\n")
+    for out_dir in [
+        Path("projects/degree-sensitivity/work/tier7-audit"),
+        Path("projects/degree-sensitivity/work/tier8-audit"),
+    ]:
+        out_dir.mkdir(parents=True, exist_ok=True)
+        manifest = {"paperA_manifolds": pa, "paperB_landscape": pb}
+        (out_dir / "generated_tables_manifest.json").write_text(
+            json.dumps(manifest, indent=2), encoding="utf-8", newline="\n"
+        )
     print("Generated Paper A manifolds appendix and Paper B landscape table:")
     print(json.dumps(pb["exact_exponents"], indent=2))
 

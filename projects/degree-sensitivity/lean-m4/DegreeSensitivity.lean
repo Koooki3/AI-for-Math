@@ -11,5 +11,7 @@ public import DegreeSensitivity.WeightedNoGoAndRecursive
 public import DegreeSensitivity.WeightedGranularNoGo
 public import DegreeSensitivity.ConstantWeightAffine
 public import DegreeSensitivity.WeightedSelfDualAndNAE
+public import DegreeSensitivity.WeightedEvenizationAndD6NoGo
+public import DegreeSensitivity.WeightedD12FarkasNoGo
 
 @[expose] public section

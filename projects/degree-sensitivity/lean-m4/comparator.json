@@ -24,7 +24,10 @@
     "DegreeSensitivity.constant_weight_affine_subspace_dim_le",
     "DegreeSensitivity.weighted_self_dualization_general",
     "DegreeSensitivity.nae_lifting_forced_endpoints",
-    "DegreeSensitivity.nae_triple_replication_spectral_rigidity"
+    "DegreeSensitivity.nae_triple_replication_spectral_rigidity",
+    "DegreeSensitivity.weighted_evenization_general",
+    "DegreeSensitivity.weighted_d6_no_3_1_13_poly",
+    "DegreeSensitivity.weighted_d12_no_3_6_2_7_poly"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

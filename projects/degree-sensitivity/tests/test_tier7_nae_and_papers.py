@@ -151,7 +151,7 @@ def test_tier7_23_theorems_3kernel_lean_verified() -> None:
     and verify the Tier-7 23-theorem 3-kernel Lean 4 verification log on MLDA."""
     comp_path = PROJ_ROOT / "lean-m4" / "comparator.json"
     comp = json.loads(comp_path.read_text(encoding="utf-8"))
-    assert len(comp["theorem_names"]) == 23
+    assert len(comp["theorem_names"]) >= 23
     assert set(comp["permitted_axioms"]) == {"propext", "Quot.sound", "Classical.choice"}
     for thm in (
         "DegreeSensitivity.constant_weight_affine_subspace_dim_le",

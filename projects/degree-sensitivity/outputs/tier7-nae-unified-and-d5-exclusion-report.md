@@ -12,7 +12,7 @@ Tier-7 executed every P0/P1/P2 objective from the Tier-6 mathematical review and
 
 1. **All 23 Exported Lean 4 Theorems Independently Verified Across 3 Kernels (`M4`)**:
    - Added **4 new theorems** (`19 → 23`):
-     - `constant_weight_affine_subspace_dim_le` (`ConstantWeightAffine.lean`) — formally proves that any affine subspace $H \subseteq \mathbb{F}_2^n$ contained in a constant-weight Hamming layer has $\dim(H) = 0$.
+     - `constant_weight_affine_subspace_dim_le` (`ConstantWeightAffine.lean`) — formally proves that any injective affine subspace $H \subseteq \mathbb{F}_2^n$ contained in a constant-weight-$k$ Hamming layer satisfies $\dim(H) \le k$ *(Tier-8 prose erratum fix: Lean `Challenge.lean` and Paper A Lemma 3.2 already stated `d ≤ k`; the initial Tier-7 prose report mistakenly transcribed `dim(H) = 0`)*.
      - `weighted_self_dualization_general` (`WeightedSelfDualAndNAE.lean`) — General Weighted Self-Dualization for arbitrary odd $D$, arbitrary even-weight heavy variables, and arbitrary unit-weight light variables.
      - `nae_lifting_forced_endpoints` (`WeightedSelfDualAndNAE.lean`) — $\mathrm{NAE}_3$-lifting of $D = 5, w = (2, 1^{11})$ to $(14, 5)$, forcing $F_1(e_j) = 1$, $F_0(\mathbf{1}) = 1$, $F_1(\mathbf{1}) = 0$, and $\exists k : F_0(\mathbf{1} - e_k) = 0$.
      - `nae_triple_replication_spectral_rigidity` (`WeightedSelfDualAndNAE.lean`) — exact triple-replication $z_{\{0,1\}\cup(T+3)} = z_{\{0,2\}\cup(T+3)} = z_{\{1,2\}\cup(T+3)} = u_T$, $z_{\{0\}} = z_{\{1\}} = z_{\{2\}} = 0$, $U_1 = -10$, $U_3 = 18$, $E_\Delta = 28 + R_\Delta$, $S_2(f) \ge 90$ (ruling out $e = 2$ unconditionally), $R_\Delta \le 2$ ($S_2 = 90$), and $R_\Delta \le 6$ ($S_2 = 91$).

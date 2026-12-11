@@ -1,7 +1,7 @@
 # Project A — DegreeSensitivity: Research State & Next Actions
 
-- **Last Updated**: 2026-12-11 (Tier-7 Complete — **All 23 Exported Lean 4 Theorems 3-Kernel `M4` Verified** [`con-ron` 21,323 decls + `nanoda` + Lean 4.35], **Complete Hybrid `M4`+`M2` Exclusion of $D = 5, w = (2^1, 1^{11})$**, All Paper A & Paper B P0/P1 Review Errata Fixed & Recompiled)
-- **Active Stage**: Tier-7 Complete (`TIER7_3KERNEL_ALL_23_PASSED`, `TIER7_D5_COMPLETE_74_VERIPB_PASSED`), Ready for Tier-8 Attack on Track A Full-Anomaly-Coverage $S_2 \in \{90, 91\}$ & Track B 3 Remaining Open Candidates
+- **Last Updated**: 2026-12-11 (Tier-8 Complete — **All 26 Exported Lean 4 Theorems 3-Kernel `M4` Verified** [`con-ron` 21,851 decls + `nanoda` + Lean 4.35], **End-to-End `M4` Exclusions of $D = 6, w = (3^1, 1^{13})$ and $D = 12, w = (3^6, 2^7)$**, Track B Collapsed to Master Candidate $D = 8, w = (2^8, 1^5)$, Track A $S_2 = 90$ Single-Pair Linear Integrality Gap Quantified, Paper A & Paper B Revised & Recompiled)
+- **Active Stage**: Tier-8 Complete (`TIER8_3KERNEL_ALL_26_PASSED`), Ready for Tier-9 Attack on Master Open Frontiers (`B_5 ∈ {13, 14}` Multi-Pair Coupling & `D = 8, w = (2^8, 1^5)`)
 - **Privacy Boundary**: Strictly Private Local Repository (NO public push, NO remote sync, NO submission)
 - **Compute Priority**: `1. MLDA (gpu51 via wsl -- ssh mlda) > 2. Google Colab > 3. ROSE Cluster 02 (FREE rose QoS) > 4. Local Windows/WSL2`
 
@@ -9,51 +9,48 @@
 
 ## 1. Current Verified State (`E, M, N` Orthogonal Summary)
 
-### A. Formally Verified in Lean 4 (`lean-m4/`) — **23 / 23 `M4` Theorems**
-All **23** exported theorems in `lean-m4/Challenge.lean` & `Solution.lean` pass independent 3-kernel verification (`con-ron` [21,323 decls `--verified`] + `nanoda` + `Lean v4.35.0-rc2` via Palomar `lake comparator`), with zero `sorry`, zero `native_decide`, and axioms restricted strictly to `[propext, Classical.choice, Quot.sound]` (`work/tier7-lean/mlda_3kernel_tier7.log`, `TIER7_3KERNEL_ALL_23_PASSED`):
-- **Tier-1–6 Core Suite (19 theorems)**: `layer2_ge_85_deg5_dim14`, `forced_antipode_deg5_dim14`, `antipodal_defect_sum_le_two_deg5_dim14`, `layer2_ge_89_deg5_dim14`, `self_dual_reduction_of_layer13_le_one_deg5_dim14` (attributed to Towell), `layer2_eq_89_forces_self_dual_deg5_dim14`, `layer13_le_one_deg5_dim14`, `full_self_dual_reduction_deg5_dim14`, `recursive_d8_rational_exponent_cert`, `heterogeneous_recurrence_growth`, `weighted_d8_no_2_9_1_poly`, `covering_12_5_2_ge_9`, `s2_eq_90_exists_isolated_clean_pair`, `s2_eq_91_exists_low_anomaly_pair`, `clean_pair_euler_derivative_identity`, `general_heterogeneous_recursive_separation`, `weighted_d6_no_2_3_1_10_poly`, `local_parseval_energy_identity`, `universal_weighted_euler_derivative_identity`.
-- **Tier-7 New `M4` Theorems (+4 theorems)**:
-  20. `constant_weight_affine_subspace_dim_le` (`ConstantWeightAffine.lean`): any affine subspace $H \subseteq \mathbb{F}_2^n$ contained in a constant-weight layer has $\dim(H) = 0$ (replaces the faulty P21 prose coset step in Paper A).
-  21. `weighted_self_dualization_general` (`WeightedSelfDualAndNAE.lean`): General Weighted Self-Dualization for ANY odd $D$, ANY finite set of even-weight heavy variables, and ANY unit-weight light variables.
-  22. `nae_lifting_forced_endpoints` (`WeightedSelfDualAndNAE.lean`): $\mathrm{NAE}_3$ lifting of $D = 5, w = (2, 1^{11})$ to $(14, 5)$, forcing $F_1(e_j) = 1$, $F_0(\mathbf{1}) = 1$, $F_1(\mathbf{1}) = 0$, and $\exists k : F_0(\mathbf{1} - e_k) = 0$.
-  23. `nae_triple_replication_spectral_rigidity` (`WeightedSelfDualAndNAE.lean`): exact Walsh triple-replication $z_{\{0,1\}\cup(T+3)} = z_{\{0,2\}\cup(T+3)} = z_{\{1,2\}\cup(T+3)} = u_T$, $z_{\{0\}} = z_{\{1\}} = z_{\{2\}} = 0$, $U_1 = -10$, $U_3 = 18$, $E_\Delta = 28 + R_\Delta$, $S_2(f) \ge 90$ (unconditionally ruling out $e = 2$), $R_\Delta \le 2$ ($S_2 = 90$), and $R_\Delta \le 6$ ($S_2 = 91$).
+### A. Formally Verified in Lean 4 (`lean-m4/`) — **26 / 26 `M4` Theorems**
+All **26** exported theorems in `lean-m4/Challenge.lean` & `Solution.lean` pass independent 3-kernel verification (`con-ron` [21,851 decls `--verified`] + `nanoda` + `Lean v4.35.0-rc2` via Palomar `lake comparator`), with zero `sorry`, zero `native_decide`, and axioms restricted strictly to `[propext, Classical.choice, Quot.sound]` (`work/tier8-lean/mlda_3kernel_tier8.log`, `TIER8_3KERNEL_ALL_26_PASSED`):
+- **Tier-1–7 Core Suite (23 theorems)**: `layer2_ge_85_deg5_dim14`, `forced_antipode_deg5_dim14`, `antipodal_defect_sum_le_two_deg5_dim14`, `layer2_ge_89_deg5_dim14`, `self_dual_reduction_of_layer13_le_one_deg5_dim14` (attributed to Towell), `layer2_eq_89_forces_self_dual_deg5_dim14`, `layer13_le_one_deg5_dim14`, `full_self_dual_reduction_deg5_dim14`, `recursive_d8_rational_exponent_cert`, `heterogeneous_recurrence_growth`, `weighted_d8_no_2_9_1_poly`, `covering_12_5_2_ge_9`, `s2_eq_90_exists_isolated_clean_pair`, `s2_eq_91_exists_low_anomaly_pair`, `clean_pair_euler_derivative_identity`, `general_heterogeneous_recursive_separation`, `weighted_d6_no_2_3_1_10_poly`, `local_parseval_energy_identity`, `universal_weighted_euler_derivative_identity`, `constant_weight_affine_subspace_dim_le` (`dim(H) ≤ k`), `weighted_self_dualization_general`, `nae_lifting_forced_endpoints`, `nae_triple_replication_spectral_rigidity`.
+- **Tier-8 New `M4` Theorems (+3 theorems)**:
+  24. `weighted_evenization_general` (`WeightedEvenizationAndD6NoGo.lean`): General Weighted Evenization for ANY even $D$, ANY odd heavy weights $w_h$, and ANY unit light weights $\implies$ lossless global complement-evenness $\widetilde{F}(\neg u, \neg y) = \widetilde{F}(u, y)$ preserving $\deg_w \le D$.
+  25. `weighted_d6_no_3_1_13_poly` (`WeightedEvenizationAndD6NoGo.lean`): Complete end-to-end solver-free `M4` exclusion of $D = 6, w = (3^1, 1^{13})$ ($\alpha^* \approx 1.646320$) via cleared integer Dual #1 (`W1`) $\to$ Weighted Evenization $\to$ cleared integer Dual #2 (`W2`) $\to$ cubic moments ($U_1 = -14, U_3 = 22, R_1 \ge 2$) $\to$ pair degrees ($\sum d = 66, m \ge 45$) $\to$ isolated complement-graph triangle bound ($\tau(\overline{G}) \ge 13$) $\to$ 3rd-order discrete difference ($u_T \le -1 \implies R_3 \ge 26$) $\to$ strict Parseval contradiction ($64 \le E_\Delta < 64$).
+  26. `weighted_d12_no_3_6_2_7_poly` (`WeightedD12FarkasNoGo.lean`): Complete end-to-end `M4` upgrade of $D = 12, w = (3^6, 2^7)$ via two cleared pure-integer bi-graded Farkas duals (`dualD12NoF0` [20 weights] + `dualD12NoF1` [19 weights]).
 
-### B. Major Tier-7 Breakthrough — Complete Hybrid (`M4`+`M2`) Exclusion of $D = 5, w = (2^1, 1^{11})$
-- **Reduction (`M4`)**: `weighted_self_dualization_general` + `nae_lifting_forced_endpoints` + `nae_triple_replication_spectral_rigidity` collapse the 7 pre-self-dual coupled profiles to 2 self-dual profiles (Profile B: $e=1, R_\Delta \le 2$; Profile A: $e=0, R_\Delta \le 6$) sharing identical difference profile $\Delta = F_1 - F_0$ with $U_1 = -10, U_3 = 18$.
-- **Exhaustive `VeriPB 3.0.2` Classification (`M2`, `74/74` UNSAT proofs verified on MLDA)**:
-  - `work/tier7-pb-d5/mlda_d5_complete_veripb.log` (`TIER7_D5_VERIPB_PASSED=74/74`, `TIER7_D5_COMPLETE_74_VERIPB_PASSED`): `1` ($R_\Delta=0$) + `6` ($R_\Delta=2$, killing Profile B in full) + `7` ($R_\Delta=4$) + `16` ($R_\Delta=6$ 15 anomaly patterns, with `three_neg1` split losslessly into 2 $S_{10}$-symmetry halves) + `43` (non-surviving orbits of `{t1, t2}` in `R1=2_R3=4_two_neg1`) + `1` (uniqueness of $\Delta^*$ in the sole surviving Orbit #41 `t1=(0,1,3), t2=(0,2,3)`).
-- **Exact Integer High-Walsh Farkas Refutation (`M2`)**:
-  - `work/tier7-delta/orbit41_unique_delta_farkas_cert.json`: pure integer dual vector $c_{\mathrm{hi}} \in \mathbb{Z}^{386}$ (`382` nonzero) on odd Walsh degrees `7, 9, 11`, giving $Y = W_{\mathrm{hi}} c_{\mathrm{hi}}$ strictly orthogonal to all 638 odd degree-$\le 5$ Walsh characters (`W5^T Y == 0` verified via exact int64 FWHT), with `lhs_fixed = 4068 > 2540 = rhs_free_abs_sum` on the $y_0 = 0$ half-cube (margin **`+1528`**; full cube `8136 > 5080`).
+### B. Track B Master Remaining Candidate: `D = 8, w = (2^8, 1^5)` (Dominates `(2^8, 1^6)` and all `k ≥ 5`)
+- Track B's live two-block weighted frontier has now collapsed from **5 → 4 → 3 → 2 candidates**, governed by a single master problem: `D = 8, w = (2^8, 1^5)` ($\alpha^* \approx 1.632469 > \alpha_0$).
+- **Exact Rational Duals (`work/tier8-d8/tier8_d8_2x8_1x5_analysis.json`, `orth_err = 0`)**:
+  - $H_{2,0} \le -6/7 \implies S_2(F_0) \ge 26/28$ (17 integer weights).
+  - $H_{1,1} \le -2/3 \implies \sum_{i,j} F(e_i, e_j) \ge 34/40$ (17 integer weights).
+- **Light-Evenization Dichotomy**: Branch E (light-evenized $F(x, \mathbf{1}-y)=F(x,y)$: granular LP `11324 / 16384`) vs Branch N ($H_{0,4} = +1$: granular LP `11401.19 / 16384`).
+- **Exploratory Negative Results (`M1` / Heuristic)**: 5 symmetric MILP families ($S_8 \times S_5$, $(S_4 \wr S_2) \times S_5$, $D_8 \times S_5$, $C_8 \times S_5$, $D_8 \times D_5$) all infeasible; unrestricted `RoundingSat` PB (7 pigeonhole configs on MLDA) timed out; short-horizon RRR search ($k=1..5$, `work/tier8-d8/tier8_d8_rrr_search.json`) found no witness (`best_err = 0.864` on `(2^8, 1^5)`).
 
-### C. Paper A & Paper B Errata Audit & PDF Recompilation
-- **All P0/P1 Tier-6 Review Errata Resolved**:
-  - Paper A (`paper-A/main.pdf`, 185 KB): added Lemma 3.2 (`constant_weight_affine_subspace_dim_le`) + sound P21 proof, simplified $S_2=89$ via $16|a| \le E_{\mathrm{even}}$, corrected inverted `Clean-Coordinate Subcase` vs `Full-Anomaly-Coverage Regime` terminology throughout, added auto-generated Appendix A (`paper-A/generated_manifolds_appendix.tex`), clarified classical vs formalized Kasami–Tokura scope.
-  - Paper B (`paper-B/main.pdf`, 167 KB): fixed normalized bi-graded Krawtchouk identity, replaced manual Table 2 with auto-generated `paper-B/generated_landscape_table.tex` (exact exponents + $k \ge 2$ / $k \ge 4$ thresholds), fixed $m \ge 2$ and $s_0(g_i)$ hypotheses, clearly separated `M4` Theorem 2.1 vs prose Corollary 2.2, and added complete new Section 5 documenting $\mathrm{NAE}_3$ lifting + $D=5, w=(2,1^{11})$ exclusion.
+### C. Track A ($B_5 \in \{13, 14\}$ — OPEN) Single-Clean-Pair Linear Relaxation Diagnostic
+- Executed the full 14-variable coupled $(h_{00}, h_{10})$ sparse radix-8 butterfly High-Walsh + Convex Parseval-Slack LP on MLDA across representatives of all 7 closed 2-manifolds (`work/tier8-trackA/tier8_s90_45orbits_high_walsh_lp.json`).
+- **Key Structural Finding**: All 6 $S^2$-manifold representatives give $R_{\mathrm{LP}} = 0.0$, and $\mathbb{R}P^2_6 \sqcup \mathbb{R}P^2_6$ gives $R_{\mathrm{LP}} = 5.211763 < 16$. Unlike $D=5$ Orbit #41 (`582/1024 = 56.8%` locked), a single clean pair on $S_2=90$ locks at most `100/4096 = 2.4%`, so pure single-pair linear relaxation cannot close $S_2=90$.
 
-### D. Remaining Open Frontiers (Strictly Honest Epistemic State)
-- **Track A ($B_5 \in \{13, 14\}$ — OPEN)**: Full-Anomaly-Coverage Regime ($\forall i \in [14] : R_i \ge 2$) on $S_2 = 90$ ($K_2, R = 16$, 45 Clean-Pair manifold-defect orbits) and $S_2 = 91$ ($E_{14}, R = 28$, low-anomaly pairs $R_{ij} \le 2$). Plus `746` Track A + `74` Track B `VeriPB` proofs currently sit at `M2` (semantic OPB-to-Lean bridge open).
-- **Track B (Heterogeneous Composition — Reduced from 4 → 3 Live Open Candidates)**:
-  1. `D = 6, w = (3^1, 1^{13})` ($\alpha^* \approx 1.646320$, granular LP `880.57 / 1024`) — natural target for Kushilevitz-$(6,3)$ lifting to $(19, 6)$!
-  2. `D = 8, w = (2^8, 1^5)` ($\alpha^* \approx 1.632469$, granular LP `10956 / 16384`) — natural target for $\mathrm{NAE}_3$-lifting of weight-2 variables!
-  3. `D = 8, w = (2^8, 1^6)` ($\alpha^* \approx 1.654174$, granular LP `13386 / 16384`).
+### D. Errata Fixed & Manuscripts Recompiled
+- Fixed Paper B §5 Theorem 5.2 prose NAE₃ Walsh sign typo (`-1/2 Δ + 1/2 Δ(χ12+χ13+χ23)`), added new §6 (`Weighted Evenization` + `D=6 w=(3,1^13)` `M4` proof), upgraded §7 `D=12 w=(3^6,2^7)` to `M4`, added `D=8 w=(2^8,1^5)` dominance & structural findings, and added Appendix B (full Orbit #41 reproducibility + pure-Python arbitrary-precision `int` overflow audit).
+- Fixed Tier-7 report/docs prose transcription error (`dim(H) = 0` → `dim(H) ≤ k`), updated Paper A theorem counts (`26`) and added Remark 5.3 on the $S_2=90$ linear relaxation integrality gap.
 
 ---
 
 ## 2. Recovery Points & Key Files
 - **Compiled Split Manuscripts**:
-  - Paper A: `projects/degree-sensitivity/paper-A/main.tex`, `generated_manifolds_appendix.tex`, `main.pdf` (185 KB)
-  - Paper B: `projects/degree-sensitivity/paper-B/main.tex`, `generated_landscape_table.tex`, `main.pdf` (167 KB)
-- **Lean 4 23-Theorem Suite & MLDA 3-Kernel Log**:
-  - `lean-m4/` (`Challenge.lean`, `Solution.lean`, `comparator.json`, `DegreeSensitivity/ConstantWeightAffine.lean`, `DegreeSensitivity/WeightedSelfDualAndNAE.lean`)
-  - `work/tier7-lean/mlda_3kernel_tier7.log` (`TIER7_3KERNEL_ALL_23_PASSED`, `con-ron` 21,323 decls)
-- **D=5 w=(2,1^11) Exact Certificates**:
-  - `work/tier7-pb-d5/mlda_d5_complete_veripb.log` (`74/74` `VeriPB 3.0.2` verified UNSAT)
-  - `work/tier7-delta/orbit41_unique_delta_farkas_cert.json` (exact integer High-Walsh Farkas `4068 > 2540`)
-- **Tier-7 Report & Tests**: `outputs/tier7-nae-unified-and-d5-exclusion-report.md`, `tests/test_tier7_nae_and_papers.py`, `docs/paper-to-lean-correspondence.md`.
+  - Paper A: `projects/degree-sensitivity/paper-A/main.tex`, `generated_manifolds_appendix.tex`, `main.pdf`
+  - Paper B: `projects/degree-sensitivity/paper-B/main.tex`, `generated_landscape_table.tex`, `main.pdf`
+- **Lean 4 26-Theorem Suite & MLDA 3-Kernel Log**:
+  - `lean-m4/` (`Challenge.lean`, `Solution.lean`, `comparator.json`, `DegreeSensitivity/WeightedEvenizationAndD6NoGo.lean`, `DegreeSensitivity/WeightedD12FarkasNoGo.lean`)
+  - `work/tier8-lean/mlda_3kernel_tier8.log` (`TIER8_3KERNEL_ALL_26_PASSED`, `con-ron` 21,851 decls)
+- **Tier-8 Audits & Experiments**:
+  - `work/tier8-audit/tier8_p0_audit.json`, `work/tier8-audit/tier8_lean_certs.json`
+  - `work/tier8-d8/tier8_d8_2x8_1x5_analysis.json`, `tier8_d8_pigeonhole_pb.json`, `tier8_d8_rrr_search.json`
+  - `work/tier8-trackA/tier8_s90_45orbits_high_walsh_lp.json`
+- **Tier-8 Report & Tests**: `outputs/tier8-d6-m4-and-frontier-report.md`, `tests/test_tier8_d6_d12_and_trackAB.py`, `docs/paper-to-lean-correspondence.md`.
 
 ---
 
-## 3. Immediate Next Actions (Tier-8 Research Agenda)
-1. **Track A ($S_2 = 90$ Full-Anomaly-Coverage Regime)**: Exploit the 45 Clean-Pair `(Manifold K, Defect Edge)` orbits + 4-component Walsh Booleanity + `local_parseval_energy_identity` ($E_i = 54 + 8\delta_i + 6p_i + R_i$) + `R_i ≥ 2` for all $i \in [14]$ to build a clean PB/High-Walsh attack on $S_2 = 90$.
-2. **Track B (`D = 6, w = (3^1, 1^{13})` Lifting & Slice Analysis)**: Apply Kushilevitz-$(6,3)$ lifting (or direct cubic slice $\Delta = F_1 - F_0$ with $\deg(\Delta) \le 3$ on $n = 13$ variables and Weighted Fourier Granularity $4 \mid z_T$ for $h \in T$) to attack the next lowest-degree live Track B candidate!
-3. **Formalization Upgrade (`M2` → `M4` Selective Promotion)**: Formalize the exact integer High-Walsh Farkas check for `orbit41_unique_delta_farkas_cert.json` (and/or the `D = 12, w = (3^6, 2^7)` exact-$\mathbb{Q}$ Farkas check) directly inside Lean 4.
+## 3. Immediate Next Actions (Tier-9 Research Agenda)
+1. **Track B Master Target (`D = 8, w = (2^8, 1^5)`)**: Exploit the identical degree-4 heavy part across all 32 light slices ($F(\cdot, y) - F(\cdot, 0)$ has $\deg_x \le 3$!) + $S_2(F_0) \ge 26$ + Light-Evenization dichotomy + GPU-accelerated RRR / SAT-with-Gaussian-elimination (CryptoMiniSat/Kissat+XOR) or 2nd-order slice-coupling Parseval obstructions to either construct a Kushilevitz breakthrough or close Track B's entire two-block catalog!
+2. **Track A (`S_2 = 90` & `S_2 = 91` Multi-Pair Coupling)**: Since single-clean-pair LP has an integrality gap ($R_{\mathrm{LP}} \le 5.21 < 16$), derive exact multi-pair covering bounds (two intersecting clean pairs $\{i, j\}$ and $\{i, k\}$ couple their manifolds $K_{ij}, K_{ik}$ on shared 5-tuples $z_{\{i,j,k,a,b\}}$!) and classify single-anomaly ($R_{ij}=2$) perturbations on $S_2=91$.
+3. **Selective `M2 → M4` Promotion (Optional)**: Evaluate Lean 4 internalization of the Orbit #41 High-Walsh Farkas check (`nnz = 336`, `2558 > 2376`) and semantic OPB bridge templates.
