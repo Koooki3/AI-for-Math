@@ -330,7 +330,7 @@ theorem support_extension_fourier_granularity_raw :
 
 /-! ### Part 2: Bi-Graded Krawtchouk–Farkas Bounds for `D = 8, w = (2^8, 1^5)` (`S_{2,0} ≥ 26`, `S_{1,1} ≥ 34`) -/
 
-private def krawSumD8 (n a k : ℕ) : ℤ :=
+def krawSumD8 (n a k : ℕ) : ℤ :=
   ∑ r ∈ Finset.range (a + 1),
     (-1 : ℤ) ^ r * (Nat.choose a r : ℤ) * (Nat.choose (n - a) (k - r) : ℤ) *
       (if r ≤ k then (1 : ℤ) else 0)
@@ -418,7 +418,7 @@ private def layerH85 (F : (Fin 8 → Bool) → (Fin 5 → Bool) → Bool) (k l :
     ∑ y ∈ Finset.univ.filter (fun y : Fin 5 → Bool => (supportOf y).card = l),
       hInt (F x) y
 
-private lemma card_layer_d8 (n k : ℕ) :
+lemma card_layer_d8 (n k : ℕ) :
     (Finset.univ.filter (fun x : Fin n → Bool => (supportOf x).card = k)).card = Nat.choose n k := by
   have hbij : (Finset.univ.filter (fun x : Fin n → Bool => (supportOf x).card = k)).card =
       (Finset.powersetCard k (Finset.univ : Finset (Fin n))).card := by
@@ -449,7 +449,7 @@ private lemma abs_layerH85_le (F : (Fin 8 → Bool) → (Fin 5 → Bool) → Boo
   simp only [Finset.sum_const, nsmul_eq_mul, card_layer_d8] at hub hlb
   push_cast; constructor <;> linarith
 
-private lemma eval_bind1_d8 {σ τ : Type*} (f : σ → MvPolynomial τ ℝ) (x : τ → ℝ) (p : MvPolynomial σ ℝ) :
+lemma eval_bind1_d8 {σ τ : Type*} (f : σ → MvPolynomial τ ℝ) (x : τ → ℝ) (p : MvPolynomial σ ℝ) :
     MvPolynomial.eval x (MvPolynomial.bind₁ f p) = MvPolynomial.eval (fun s => MvPolynomial.eval x (f s)) p := by
   induction p using MvPolynomial.induction_on' with
   | monomial m c =>
@@ -994,7 +994,7 @@ private lemma d8_85_forced_layer_bounds_split
   have h11eq := layerH85_11_eq F
   constructor <;> omega
 
-private def fin13Equiv85 : Fin 13 ≃ Fin 8 ⊕ Fin 5 where
+def fin13Equiv85 : Fin 13 ≃ Fin 8 ⊕ Fin 5 where
   toFun i := if h : i.val < 8 then Sum.inl ⟨i.val, h⟩ else Sum.inr ⟨i.val - 8, by omega⟩
   invFun s := Sum.elim (fun i => ⟨i.val, by omega⟩) (fun j => ⟨j.val + 8, by omega⟩) s
   left_inv i := by
@@ -1008,7 +1008,7 @@ private def fin13Equiv85 : Fin 13 ≃ Fin 8 ⊕ Fin 5 where
       have hn : ¬ (j.val + 8 < 8) := by omega
       simp [hn]
 
-private lemma split_d8_poly
+lemma split_d8_poly
     (F : BooleanFun 13) (P : MvPolynomial (Fin 13) ℝ)
     (hwdeg : ∀ m ∈ P.support, (∑ i : Fin 13, (if i.val < 8 then 2 else 1) * m i) ≤ 8)
     (hrep : ∀ x : Fin 13 → Bool,
@@ -1123,7 +1123,7 @@ theorem d8_2x8_1x5_forced_layer_bounds_raw :
 /-! ### Part 3: Light-Only Evenization, Slice Möbius–Parseval Rigidity, and Three-Profile Reduction (`S_2(F_0) = 28`) -/
 
 set_option maxHeartbeats 600000 in
-private lemma light_evenization_d8
+lemma light_evenization_d8
     (F : (Fin 8 → Bool) → (Fin 5 → Bool) → Bool)
     (P : MvPolynomial (Fin 8 ⊕ Fin 5) ℝ)
     (hwdeg : ∀ m ∈ P.support, (∑ i : Fin 8, 2 * m (Sum.inl i)) + (∑ j : Fin 5, m (Sum.inr j)) ≤ 8)
@@ -1393,22 +1393,22 @@ private lemma light_evenization_d8
       simp [hfk]
   · intro x; simp [Fev]
 
-private def sliceM8 (g : BooleanFun 8) (a : ℕ) : ℤ :=
+def sliceM8 (g : BooleanFun 8) (a : ℕ) : ℤ :=
   ∑ U ∈ Finset.powersetCard a (Finset.univ : Finset (Fin 8)), mobiusCoeff g U
 
-private def sliceS8 (g : BooleanFun 8) (k : ℕ) : ℤ :=
+def sliceS8 (g : BooleanFun 8) (k : ℕ) : ℤ :=
   ((Finset.univ.filter (fun x : Fin 8 → Bool => (supportOf x).card = k ∧ g x = true)).card : ℤ)
 
-private def layer5 (ell : ℕ) : Finset (Fin 5 → Bool) :=
+def layer5 (ell : ℕ) : Finset (Fin 5 → Bool) :=
   Finset.univ.filter (fun y : Fin 5 → Bool => (supportOf y).card = ell)
 
-private lemma card_layer5_1 : (layer5 1).card = 5 := by unfold layer5; rw [card_layer_d8]; norm_num [Nat.choose]
-private lemma card_layer5_2 : (layer5 2).card = 10 := by unfold layer5; rw [card_layer_d8]; norm_num [Nat.choose]
+lemma card_layer5_1 : (layer5 1).card = 5 := by unfold layer5; rw [card_layer_d8]; norm_num [Nat.choose]
+lemma card_layer5_2 : (layer5 2).card = 10 := by unfold layer5; rw [card_layer_d8]; norm_num [Nat.choose]
 private lemma card_layer5_3 : (layer5 3).card = 10 := by unfold layer5; rw [card_layer_d8]; norm_num [Nat.choose]
 private lemma card_layer5_4 : (layer5 4).card = 5 := by unfold layer5; rw [card_layer_d8]; norm_num [Nat.choose]
-private lemma card_layer5_5 : (layer5 5).card = 1 := by unfold layer5; rw [card_layer_d8]; norm_num [Nat.choose]
+lemma card_layer5_5 : (layer5 5).card = 1 := by unfold layer5; rw [card_layer_d8]; norm_num [Nat.choose]
 
-private def ValidSlice8 (m0 m1 m2 m3 m4 : ℤ) : Prop :=
+def ValidSlice8 (m0 m1 m2 m3 m4 : ℤ) : Prop :=
   (0 ≤ m0 ∧ m0 ≤ 1) ∧
   (0 ≤ 8 * m0 + m1 ∧ 8 * m0 + m1 ≤ 8) ∧
   (0 ≤ 28 * m0 + 7 * m1 + m2 ∧ 28 * m0 + 7 * m1 + m2 ≤ 28) ∧
@@ -1427,7 +1427,7 @@ private def ValidSlice8 (m0 m1 m2 m3 m4 : ℤ) : Prop :=
   (7 * (8 - 16 * m0 - 8 * m1 - 4 * m2 - 2 * m3 - m4) - 12 -
     3 * (8 * m1 + 8 * m2 + 6 * m3 + 4 * m4) - 16 - (-4 * m2 - 6 * m3 - 6 * m4) + (2 * m3 + 4 * m4) + (-m4) ≤ 64)
 
-private lemma sliceS8_eq_sum_sliceM8 (g : BooleanFun 8)
+lemma sliceS8_eq_sum_sliceM8 (g : BooleanFun 8)
     (hdeg4 : ∀ U : Finset (Fin 8), 4 < U.card → mobiusCoeff g U = 0) (k : ℕ) :
     sliceS8 g k = ∑ a ∈ Finset.range 5,
       (if a ≤ k then (Nat.choose (8 - a) (k - a) : ℤ) else 0) * sliceM8 g a := by
@@ -1761,7 +1761,7 @@ private lemma slice8_valid_from_poly (g : BooleanFun 8) (Pg : MvPolynomial (Fin 
 
 /-- Restricting a weighted degree-`≤ 8` polynomial on `Fin 8 ⊕ Fin 5` at any `y : Fin 5 → Bool`
 yields a degree-`≤ 4` polynomial on `Fin 8`, hence `ValidSlice8` holds for every slice `F(·, y)`. -/
-private lemma slice8_valid_from_d8
+lemma slice8_valid_from_d8
     (F : (Fin 8 → Bool) → (Fin 5 → Bool) → Bool)
     (P : MvPolynomial (Fin 8 ⊕ Fin 5) ℝ)
     (hwdeg : ∀ m ∈ P.support, (∑ i : Fin 8, 2 * m (Sum.inl i)) + (∑ j : Fin 5, m (Sum.inr j)) ≤ 8)
@@ -1901,7 +1901,7 @@ private lemma mobiusCoeff_slice_eq_sum_y
   rw [hc0, zero_mul]
 
 /-- `M_4(y)` is constant across all `y : Fin 5 → Bool`. -/
-private lemma sliceM8_m4_const
+lemma sliceM8_m4_const
     (F : (Fin 8 → Bool) → (Fin 5 → Bool) → Bool)
     (P : MvPolynomial (Fin 8 ⊕ Fin 5) ℝ)
     (hwdeg : ∀ m ∈ P.support, (∑ i : Fin 8, 2 * m (Sum.inl i)) + (∑ j : Fin 5, m (Sum.inr j)) ≤ 8)
@@ -1925,7 +1925,7 @@ private lemma sliceM8_m4_const
 
 /-- Light-variable Walsh vanishing: for any `a ∈ {2, 3}` and `b > 8 - 2 * a`,
 `∑ y : Fin 5 → Bool, krawSumD8 5 b (supportOf y).card * sliceM8 (fun x => F x y) a = 0`. -/
-private lemma sliceM8_walsh_vanish
+lemma sliceM8_walsh_vanish
     (F : (Fin 8 → Bool) → (Fin 5 → Bool) → Bool)
     (P : MvPolynomial (Fin 8 ⊕ Fin 5) ℝ)
     (hwdeg : ∀ m ∈ P.support, (∑ i : Fin 8, 2 * m (Sum.inl i)) + (∑ j : Fin 5, m (Sum.inr j)) ≤ 8)
@@ -2030,7 +2030,7 @@ private lemma sliceM8_walsh_vanish
   rw [hsum0, mul_zero]
 
 /-- Expand a sum over all `y : Fin 5 → Bool` weighted by `krawSumD8 5 (supportOf y).card b` into layers `0..5`. -/
-private lemma sum_kraw5_layers (g : (Fin 5 → Bool) → ℤ) (b : ℕ) :
+lemma sum_kraw5_layers (g : (Fin 5 → Bool) → ℤ) (b : ℕ) :
     ∑ y : Fin 5 → Bool, krawSumD8 5 (supportOf y).card b * g y =
     krawSumD8 5 0 b * g (fun _ => false) +
     krawSumD8 5 1 b * (∑ y ∈ layer5 1, g y) +
@@ -2125,7 +2125,7 @@ private lemma sliceM8_m0_eq (g : BooleanFun 8) :
   have hind : indicator (∅ : Finset (Fin 8)) = fun _ => false := by funext i; simp [indicator]
   simp [hind]; cases g (fun _ => false) <;> rfl
 
-private lemma sliceM8_m0_layer1 (F : (Fin 8 → Bool) → (Fin 5 → Bool) → Bool)
+lemma sliceM8_m0_layer1 (F : (Fin 8 → Bool) → (Fin 5 → Bool) → Bool)
     (h1l : ∀ j : Fin 5, F (fun _ => false) (fun b => decide (b = j)) = true)
     (y : Fin 5 → Bool) (hy : y ∈ layer5 1) :
     sliceM8 (fun x => F x y) 0 = 1 := by

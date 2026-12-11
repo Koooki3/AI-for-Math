@@ -677,4 +677,79 @@ theorem d8_2x8_1x5_three_profile_reduction :
         ∃ k : Fin 5, F (fun r : Fin 13 => if r.val < 8 then false else decide (r.val - 8 ≠ k.val)) = true)) := by
   sorry
 
+/-- **Solver-Free `M4` Nonexistence of Slice `U` (`S_1 = 8, S_4 = 1`)**:
+No degree-`≤ 4` Boolean function `g : {0,1}^8 → {0,1}` satisfies `S_1(g) = 8` and `S_4(g) = 1`
+(in particular eliminating the unified `D = 8` slice `U = (1, 8, 16, 9, 1, 10, 14, 5, 0)` via
+the 7-subcube mod-3 identity `S_7 ≡ 35 ≡ 2 (mod 3)`). -/
+theorem no_deg4_dim8_u_slice :
+    ∀ (g : BooleanFun 8) (P : MvPolynomial (Fin 8) ℝ),
+      (∀ m ∈ P.support, (∑ i : Fin 8, m i) ≤ 4) →
+      (∀ x : Fin 8 → Bool, MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if g x then 1 else 0) →
+      (Finset.univ.filter (fun x : Fin 8 → Bool =>
+        (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = 1 ∧ g x = true)).card = 8 →
+      (Finset.univ.filter (fun x : Fin 8 → Bool =>
+        (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = 4 ∧ g x = true)).card = 1 →
+      False := by
+  sorry
+
+/-- **Solver-Free `M4` Nonexistence of Slice `P1` (`S_0 = 0, S_1 = 8, S_2 = 28, S_5 ∈ {1, 2}`)**:
+No degree-`≤ 4` Boolean function `g : {0,1}^8 → {0,1}` satisfies `g(0) = false`, `S_1(g) = 8`,
+`S_2(g) = 28`, and `1 ≤ S_5(g) ≤ 2` (in particular eliminating `P1 = (0, 8, 28, 33, 13, 2, 6, 5, 1)`
+via the 7-subcube mod-3 identity `S_5(g|_{x_i=0}) ≡ 0 (mod 3)`). -/
+theorem no_deg4_dim8_p1_slice :
+    ∀ (g : BooleanFun 8) (P : MvPolynomial (Fin 8) ℝ),
+      (∀ m ∈ P.support, (∑ i : Fin 8, m i) ≤ 4) →
+      (∀ x : Fin 8 → Bool, MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if g x then 1 else 0) →
+      g (fun _ => false) = false →
+      (Finset.univ.filter (fun x : Fin 8 → Bool =>
+        (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = 1 ∧ g x = true)).card = 8 →
+      (Finset.univ.filter (fun x : Fin 8 → Bool =>
+        (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = 2 ∧ g x = true)).card = 28 →
+      1 ≤ (Finset.univ.filter (fun x : Fin 8 → Bool =>
+        (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = 5 ∧ g x = true)).card →
+      (Finset.univ.filter (fun x : Fin 8 → Bool =>
+        (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = 5 ∧ g x = true)).card ≤ 2 →
+      False := by
+  sorry
+
+/-- **Unified `P2 / P3 ⇒ U` Forcing Theorem (`D = 8, w = (2^8, 1^5)`)**:
+Any normalized, origin-sensitive `D = 8, w = (2^8, 1^5)` Boolean function whose heavy base slice
+`F_0` has profile `P2` or `P3` forces at least one (in fact `≥ 3` for `P2` and all `5` for `P3`)
+unit light slice `F_{e_j}` to satisfy `S_1(F_{e_j}) = 8` and `S_4(F_{e_j}) = 1` (slice `U`). -/
+theorem d8_2x8_1x5_p2_p3_forces_u_slice :
+    ∀ (F : BooleanFun 13) (P : MvPolynomial (Fin 13) ℝ),
+      (∀ m ∈ P.support, (∑ i : Fin 13, (if i.val < 8 then 2 else 1) * m i) ≤ 8) →
+      (∀ x : Fin 13 → Bool,
+        MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if F x then 1 else 0) →
+      F (fun _ => false) = false →
+      (∀ i : Fin 13, F (fun j => decide (j = i)) = true) →
+      let sK : ℕ → ℕ := fun k =>
+        (Finset.univ.filter (fun x : Fin 8 → Bool =>
+          (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = k ∧
+          F (fun r : Fin 13 => if h : r.val < 8 then x ⟨r.val, h⟩ else false) = true)).card
+      sK 2 = 28 →
+      ((sK 3 = 34 ∧ sK 4 = 16) ∨ (sK 3 = 35 ∧ sK 4 = 21)) →
+      ∃ j : Fin 5,
+        let Fj : BooleanFun 8 := fun x =>
+          F (fun r : Fin 13 => if h : r.val < 8 then x ⟨r.val, h⟩ else decide (r.val - 8 = j.val))
+        (Finset.univ.filter (fun x : Fin 8 → Bool =>
+          (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = 1 ∧ Fj x = true)).card = 8 ∧
+        (Finset.univ.filter (fun x : Fin 8 → Bool =>
+          (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = 4 ∧ Fj x = true)).card = 1 := by
+  sorry
+
+/-- **Unconditional End-to-End `M4` Closure for `D = 8, w = (2^8, 1^k)` (`∀ k ≥ 5`)**:
+For every `k ≥ 5`, no normalized, origin-sensitive Boolean function `F : {0,1}^{8+k} → {0,1}`
+admits a real polynomial representation of weighted degree `≤ 8` under weights `(2^8, 1^k)`. -/
+theorem weighted_d8_no_2_8_1_k_poly :
+    ∀ (k : ℕ), 5 ≤ k →
+    ∀ (F : BooleanFun (8 + k)) (P : MvPolynomial (Fin (8 + k)) ℝ),
+      (∀ m ∈ P.support, (∑ i : Fin (8 + k), (if i.val < 8 then 2 else 1) * m i) ≤ 8) →
+      (∀ x : Fin (8 + k) → Bool,
+        MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if F x then 1 else 0) →
+      F (fun _ => false) = false →
+      (∀ i : Fin (8 + k), F (fun j => decide (j = i)) = true) →
+      False := by
+  sorry
+
 end DegreeSensitivity

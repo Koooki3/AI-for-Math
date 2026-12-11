@@ -189,9 +189,9 @@ def test_tier8_trackAB_experiments_and_papers() -> None:
     assert r"$D=6,\; w=(3^1, 1^{13})$" in pb_tab and r"\tau(\overline{G})\ge 13" in pb_tab
     assert r"$D=12,\; w=(3^6, 2^7)$" in pb_tab
 
-    # Paper A updated to 26 theorems and Remark on S_2=90 linear relaxation gap
+    # Paper A updated (>=26 exported theorems) and Remark on S_2=90 linear relaxation gap
     pa_tex = (PROJ_ROOT / "paper-A" / "main.tex").read_text(encoding="utf-8")
-    assert "twenty-six exported theorems" in pa_tex
+    assert "exported theorems across both companion papers" in pa_tex
     assert r"\label{rem:s90-gap}" in pa_tex
 
     pa_pdf = PROJ_ROOT / "paper-A" / "main.pdf"

@@ -532,4 +532,64 @@ theorem d8_2x8_1x5_three_profile_reduction :
         ∃ k : Fin 5, F (fun r : Fin 13 => if r.val < 8 then false else decide (r.val - 8 ≠ k.val)) = true)) :=
   d8_2x8_1x5_three_profile_reduction_raw
 
+theorem no_deg4_dim8_u_slice :
+    ∀ (g : BooleanFun 8) (P : MvPolynomial (Fin 8) ℝ),
+      (∀ m ∈ P.support, (∑ i : Fin 8, m i) ≤ 4) →
+      (∀ x : Fin 8 → Bool, MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if g x then 1 else 0) →
+      (Finset.univ.filter (fun x : Fin 8 → Bool =>
+        (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = 1 ∧ g x = true)).card = 8 →
+      (Finset.univ.filter (fun x : Fin 8 → Bool =>
+        (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = 4 ∧ g x = true)).card = 1 →
+      False :=
+  no_deg4_dim8_u_slice_raw
+
+theorem no_deg4_dim8_p1_slice :
+    ∀ (g : BooleanFun 8) (P : MvPolynomial (Fin 8) ℝ),
+      (∀ m ∈ P.support, (∑ i : Fin 8, m i) ≤ 4) →
+      (∀ x : Fin 8 → Bool, MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if g x then 1 else 0) →
+      g (fun _ => false) = false →
+      (Finset.univ.filter (fun x : Fin 8 → Bool =>
+        (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = 1 ∧ g x = true)).card = 8 →
+      (Finset.univ.filter (fun x : Fin 8 → Bool =>
+        (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = 2 ∧ g x = true)).card = 28 →
+      1 ≤ (Finset.univ.filter (fun x : Fin 8 → Bool =>
+        (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = 5 ∧ g x = true)).card →
+      (Finset.univ.filter (fun x : Fin 8 → Bool =>
+        (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = 5 ∧ g x = true)).card ≤ 2 →
+      False :=
+  no_deg4_dim8_p1_slice_raw
+
+theorem d8_2x8_1x5_p2_p3_forces_u_slice :
+    ∀ (F : BooleanFun 13) (P : MvPolynomial (Fin 13) ℝ),
+      (∀ m ∈ P.support, (∑ i : Fin 13, (if i.val < 8 then 2 else 1) * m i) ≤ 8) →
+      (∀ x : Fin 13 → Bool,
+        MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if F x then 1 else 0) →
+      F (fun _ => false) = false →
+      (∀ i : Fin 13, F (fun j => decide (j = i)) = true) →
+      let sK : ℕ → ℕ := fun k =>
+        (Finset.univ.filter (fun x : Fin 8 → Bool =>
+          (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = k ∧
+          F (fun r : Fin 13 => if h : r.val < 8 then x ⟨r.val, h⟩ else false) = true)).card
+      sK 2 = 28 →
+      ((sK 3 = 34 ∧ sK 4 = 16) ∨ (sK 3 = 35 ∧ sK 4 = 21)) →
+      ∃ j : Fin 5,
+        let Fj : BooleanFun 8 := fun x =>
+          F (fun r : Fin 13 => if h : r.val < 8 then x ⟨r.val, h⟩ else decide (r.val - 8 = j.val))
+        (Finset.univ.filter (fun x : Fin 8 → Bool =>
+          (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = 1 ∧ Fj x = true)).card = 8 ∧
+        (Finset.univ.filter (fun x : Fin 8 → Bool =>
+          (Finset.univ.filter (fun i : Fin 8 => x i = true)).card = 4 ∧ Fj x = true)).card = 1 :=
+  d8_2x8_1x5_p2_p3_forces_u_slice_raw
+
+theorem weighted_d8_no_2_8_1_k_poly :
+    ∀ (k : ℕ), 5 ≤ k →
+    ∀ (F : BooleanFun (8 + k)) (P : MvPolynomial (Fin (8 + k)) ℝ),
+      (∀ m ∈ P.support, (∑ i : Fin (8 + k), (if i.val < 8 then 2 else 1) * m i) ≤ 8) →
+      (∀ x : Fin (8 + k) → Bool,
+        MvPolynomial.eval (fun i => if x i then (1 : ℝ) else 0) P = if F x then 1 else 0) →
+      F (fun _ => false) = false →
+      (∀ i : Fin (8 + k), F (fun j => decide (j = i)) = true) →
+      False :=
+  weighted_d8_no_2_8_1_k_poly_raw
+
 end DegreeSensitivity

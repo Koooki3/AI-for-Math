@@ -15,5 +15,6 @@ public import DegreeSensitivity.WeightedEvenizationAndD6NoGo
 public import DegreeSensitivity.WeightedD12FarkasNoGo
 public import DegreeSensitivity.MultiPairCleanRigidity
 public import DegreeSensitivity.SupportExtensionAndD8Reduction
+public import DegreeSensitivity.D8UnifiedClosure
 
 @[expose] public section

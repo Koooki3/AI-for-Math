@@ -18,9 +18,8 @@ $D=6,\; w=(3^1, 1^{13})$ & $1.646320$ & Evenization + $\tau(\overline{G})\ge 13$
 $D=12,\; w=(3^6, 2^7)$ & $1.632360$ & 2 cleared int.\ duals ($\frac{4093}{5899} \le F(\1) \le \frac{53}{70}$) & \textbf{EXCLUDED} & \texttt{M4} (Lean 4) \\
 $D=12,\; w=(3^5, 2^9)$ & $1.634447$ & Bi-graded int.\ MILP infeas. & Screened out & \texttt{M1} (HiGHS MILP) \\
 $2{,}183$ three-block configs & $> \log_3 6$ & Floating-point LP infeas. & Screened out & \texttt{M1} (HiGHS LP) \\
-\midrule
-$D=8,\; w=(2^8, 1^5)$ & $1.632469$ & \texttt{M4}: $S_2(F_0)=28$, $\{P_1,P_2,P_3\}$; \texttt{M2}: $P_1$ UNSAT & \textbf{OPEN} ($P_2, P_3$) & Catalog master \\
-$D=8,\; w=(2^8, 1^6)$ & $1.654174$ & Dominated by $(2^8, 1^5)$ via $y_6=0$ & \textbf{OPEN} & Catalog live \\
+$D=8,\; w=(2^8, 1^5)$ & $1.632469$ & 3-profile + $P_1$/$U$ 7-cube mod-3 ($S_5\equiv 0, S_7\equiv 2$) & \textbf{EXCLUDED} & \texttt{M4} (Lean 4) \\
+$D=8,\; w=(2^8, 1^k)$ ($k\ge 6$) & $1.654174$ ($k=6$) & Dominated by $(2^8, 1^5)$ via $y_{6..k}=0$ & \textbf{EXCLUDED} & \texttt{M4} (Lean 4) \\
 \bottomrule
 \end{tabular}%
 }
