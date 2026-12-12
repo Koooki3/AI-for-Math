@@ -22,10 +22,14 @@ from mri.certificates import (
     verify_weighted_outer_witness,
 )
 from mri.governance import (
+    PINNED_RI_COMMIT,
+    PINNED_RI_VERSION,
     EngineeringTier,
     MathValidityTier,
     NoveltyTier,
     VerificationProfile,
+    import_ri,
+    resolve_ri_root,
 )
 from mri.lean_gate import _strip_lean_comments, audit_lean_directory, audit_palomar_compliance
 from mri.project_lint import (
@@ -311,3 +315,106 @@ def test_mi5_project_lint_negative_controls_and_repo_pass(tmp_path: Path) -> Non
     # Positive control on the real repository
     report = run_project_lint(REPO_ROOT)
     assert report.ok is True, report.findings
+
+
+# ---------------------------------------------------------------------------
+# M-I6: Pinned RI v0.5.5 deployment parity & end-to-end I7/I8/I9 checks
+# ---------------------------------------------------------------------------
+
+
+def test_mi6_ri_v055_deployment_attestation_utf8_and_zero_obs_replay(tmp_path: Path) -> None:
+    root = resolve_ri_root()
+    assert root is not None
+    expected_runtime = (REPO_ROOT / ".ri" / "runtime").resolve()
+    assert root.resolve() == expected_runtime
+    assert (REPO_ROOT / ".ri" / "PINNED_COMMIT.txt").read_text(encoding="utf-8").strip() == PINNED_RI_COMMIT
+    assert (expected_runtime / "PINNED_COMMIT.txt").read_text(encoding="utf-8").strip() == PINNED_RI_COMMIT
+
+    ri_mod = import_ri()
+    assert ri_mod.__version__ == PINNED_RI_VERSION
+    assert Path(ri_mod.__file__).resolve().is_relative_to(expected_runtime)
+
+    from ri import agent_api  # type: ignore[import-not-found]
+    from ri.__main__ import dispatch as ri_dispatch, parser as ri_parser  # type: ignore[import-not-found]
+    from ri.campaign import Campaigns, Sensitivity  # type: ignore[import-not-found]
+    from ri.contracts import RIError, canonical, digest, from_json  # type: ignore[import-not-found]
+    from ri.discovery import Discovery  # type: ignore[import-not-found]
+    from ri.ledger import Ledger  # type: ignore[import-not-found]
+    from ri.report import export_research_package, replay_research_package  # type: ignore[import-not-found]
+
+    # I8-ext: global from_json(bytes/bytearray) rejects UTF-8 BOM & UTF-16LE BOM
+    for bad in (b"\xef\xbb\xbf" + b'{"ok":1}', b"\xff\xfe" + '{"ok":1}'.encode("utf-16-le")):
+        with pytest.raises(RIError):
+            from_json(bad)
+        with pytest.raises(RIError):
+            from_json(bytearray(bad))
+
+    # I7-ext via MRI VerificationProfile.to_ri_attestation()
+    prof = VerificationProfile(
+        engineering=EngineeringTier.E3_RI_SCORE_REPLAY_VERIFIED,
+        math_validity=MathValidityTier.M4_KERNEL_VERIFIED,
+        novelty=NoveltyTier.N3_CANDIDATE_ORIGINAL,
+        semantic_bridge_complete=True,
+    )
+    att = prof.to_ri_attestation(
+        subject="DegreeSensitivity Theorem",
+        artifact_sha256="a" * 64,
+        verifier_kind="FORMAL_KERNEL",
+        independent_verifiers=("lean4", "nanoda", "con-ron"),
+        assumptions_whitelist=("Classical.choice", "Quot.sound", "propext"),
+    )
+    assert att.validity.value == "M4_KERNEL_VERIFIED"
+    with pytest.raises(RIError):
+        prof.to_ri_attestation(
+            subject="Injected\n## Fake",
+            artifact_sha256="a" * 64,
+            verifier_kind="FORMAL_KERNEL",
+            independent_verifiers=("lean4",),
+            assumptions_whitelist=("propext",),
+        )
+    with pytest.raises(RIError):
+        prof.to_ri_attestation(
+            subject="Dup Assumptions",
+            artifact_sha256="a" * 64,
+            verifier_kind="FORMAL_KERNEL",
+            independent_verifiers=("lean4",),
+            assumptions_whitelist=("propext", "propext"),
+        )
+
+    # I9 + CLI `ri discovery attest` + agent_api overview on pure-theory (replayed_obs == 0) ledger
+    db = tmp_path / "math.sqlite3"
+    ledger = Ledger(db)
+    ledger.init("theory")
+    q = ledger.question("MRI RI v0.5.5 deployment check")
+    Campaigns(ledger).set_question_visibility(q, b"k" * 32, Sensitivity.PUBLIC, reason="test")
+    cli_out = ri_dispatch(ri_parser().parse_args([
+        "--db", str(db), "discovery", "attest", q,
+        "--subject", "CLI M4 Theorem",
+        "--artifact-sha256", "b" * 64,
+        "--verifier-kind", "FORMAL_KERNEL",
+        "--verifiers", "lean4", "nanoda",
+        "--assumptions", "Classical.choice", "propext",
+        "--semantic-bridge-complete",
+        "--engineering", "E3_SCORE_REPLAY_VERIFIED",
+        "--validity", "M4_KERNEL_VERIFIED",
+        "--novelty", "N3_CANDIDATE_ORIGINAL",
+    ]))
+    assert isinstance(cli_out, dict) and len(cli_out["id"]) == 64
+    Discovery(ledger).record_attestation(q, att)
+    ov = agent_api.research_overview(ledger, q)
+    assert len(ov["attestations"]) == 2
+
+    pkg = tmp_path / "pkg"
+    export_research_package(ledger, q, pkg)
+    rep = replay_research_package(pkg)
+    assert rep["replay_available"] is False
+    assert rep["capability"] == "CHECKSUM_VERIFIED_PACKAGE_NO_OBSERVATIONS"
+    assert rep["attestations_verified"] == 2
+
+    # Tampering bundle attestations on unpinned zero-obs replay MUST fail (I9)
+    mf = json.loads((pkg / "manifest.json").read_text(encoding="utf-8"))
+    mf["bundle"]["attestations"] = []
+    mf["bundle_sha256"] = digest(canonical(mf["bundle"]).encode())
+    (pkg / "manifest.json").write_text(json.dumps(mf, indent=2, sort_keys=True), encoding="utf-8")
+    with pytest.raises(RIError):
+        replay_research_package(pkg)

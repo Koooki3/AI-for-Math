@@ -121,7 +121,7 @@ class MathTrustTier(str, Enum):
 
 
 PINNED_RI_VERSION = "0.5.5.dev0"
-PINNED_RI_COMMIT = "c307de982a3bb9ebd43e609c8e7dc68f9e0122d3"
+PINNED_RI_COMMIT = "0d510359908e64e4774bd29ee398c04598daee9f"
 
 DEFAULT_RI_CANDIDATES = (
     Path(__file__).resolve().parents[1] / ".ri" / "runtime",
