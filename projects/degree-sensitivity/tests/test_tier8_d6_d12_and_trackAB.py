@@ -191,7 +191,10 @@ def test_tier8_trackAB_experiments_and_papers() -> None:
 
     # Paper A updated (>=26 exported theorems) and Remark on S_2=90 linear relaxation gap
     pa_tex = (PROJ_ROOT / "paper-A" / "main.tex").read_text(encoding="utf-8")
-    assert "exported theorems across both companion papers" in pa_tex
+    assert (
+        "exported theorems across both companion papers" in pa_tex
+        or "exported theorems across our companion Lean~4 suite" in pa_tex
+    )
     assert r"\label{rem:s90-gap}" in pa_tex
 
     pa_pdf = PROJ_ROOT / "paper-A" / "main.pdf"

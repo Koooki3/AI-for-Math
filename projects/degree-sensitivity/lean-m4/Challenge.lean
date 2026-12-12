@@ -1215,4 +1215,95 @@ theorem d5_orbit41_unique_delta_no_deg5_boolean_lift :
       False := by
   sorry
 
+/-- **Branch (B) + FAC Weight-10 Convolution Capacity Obstruction (`S_2 = 90`, `M4`, Tier-13)**:
+In the unique FAC Branch (B) spectrum `(0, 0, 8)` on `S_2 = 90`, let `N = {A ∈ C([14], 5) : rawZ A = -1}`:
+(1) `m_U ≤ 4` for all 10-subsets `U`, and sharpened `m_U ≤ 3` whenever `U` meets the defect edge `D`;
+(2) `∑_{|U|=10} m_U = 1008`, `∑_v C(r_v, 2) ≥ 38`, `∑_{|U|=10} C(m_U, 2) ≥ 240`, and `|{U : m_U = 0}| ≥ 117`;
+(3) `P_U + N_U = M_U`, `2 * N_U + M_U ≤ m_U`, and `P_U + 3 * N_U ≤ m_U`;
+(4) Any two disjoint supports `A, B ∈ N` admit a third `C ∈ N \ {A, B}` with `C ⊆ A ∪ B`;
+    if `(A ∪ B) ∩ D` is nonempty then `m_{A ∪ B} = 3` and `P_{A ∪ B} = 0`; and whenever `m_{A ∪ B} = 3`,
+    the complement `(A ∪ B) \ C` is forced to satisfy `rawZ ((A ∪ B) \ C) = 1`. -/
+theorem s2_eq_90_branchB_fac_weight10_capacity_obstruction :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ k : Fin 14, f (fun m => decide (m = k)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun k => !x k) = !(f x)) →
+      (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 2 ∧ f x = true)).card = 90 →
+      let rawZ : Finset (Fin 14) → ℤ := fun T =>
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+      let rawCS : Finset (Fin 14) → ℤ := fun T =>
+        if T.card = 1 then (rawZ T - 1) * (rawZ T - 2)
+        else if T.card = 2 ∨ T.card = 3 then rawZ T * (rawZ T + 1)
+        else if T.card = 4 ∨ T.card = 5 then rawZ T * (rawZ T - 1)
+        else 0
+      let rawPS : Fin 14 → Fin 14 → ℤ := fun u v =>
+        ∑ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ u ∈ T ∧ v ∈ T), rawCS T
+      let rawDefDeg : Fin 14 → ℤ := fun u =>
+        ∑ m ∈ Finset.univ.erase u, if f (fun r => decide (r = u ∨ r = m)) = false then (1 : ℤ) else 0
+      (∀ i j k : Fin 14, i ≠ j → i ≠ k → j ≠ k →
+        rawDefDeg i = 0 → rawDefDeg j = 0 → rawDefDeg k = 0 →
+        ¬ (rawPS i j = 0 ∧ rawPS i k = 0)) →
+      (∀ v : Fin 14, ∃ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5),
+        rawCS T ≠ 0 ∧ v ∈ T) →
+      let N : Finset (Finset (Fin 14)) :=
+        (Finset.powersetCard 5 (Finset.univ : Finset (Fin 14))).filter (fun T => rawZ T = -1)
+      let U10 : Finset (Finset (Fin 14)) := Finset.powersetCard 10 (Finset.univ : Finset (Fin 14))
+      let D : Finset (Fin 14) := Finset.univ.filter (fun v => rawDefDeg v ≠ 0)
+      let mU : Finset (Fin 14) → ℕ := fun U => (N.filter (fun A => A ⊆ U)).card
+      let PU : Finset (Fin 14) → ℕ := fun U =>
+        ((Finset.powersetCard 2 (Finset.powersetCard 5 U)).filter (fun P =>
+          ∃ A B, P = {A, B} ∧ Disjoint A B ∧ rawZ A = 1 ∧ rawZ B = 1)).card
+      let NU : Finset (Fin 14) → ℕ := fun U =>
+        ((Finset.powersetCard 2 (Finset.powersetCard 5 U)).filter (fun P =>
+          ∃ A B, P = {A, B} ∧ Disjoint A B ∧ rawZ A = -1 ∧ rawZ B = -1)).card
+      let MU : Finset (Fin 14) → ℕ := fun U =>
+        ((Finset.powersetCard 2 (Finset.powersetCard 5 U)).filter (fun P =>
+          ∃ A B, P = {A, B} ∧ Disjoint A B ∧
+            ((rawZ A = 1 ∧ rawZ B = -1) ∨ (rawZ A = -1 ∧ rawZ B = 1)))).card
+      (∀ U ∈ U10, mU U ≤ 4) ∧
+      (∀ U ∈ U10, (U ∩ D).Nonempty → mU U ≤ 3) ∧
+      (∑ U ∈ U10, mU U) = 1008 ∧
+      38 ≤ (∑ v : Fin 14, Nat.choose (N.filter (fun A => v ∈ A)).card 2) ∧
+      240 ≤ (∑ U ∈ U10, Nat.choose (mU U) 2) ∧
+      117 ≤ (U10.filter (fun U => mU U = 0)).card ∧
+      (∀ U ∈ U10, PU U + NU U = MU U ∧ 2 * NU U + MU U ≤ mU U ∧ PU U + 3 * NU U ≤ mU U) ∧
+      (∀ A ∈ N, ∀ B ∈ N, Disjoint A B → ∃ C ∈ N, C ≠ A ∧ C ≠ B ∧ C ⊆ A ∪ B) ∧
+      (∀ A ∈ N, ∀ B ∈ N, Disjoint A B → ((A ∪ B) ∩ D).Nonempty → mU (A ∪ B) = 3 ∧ PU (A ∪ B) = 0) ∧
+      (∀ A ∈ N, ∀ B ∈ N, Disjoint A B → mU (A ∪ B) = 3 →
+        ∀ C ∈ N, C ≠ A → C ≠ B → C ⊆ A ∪ B → rawZ ((A ∪ B) \ C) = 1) := by
+  sorry
+
+/-- **Full Unconditional `S_2 = 91` (`N_0 = 0`) Anomaly-Budget Bounds (`M4`, Tier-13)**:
+When `S_2(f) = 91` and no unordered pair is clean (`N_0 = 0`), unconditionally
+`5 * p + 7 * n_3 + 10 * n_1 + 20 * h_5 + 27 * h_3 + 30 * h_1 ≤ 49`, forcing
+`p ≤ 9`, `n_3 ≤ 7`, `n_1 ≤ 4`, and `h_1 + h_3 + h_5 ≤ 2` (at most 2 higher-slack anomalies `r_T ≥ 6`). -/
+theorem s2_eq_91_no_clean_pair_full_anomaly_bounds :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ k : Fin 14, f (fun m => decide (m = k)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun k => !x k) = !(f x)) →
+      (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 2 ∧ f x = true)).card = 91 →
+      let rawZ : Finset (Fin 14) → ℤ := fun T =>
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+      let rawCS : Finset (Fin 14) → ℤ := fun T =>
+        if T.card = 1 then (rawZ T - 1) * (rawZ T - 2)
+        else if T.card = 2 ∨ T.card = 3 then rawZ T * (rawZ T + 1)
+        else if T.card = 4 ∨ T.card = 5 then rawZ T * (rawZ T - 1)
+        else 0
+      let rawPS : Fin 14 → Fin 14 → ℤ := fun u v =>
+        ∑ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ u ∈ T ∧ v ∈ T), rawCS T
+      (∀ i j : Fin 14, i ≠ j → rawPS i j ≠ 0) →
+      let Sle5 := (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5)
+      let p : ℕ := (Sle5.filter (fun T => T.card = 5 ∧ rawZ T = 2)).card
+      let n3 : ℕ := (Sle5.filter (fun T => T.card = 3 ∧ rawCS T = 2)).card
+      let n1 : ℕ := (Sle5.filter (fun T => T.card = 1 ∧ rawCS T = 2)).card
+      let h5 : ℕ := (Sle5.filter (fun T => T.card = 5 ∧ 6 ≤ rawCS T)).card
+      let h3 : ℕ := (Sle5.filter (fun T => T.card = 3 ∧ 6 ≤ rawCS T)).card
+      let h1c : ℕ := (Sle5.filter (fun T => T.card = 1 ∧ 6 ≤ rawCS T)).card
+      5 * p + 7 * n3 + 10 * n1 + 20 * h5 + 27 * h3 + 30 * h1c ≤ 49 ∧
+      p ≤ 9 ∧ n3 ≤ 7 ∧ n1 ≤ 4 ∧ h1c + h3 + h5 ≤ 2 := by
+  sorry
+
 end DegreeSensitivity

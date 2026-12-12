@@ -222,8 +222,9 @@ def test_tier9_papers_revisions_and_compiled_pdfs() -> None:
         or "24{,}603" in tex_a
         or "25{,}277" in tex_a
         or "26{,}070" in tex_a
+        or "26{,}232" in tex_a
     )
-    assert "32" in tex_a or "36" in tex_a or "44" in tex_a or "50" in tex_a
+    assert "32" in tex_a or "36" in tex_a or "44" in tex_a or "50" in tex_a or "52" in tex_a
 
     # Paper B checks
     assert "thm:support-extension-gran" in tex_b
@@ -238,8 +239,9 @@ def test_tier9_papers_revisions_and_compiled_pdfs() -> None:
         or "24{,}603" in tex_b
         or "25{,}277" in tex_b
         or "26{,}070" in tex_b
+        or "26{,}232" in tex_b
     )
-    assert "32" in tex_b or "36" in tex_b or "44" in tex_b or "50" in tex_b
+    assert "32" in tex_b or "36" in tex_b or "44" in tex_b or "50" in tex_b or "52" in tex_b
 
     # Both PDFs exist and are non-trivial valid PDFs
     for pdf in (pdf_a, pdf_b):

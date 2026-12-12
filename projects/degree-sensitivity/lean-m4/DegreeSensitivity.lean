@@ -22,5 +22,6 @@ public import DegreeSensitivity.TrackAPos2ObstructionAndBounds
 public import DegreeSensitivity.BranchBUniqueSpectrumAndConvolution
 public import DegreeSensitivity.SingleNegativeTriangleComplex
 public import DegreeSensitivity.Orbit41HighWalshNoLift
+public import DegreeSensitivity.BranchBWeight10Obstruction
 
 @[expose] public section

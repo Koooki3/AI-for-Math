@@ -51,7 +51,9 @@
     "DegreeSensitivity.fourier_booleanity_convolution_exact_and_mod2_parity",
     "DegreeSensitivity.isolated_r2_single_negative_triangle_complex_structure",
     "DegreeSensitivity.isolated_r2_deg3_anomaly_complex_structure",
-    "DegreeSensitivity.d5_orbit41_unique_delta_no_deg5_boolean_lift"
+    "DegreeSensitivity.d5_orbit41_unique_delta_no_deg5_boolean_lift",
+    "DegreeSensitivity.s2_eq_90_branchB_fac_weight10_capacity_obstruction",
+    "DegreeSensitivity.s2_eq_91_no_clean_pair_full_anomaly_bounds"
   ],
   "definition_names": [],
   "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"],

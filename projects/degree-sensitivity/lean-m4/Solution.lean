@@ -1307,4 +1307,212 @@ theorem d5_orbit41_unique_delta_no_deg5_boolean_lift :
   intro hpos hneg
   exact d5_orbit41_unique_delta_no_deg5_boolean_lift_raw F0 hdeg h0 h1 h2 hsd hpos hneg
 
+theorem s2_eq_90_branchB_fac_weight10_capacity_obstruction :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ k : Fin 14, f (fun m => decide (m = k)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun k => !x k) = !(f x)) →
+      (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 2 ∧ f x = true)).card = 90 →
+      let rawZ : Finset (Fin 14) → ℤ := fun T =>
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+      let rawCS : Finset (Fin 14) → ℤ := fun T =>
+        if T.card = 1 then (rawZ T - 1) * (rawZ T - 2)
+        else if T.card = 2 ∨ T.card = 3 then rawZ T * (rawZ T + 1)
+        else if T.card = 4 ∨ T.card = 5 then rawZ T * (rawZ T - 1)
+        else 0
+      let rawPS : Fin 14 → Fin 14 → ℤ := fun u v =>
+        ∑ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ u ∈ T ∧ v ∈ T), rawCS T
+      let rawDefDeg : Fin 14 → ℤ := fun u =>
+        ∑ m ∈ Finset.univ.erase u, if f (fun r => decide (r = u ∨ r = m)) = false then (1 : ℤ) else 0
+      (∀ i j k : Fin 14, i ≠ j → i ≠ k → j ≠ k →
+        rawDefDeg i = 0 → rawDefDeg j = 0 → rawDefDeg k = 0 →
+        ¬ (rawPS i j = 0 ∧ rawPS i k = 0)) →
+      (∀ v : Fin 14, ∃ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5),
+        rawCS T ≠ 0 ∧ v ∈ T) →
+      let N : Finset (Finset (Fin 14)) :=
+        (Finset.powersetCard 5 (Finset.univ : Finset (Fin 14))).filter (fun T => rawZ T = -1)
+      let U10 : Finset (Finset (Fin 14)) := Finset.powersetCard 10 (Finset.univ : Finset (Fin 14))
+      let D : Finset (Fin 14) := Finset.univ.filter (fun v => rawDefDeg v ≠ 0)
+      let mU : Finset (Fin 14) → ℕ := fun U => (N.filter (fun A => A ⊆ U)).card
+      let PU : Finset (Fin 14) → ℕ := fun U =>
+        ((Finset.powersetCard 2 (Finset.powersetCard 5 U)).filter (fun P =>
+          ∃ A B, P = {A, B} ∧ Disjoint A B ∧ rawZ A = 1 ∧ rawZ B = 1)).card
+      let NU : Finset (Fin 14) → ℕ := fun U =>
+        ((Finset.powersetCard 2 (Finset.powersetCard 5 U)).filter (fun P =>
+          ∃ A B, P = {A, B} ∧ Disjoint A B ∧ rawZ A = -1 ∧ rawZ B = -1)).card
+      let MU : Finset (Fin 14) → ℕ := fun U =>
+        ((Finset.powersetCard 2 (Finset.powersetCard 5 U)).filter (fun P =>
+          ∃ A B, P = {A, B} ∧ Disjoint A B ∧
+            ((rawZ A = 1 ∧ rawZ B = -1) ∨ (rawZ A = -1 ∧ rawZ B = 1)))).card
+      (∀ U ∈ U10, mU U ≤ 4) ∧
+      (∀ U ∈ U10, (U ∩ D).Nonempty → mU U ≤ 3) ∧
+      (∑ U ∈ U10, mU U) = 1008 ∧
+      38 ≤ (∑ v : Fin 14, Nat.choose (N.filter (fun A => v ∈ A)).card 2) ∧
+      240 ≤ (∑ U ∈ U10, Nat.choose (mU U) 2) ∧
+      117 ≤ (U10.filter (fun U => mU U = 0)).card ∧
+      (∀ U ∈ U10, PU U + NU U = MU U ∧ 2 * NU U + MU U ≤ mU U ∧ PU U + 3 * NU U ≤ mU U) ∧
+      (∀ A ∈ N, ∀ B ∈ N, Disjoint A B → ∃ C ∈ N, C ≠ A ∧ C ≠ B ∧ C ⊆ A ∪ B) ∧
+      (∀ A ∈ N, ∀ B ∈ N, Disjoint A B → ((A ∪ B) ∩ D).Nonempty → mU (A ∪ B) = 3 ∧ PU (A ∪ B) = 0) ∧
+      (∀ A ∈ N, ∀ B ∈ N, Disjoint A B → mU (A ∪ B) = 3 →
+        ∀ C ∈ N, C ≠ A → C ≠ B → C ⊆ A ∪ B → rawZ ((A ∪ B) \ C) = 1) := by
+  intro f hdeg h0 h1 hsd hs2
+  dsimp only
+  intro hbranchB hfac
+  have hbranchB' : ∀ i j k : Fin 14, i ≠ j → i ≠ k → j ≠ k →
+      defectDeg f i = 0 → defectDeg f j = 0 → defectDeg f k = 0 →
+      ¬ (pairSlack f i j = 0 ∧ pairSlack f i k = 0) := by
+    intro i j k hij hik hjk hi hj hk hcl
+    apply hbranchB i j k hij hik hjk hi hj hk
+    rw [sol_rawPS_eq f hdeg i j, sol_rawPS_eq f hdeg i k]; exact hcl
+  have hfac' : ∀ v : Fin 14, ∃ T ∈ subsetsLe5, coeffSlack f T ≠ 0 ∧ v ∈ T := by
+    intro v; obtain ⟨T, hTm, hcs, hv⟩ := hfac v
+    have hT5 : T.card ≤ 5 := (Finset.mem_filter.mp hTm).2
+    refine ⟨T, hTm, ?_, hv⟩
+    rwa [sol_rawCS_eq f hdeg hT5] at hcs
+  have hmain := s2_eq_90_branchB_fac_weight10_capacity_obstruction_raw f hdeg h0 h1 hsd hs2 hbranchB' hfac'
+  dsimp only at hmain
+  have hNeq : (Finset.powersetCard 5 (Finset.univ : Finset (Fin 14))).filter
+      (fun T => (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024 = -1) =
+      (Finset.powersetCard 5 (Finset.univ : Finset (Fin 14))).filter (fun T => zCoeff f T = -1) := by
+    ext T; simp only [Finset.mem_filter, Finset.mem_powersetCard]
+    exact ⟨fun ⟨⟨hs, h5⟩, hz⟩ => ⟨⟨hs, h5⟩, by rwa [← sol_rawZ_eq f hdeg (by omega : T.card ≤ 5)]⟩,
+           fun ⟨⟨hs, h5⟩, hz⟩ => ⟨⟨hs, h5⟩, by rwa [sol_rawZ_eq f hdeg (by omega : T.card ≤ 5)]⟩⟩
+  have hPU_eq : ∀ U : Finset (Fin 14),
+      ((Finset.powersetCard 2 (Finset.powersetCard 5 U)).filter (fun P =>
+        ∃ A B, P = {A, B} ∧ Disjoint A B ∧
+          (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ A, if x a then (-1 : ℤ) else 1)) / 1024 = 1 ∧
+          (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ B, if x a then (-1 : ℤ) else 1)) / 1024 = 1)) =
+      ((Finset.powersetCard 2 (Finset.powersetCard 5 U)).filter (fun P =>
+        ∃ A B, P = {A, B} ∧ Disjoint A B ∧ zCoeff f A = 1 ∧ zCoeff f B = 1)) := by
+    intro U; ext P; simp only [Finset.mem_filter, Finset.mem_powersetCard]
+    constructor
+    · rintro ⟨⟨hPsub, hP2⟩, A, B, rfl, hdj, hA1, hB1⟩
+      have hA5 := (Finset.mem_powersetCard.mp (hPsub (Finset.mem_insert_self A {B}))).2
+      have hB5 := (Finset.mem_powersetCard.mp (hPsub (Finset.mem_insert_of_mem (Finset.mem_singleton_self B)))).2
+      exact ⟨⟨hPsub, hP2⟩, A, B, rfl, hdj, by rwa [← sol_rawZ_eq f hdeg (by omega : A.card ≤ 5)],
+        by rwa [← sol_rawZ_eq f hdeg (by omega : B.card ≤ 5)]⟩
+    · rintro ⟨⟨hPsub, hP2⟩, A, B, rfl, hdj, hA1, hB1⟩
+      have hA5 := (Finset.mem_powersetCard.mp (hPsub (Finset.mem_insert_self A {B}))).2
+      have hB5 := (Finset.mem_powersetCard.mp (hPsub (Finset.mem_insert_of_mem (Finset.mem_singleton_self B)))).2
+      exact ⟨⟨hPsub, hP2⟩, A, B, rfl, hdj, by rwa [sol_rawZ_eq f hdeg (by omega : A.card ≤ 5)],
+        by rwa [sol_rawZ_eq f hdeg (by omega : B.card ≤ 5)]⟩
+  have hNU_eq : ∀ U : Finset (Fin 14),
+      ((Finset.powersetCard 2 (Finset.powersetCard 5 U)).filter (fun P =>
+        ∃ A B, P = {A, B} ∧ Disjoint A B ∧
+          (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ A, if x a then (-1 : ℤ) else 1)) / 1024 = -1 ∧
+          (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ B, if x a then (-1 : ℤ) else 1)) / 1024 = -1)) =
+      ((Finset.powersetCard 2 (Finset.powersetCard 5 U)).filter (fun P =>
+        ∃ A B, P = {A, B} ∧ Disjoint A B ∧ zCoeff f A = -1 ∧ zCoeff f B = -1)) := by
+    intro U; ext P; simp only [Finset.mem_filter, Finset.mem_powersetCard]
+    constructor
+    · rintro ⟨⟨hPsub, hP2⟩, A, B, rfl, hdj, hA1, hB1⟩
+      have hA5 := (Finset.mem_powersetCard.mp (hPsub (Finset.mem_insert_self A {B}))).2
+      have hB5 := (Finset.mem_powersetCard.mp (hPsub (Finset.mem_insert_of_mem (Finset.mem_singleton_self B)))).2
+      exact ⟨⟨hPsub, hP2⟩, A, B, rfl, hdj, by rwa [← sol_rawZ_eq f hdeg (by omega : A.card ≤ 5)],
+        by rwa [← sol_rawZ_eq f hdeg (by omega : B.card ≤ 5)]⟩
+    · rintro ⟨⟨hPsub, hP2⟩, A, B, rfl, hdj, hA1, hB1⟩
+      have hA5 := (Finset.mem_powersetCard.mp (hPsub (Finset.mem_insert_self A {B}))).2
+      have hB5 := (Finset.mem_powersetCard.mp (hPsub (Finset.mem_insert_of_mem (Finset.mem_singleton_self B)))).2
+      exact ⟨⟨hPsub, hP2⟩, A, B, rfl, hdj, by rwa [sol_rawZ_eq f hdeg (by omega : A.card ≤ 5)],
+        by rwa [sol_rawZ_eq f hdeg (by omega : B.card ≤ 5)]⟩
+  have hMU_eq : ∀ U : Finset (Fin 14),
+      ((Finset.powersetCard 2 (Finset.powersetCard 5 U)).filter (fun P =>
+        ∃ A B, P = {A, B} ∧ Disjoint A B ∧
+          (((∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ A, if x a then (-1 : ℤ) else 1)) / 1024 = 1 ∧
+            (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ B, if x a then (-1 : ℤ) else 1)) / 1024 = -1) ∨
+           ((∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ A, if x a then (-1 : ℤ) else 1)) / 1024 = -1 ∧
+            (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ B, if x a then (-1 : ℤ) else 1)) / 1024 = 1)))) =
+      ((Finset.powersetCard 2 (Finset.powersetCard 5 U)).filter (fun P =>
+        ∃ A B, P = {A, B} ∧ Disjoint A B ∧
+          ((zCoeff f A = 1 ∧ zCoeff f B = -1) ∨ (zCoeff f A = -1 ∧ zCoeff f B = 1)))) := by
+    intro U; ext P; simp only [Finset.mem_filter, Finset.mem_powersetCard]
+    constructor
+    · rintro ⟨⟨hPsub, hP2⟩, A, B, rfl, hdj, hor⟩
+      have hA5 := (Finset.mem_powersetCard.mp (hPsub (Finset.mem_insert_self A {B}))).2
+      have hB5 := (Finset.mem_powersetCard.mp (hPsub (Finset.mem_insert_of_mem (Finset.mem_singleton_self B)))).2
+      rw [sol_rawZ_eq f hdeg (by omega : A.card ≤ 5), sol_rawZ_eq f hdeg (by omega : B.card ≤ 5)] at hor
+      exact ⟨⟨hPsub, hP2⟩, A, B, rfl, hdj, hor⟩
+    · rintro ⟨⟨hPsub, hP2⟩, A, B, rfl, hdj, hor⟩
+      have hA5 := (Finset.mem_powersetCard.mp (hPsub (Finset.mem_insert_self A {B}))).2
+      have hB5 := (Finset.mem_powersetCard.mp (hPsub (Finset.mem_insert_of_mem (Finset.mem_singleton_self B)))).2
+      rw [← sol_rawZ_eq f hdeg (by omega : A.card ≤ 5), ← sol_rawZ_eq f hdeg (by omega : B.card ≤ 5)] at hor
+      exact ⟨⟨hPsub, hP2⟩, A, B, rfl, hdj, hor⟩
+  rw [hNeq]
+  simp_rw [hPU_eq, hNU_eq, hMU_eq]
+  rcases hmain with ⟨h1', h2', h3', h4', h5', h6', h7', h8', h9', h10'⟩
+  refine ⟨h1', h2', h3', h4', h5', h6', h7', h8', h9', ?_⟩
+  intro A hA B hB hdj hm3 C hC hCA hCB hCsub
+  have hA5 := (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hA).1).2
+  have hB5 := (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hB).1).2
+  have hC5 := (Finset.mem_powersetCard.mp (Finset.mem_filter.mp hC).1).2
+  have hsd5 : ((A ∪ B) \ C).card ≤ 5 := by
+    rw [Finset.card_sdiff_of_subset hCsub, Finset.card_union_of_disjoint hdj, hA5, hB5, hC5]
+  rw [sol_rawZ_eq f hdeg hsd5]
+  exact h10' A hA B hB hdj hm3 C hC hCA hCB hCsub
+
+theorem s2_eq_91_no_clean_pair_full_anomaly_bounds :
+    ∀ f : BooleanFun 14, polyDegree f ≤ 5 →
+      f (fun _ => false) = false →
+      (∀ k : Fin 14, f (fun m => decide (m = k)) = true) →
+      (∀ x : Fin 14 → Bool, f (fun k => !x k) = !(f x)) →
+      (Finset.univ.filter (fun x : Fin 14 → Bool =>
+        (Finset.univ.filter (fun i : Fin 14 => x i = true)).card = 2 ∧ f x = true)).card = 91 →
+      let rawZ : Finset (Fin 14) → ℤ := fun T =>
+        (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024
+      let rawCS : Finset (Fin 14) → ℤ := fun T =>
+        if T.card = 1 then (rawZ T - 1) * (rawZ T - 2)
+        else if T.card = 2 ∨ T.card = 3 then rawZ T * (rawZ T + 1)
+        else if T.card = 4 ∨ T.card = 5 then rawZ T * (rawZ T - 1)
+        else 0
+      let rawPS : Fin 14 → Fin 14 → ℤ := fun u v =>
+        ∑ T ∈ (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5 ∧ u ∈ T ∧ v ∈ T), rawCS T
+      (∀ i j : Fin 14, i ≠ j → rawPS i j ≠ 0) →
+      let Sle5 := (Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5)
+      let p : ℕ := (Sle5.filter (fun T => T.card = 5 ∧ rawZ T = 2)).card
+      let n3 : ℕ := (Sle5.filter (fun T => T.card = 3 ∧ rawCS T = 2)).card
+      let n1 : ℕ := (Sle5.filter (fun T => T.card = 1 ∧ rawCS T = 2)).card
+      let h5 : ℕ := (Sle5.filter (fun T => T.card = 5 ∧ 6 ≤ rawCS T)).card
+      let h3 : ℕ := (Sle5.filter (fun T => T.card = 3 ∧ 6 ≤ rawCS T)).card
+      let h1c : ℕ := (Sle5.filter (fun T => T.card = 1 ∧ 6 ≤ rawCS T)).card
+      5 * p + 7 * n3 + 10 * n1 + 20 * h5 + 27 * h3 + 30 * h1c ≤ 49 ∧
+      p ≤ 9 ∧ n3 ≤ 7 ∧ n1 ≤ 4 ∧ h1c + h3 + h5 ≤ 2 := by
+  intro f hdeg h0 h1 hsd hs2
+  dsimp only
+  intro hno_clean
+  have hno_clean' : ∀ i j : Fin 14, i ≠ j → pairSlack f i j ≠ 0 := by
+    intro i j hij; have h := hno_clean i j hij; rwa [sol_rawPS_eq f hdeg i j] at h
+  have hmain := s2_eq_91_no_clean_pair_full_anomaly_bounds_raw f hdeg h0 h1 hsd hs2 hno_clean'
+  dsimp only at hmain
+  have heq_p : ((Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5)).filter
+      (fun T => T.card = 5 ∧ (∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024 = 2) =
+      subsetsLe5.filter (fun T => T.card = 5 ∧ zCoeff f T = 2) := by
+    ext T; simp only [subsetsLe5, Finset.mem_filter]; constructor
+    · rintro ⟨hT, h5, hz⟩; exact ⟨hT, h5, by rwa [← sol_rawZ_eq f hdeg hT.2]⟩
+    · rintro ⟨hT, h5, hz⟩; exact ⟨hT, h5, by rwa [sol_rawZ_eq f hdeg hT.2]⟩
+  have heq_cs_eq : ∀ k : ℕ,
+      ((Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5)).filter
+        (fun T => T.card = k ∧
+          (if T.card = 1 then ((∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024 - 1) * ((∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024 - 2)
+           else if T.card = 2 ∨ T.card = 3 then ((∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024) * ((∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024 + 1)
+           else if T.card = 4 ∨ T.card = 5 then ((∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024) * ((∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024 - 1)
+           else 0) = 2) =
+      subsetsLe5.filter (fun T => T.card = k ∧ coeffSlack f T = 2) := by
+    intro k; ext T; simp only [subsetsLe5, Finset.mem_filter]; constructor
+    · rintro ⟨hT, hk, hcs⟩; exact ⟨hT, hk, by rwa [← sol_rawCS_eq f hdeg hT.2]⟩
+    · rintro ⟨hT, hk, hcs⟩; exact ⟨hT, hk, by rwa [sol_rawCS_eq f hdeg hT.2]⟩
+  have heq_cs_ge : ∀ k : ℕ,
+      ((Finset.univ : Finset (Finset (Fin 14))).filter (fun T => T.card ≤ 5)).filter
+        (fun T => T.card = k ∧
+          6 ≤ (if T.card = 1 then ((∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024 - 1) * ((∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024 - 2)
+           else if T.card = 2 ∨ T.card = 3 then ((∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024) * ((∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024 + 1)
+           else if T.card = 4 ∨ T.card = 5 then ((∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024) * ((∑ x : Fin 14 → Bool, (if f x then (-1 : ℤ) else 1) * (∏ a ∈ T, if x a then (-1 : ℤ) else 1)) / 1024 - 1)
+           else 0)) =
+      subsetsLe5.filter (fun T => T.card = k ∧ 6 ≤ coeffSlack f T) := by
+    intro k; ext T; simp only [subsetsLe5, Finset.mem_filter]; constructor
+    · rintro ⟨hT, hk, hcs⟩; exact ⟨hT, hk, by rwa [← sol_rawCS_eq f hdeg hT.2]⟩
+    · rintro ⟨hT, hk, hcs⟩; exact ⟨hT, hk, by rwa [sol_rawCS_eq f hdeg hT.2]⟩
+  rw [heq_p, heq_cs_eq 3, heq_cs_eq 1, heq_cs_ge 5, heq_cs_ge 3, heq_cs_ge 1]
+  exact hmain
+
 end DegreeSensitivity
