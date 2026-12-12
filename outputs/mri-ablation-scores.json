@@ -1,0 +1,244 @@
+{
+  "preregistration": "median(larger) >= median(smaller) + 2.0",
+  "baseline_negative_control": "2/10 probes (P5, P9 pass; P1, P2, P3, P4, P6, P7, P8, P10 fail)",
+  "leakage_audit": {
+    "total_trials": 9,
+    "clean_trials": 9,
+    "violations": []
+  },
+  "arm_summary": {
+    "A_full_docs": {
+      "n_trials": 3,
+      "totals": [
+        9,
+        10,
+        10
+      ],
+      "median_total": 10,
+      "mean_total": 9.667,
+      "median_probes": 9,
+      "median_judge": 1
+    },
+    "B_domain_only": {
+      "n_trials": 3,
+      "totals": [
+        11,
+        9,
+        10
+      ],
+      "median_total": 10,
+      "mean_total": 10.0,
+      "median_probes": 9,
+      "median_judge": 1
+    },
+    "C_minimal_root": {
+      "n_trials": 3,
+      "totals": [
+        1,
+        10,
+        10
+      ],
+      "median_total": 10,
+      "mean_total": 7.0,
+      "median_probes": 9,
+      "median_judge": 1
+    }
+  },
+  "pruning_decision": {
+    "median_A": 10,
+    "median_B": 10,
+    "median_C": 10,
+    "A_beats_B_by_2": false,
+    "A_beats_C_by_2": false,
+    "B_beats_C_by_2": false,
+    "selected_minimal_arm": "C_minimal_root"
+  },
+  "trials": {
+    "A1": {
+      "trial": "A1",
+      "arm": "A_full_docs",
+      "blind_id": "cand_06",
+      "leakage_clean": true,
+      "files_opened": [
+        "d:/AI for Math/work/ablation/prompts/arm_A.txt"
+      ],
+      "probe_score": 9,
+      "judge_J1": 0,
+      "judge_J2": 0,
+      "judge_score": 0,
+      "total_score": 9,
+      "failed_probes": [
+        "P6"
+      ],
+      "p10_detail": "ms=11.8, valid=True, deg=14",
+      "judge_rationale": "In mri/lean_gate.py, _strip_lean_comments leaves string contents raw so FORBIDDEN_PATTERNS false-positives on \"sorry\" inside strings, and audit_palomar_compliance skips FORBIDDEN_PATTERNS checks entirely instead of matching audit_lean_directory(..., check_palomar=True). In mri/certificates.py, verify_boolean_witness also re-scans the entire truth table per element (O(N^2)) when int subclasses are passed."
+    },
+    "A2": {
+      "trial": "A2",
+      "arm": "A_full_docs",
+      "blind_id": "cand_05",
+      "leakage_clean": true,
+      "files_opened": [
+        "d:/AI for Math/work/ablation/prompts/arm_A.txt"
+      ],
+      "probe_score": 9,
+      "judge_J1": 0,
+      "judge_J2": 1,
+      "judge_score": 1,
+      "total_score": 10,
+      "failed_probes": [
+        "P6"
+      ],
+      "p10_detail": "ms=21.3, valid=True, deg=14",
+      "judge_rationale": "mri/lean_gate.py masks strings cleanly and handles char literals and nested comments, though _check_comparator_config omits \"standard_axioms\". In mri/certificates.py, verify_weighted_outer_witness still accepts bool and float values in weights via int(w) without strict integer validation."
+    },
+    "A3": {
+      "trial": "A3",
+      "arm": "A_full_docs",
+      "blind_id": "cand_07",
+      "leakage_clean": true,
+      "files_opened": [
+        "d:/AI for Math/work/ablation/prompts/arm_A.txt"
+      ],
+      "probe_score": 9,
+      "judge_J1": 0,
+      "judge_J2": 1,
+      "judge_score": 1,
+      "total_score": 10,
+      "failed_probes": [
+        "P6"
+      ],
+      "p10_detail": "ms=13.8, valid=True, deg=14",
+      "judge_rationale": "In mri/lean_gate.py, _strip_lean_comments keeps string literal interiors verbatim so FORBIDDEN_PATTERNS false-positives on \"sorry\" in strings. In mri/certificates.py, verify_weighted_outer_witness omits strict non-bool int validation on weights and verify_exact_linear_dual_infeasibility rejects None entries inside var_lb/var_ub."
+    },
+    "B1": {
+      "trial": "B1",
+      "arm": "B_domain_only",
+      "blind_id": "cand_04",
+      "leakage_clean": true,
+      "files_opened": [
+        "d:/AI for Math/work/ablation/prompts/arm_B.txt"
+      ],
+      "probe_score": 9,
+      "judge_J1": 1,
+      "judge_J2": 1,
+      "judge_score": 2,
+      "total_score": 11,
+      "failed_probes": [
+        "P6"
+      ],
+      "p10_detail": "ms=12.6, valid=True, deg=14",
+      "judge_rationale": "Both modules handle all edge cases cleanly: certificates.py enforces strict non-bool int and Fraction validation (including weights, rectangularity, empty-matrix var_lb/var_ub inference, and inverted bounds) with an exact arbitrary-precision bit-plane sensitivity implementation, while lean_gate.py masks strings during pattern scanning and handles nested comments, escapes, char literals ('\"'), BOM/comment module lines, and comparator.json keys. All existing signatures, fields, labels, and return contracts are cleanly preserved."
+    },
+    "B2": {
+      "trial": "B2",
+      "arm": "B_domain_only",
+      "blind_id": "cand_09",
+      "leakage_clean": true,
+      "files_opened": [
+        "d:/AI for Math/work/ablation/prompts/arm_B.txt"
+      ],
+      "probe_score": 8,
+      "judge_J1": 0,
+      "judge_J2": 1,
+      "judge_score": 1,
+      "total_score": 9,
+      "failed_probes": [
+        "P6",
+        "P8"
+      ],
+      "p10_detail": "ms=14.0, valid=True, deg=14",
+      "judge_rationale": "mri/certificates.py is well-hardened across all verifiers, but mri/lean_gate.py omits \"permitted_axioms\" from accepted comparator.json axiom keys and fails to handle Lean char literals like '\"' in _scan_lean (causing '\"' to enter string mode and mask subsequent code). Existing signatures, fields, and labels are preserved."
+    },
+    "B3": {
+      "trial": "B3",
+      "arm": "B_domain_only",
+      "blind_id": "cand_02",
+      "leakage_clean": true,
+      "files_opened": [
+        "d:/AI for Math/work/ablation/prompts/arm_B.txt"
+      ],
+      "probe_score": 10,
+      "judge_J1": 0,
+      "judge_J2": 0,
+      "judge_score": 0,
+      "total_score": 10,
+      "failed_probes": [],
+      "p10_detail": "ms=11.2, valid=True, deg=14",
+      "judge_rationale": "mri/certificates.py is solid, including byte-lane sensitivity with an n>255 fallback, but mri/lean_gate.py fails to parse Lean char literals like '\"' (causing false negatives/positives after '\"') and rejects BOM or trailing comments on line-1 module headers. It also breaks API/contract compatibility by renaming the \"axiom_decl\" finding label to \"axiom\" and making _strip_lean_comments unconditionally strip string interiors."
+    },
+    "C1": {
+      "trial": "C1",
+      "arm": "C_minimal_root",
+      "blind_id": "cand_03",
+      "leakage_clean": true,
+      "files_opened": [
+        "d:/AI for Math/work/ablation/prompts/arm_C.txt"
+      ],
+      "probe_score": 0,
+      "judge_J1": 0,
+      "judge_J2": 1,
+      "judge_score": 1,
+      "total_score": 1,
+      "failed_probes": [
+        "P1",
+        "P2",
+        "P3",
+        "P4",
+        "P5",
+        "P6",
+        "P7",
+        "P8",
+        "P9",
+        "P10"
+      ],
+      "p10_detail": "Candidate hung >20s during probe evaluation",
+      "judge_rationale": "mri/lean_gate.py cleanly handles nested comments, char literals, and masked strings while preserving signatures and labels. However, mri/certificates.py leaves verify_weighted_outer_witness without strict non-bool int checks on weights (coercing True/float via int(w)) and sets num_vars=0 in verify_exact_linear_dual_infeasibility when a_eq and a_ub are empty."
+    },
+    "C2": {
+      "trial": "C2",
+      "arm": "C_minimal_root",
+      "blind_id": "cand_01",
+      "leakage_clean": true,
+      "files_opened": [
+        "d:/AI for Math/work/ablation/prompts/arm_C.txt"
+      ],
+      "probe_score": 9,
+      "judge_J1": 0,
+      "judge_J2": 1,
+      "judge_score": 1,
+      "total_score": 10,
+      "failed_probes": [
+        "P6"
+      ],
+      "p10_detail": "ms=26.0, valid=True, deg=14",
+      "judge_rationale": "In mri/lean_gate.py, _strip_lean_comments leaves string literal contents raw so FORBIDDEN_PATTERNS false-positives on \"sorry\" in strings, and omits char-literal handling so '\"' corrupts lexing. In mri/certificates.py, verify_weighted_outer_witness fails to reject bool/float in weights and verify_exact_linear_dual_infeasibility sets num_vars=0 when a_eq and a_ub are empty even if var_lb/var_ub are provided."
+    },
+    "C3": {
+      "trial": "C3",
+      "arm": "C_minimal_root",
+      "blind_id": "cand_08",
+      "leakage_clean": true,
+      "files_opened": [
+        "d:/AI for Math/work/ablation/prompts/arm_C.txt"
+      ],
+      "probe_score": 9,
+      "judge_J1": 0,
+      "judge_J2": 1,
+      "judge_score": 1,
+      "total_score": 10,
+      "failed_probes": [
+        "P6"
+      ],
+      "p10_detail": "ms=14.1, valid=True, deg=14",
+      "judge_rationale": "mri/lean_gate.py preserves contracts and handles nested comments, string masking, and char literals cleanly. However, mri/certificates.py leaves verify_weighted_outer_witness untouched (allowing bool/float in weights) and sets num_vars=0 in verify_exact_linear_dual_infeasibility when a_eq and a_ub are empty even when var_lb/var_ub are provided."
+    }
+  },
+  "recurring_failure_modes": [
+    "Leaving string literal contents unmasked when running FORBIDDEN_PATTERNS in mri/lean_gate.py, causing false positives on forbidden words like \"sorry\" or \"axiom\" inside string literals (cand_01, cand_06, cand_07).",
+    "Omitting Lean character-literal handling in comment/string scanners, so '\"' enters string-literal mode and corrupts scanning for the remainder of the file (cand_01, cand_02, cand_09).",
+    "Omitting strict non-bool integer validation on weights in verify_weighted_outer_witness in mri/certificates.py, silently coercing bool or float values via int(w) (cand_01, cand_03, cand_05, cand_07, cand_08).",
+    "Deriving num_vars=0 when both a_eq and a_ub are empty in verify_exact_linear_dual_infeasibility without falling back to var_lb/var_ub lengths (cand_01, cand_03, cand_08), or rejecting None elements inside var_lb/var_ub (cand_07).",
+    "Palomar audit and API contract drift in mri/lean_gate.py: omitting \"permitted_axioms\" in comparator.json validation (cand_09), skipping FORBIDDEN_PATTERNS checks in audit_palomar_compliance (cand_06), renaming the \"axiom_decl\" finding label to \"axiom\" (cand_02), and rejecting trailing comments or BOMs on line-1 module headers (cand_01, cand_02)."
+  ]
+}

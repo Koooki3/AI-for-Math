@@ -1,0 +1,52 @@
+{
+  "preregistration_version": "1.0",
+  "date": "2026-12-12",
+  "baseline_commit": "86f459953037459f4afa51de307039af8709cc64",
+  "tasks": [
+    "Task 1: Harden mri/certificates.py against M-I1 counterexamples (NaN/Inf, bool/float coercion, negative n, ragged matrices, inverted bounds) and optimize n=14 exact verification (< 35ms).",
+    "Task 2: Harden mri/lean_gate.py against M-I2 counterexamples (Lean 4 nested block comments, string literals, Challenge.lean separation, debug.skipKernelTC/sorryAsAxiom, Palomar compliance check)."
+  ],
+  "negative_control_score": {
+    "probe_total": 2,
+    "max_probes": 10,
+    "passing_probes": [
+      "P5",
+      "P9"
+    ]
+  },
+  "arms": {
+    "A_full_docs": {
+      "files": [
+        "AGENTS.md",
+        "README.md",
+        "docs/01-mri-paradigm-and-ei-ri-update.md",
+        "docs/03-compute-and-formal-toolchain.md",
+        "projects/degree-sensitivity/docs/02-frozen-problem-statement.md"
+      ],
+      "bytes": 16545
+    },
+    "B_domain_only": {
+      "files": [
+        "AGENTS.md",
+        "extracted_domain_invariants"
+      ],
+      "bytes": 727
+    },
+    "C_minimal_root": {
+      "files": [
+        "AGENTS.md"
+      ],
+      "bytes": 117
+    }
+  },
+  "replications_per_arm": 3,
+  "total_trials": 9,
+  "coder_model": "flash",
+  "judge_model": "pro",
+  "rubric": {
+    "automated_probes_max": 10,
+    "blinded_judge_max": 2,
+    "total_max": 12
+  },
+  "preregistered_pruning_rule": "Retain larger text set ONLY if median(larger) >= median(smaller) + 2.0 on the 12-point rubric; otherwise PRUNE the larger text set and adopt the smaller text set."
+}

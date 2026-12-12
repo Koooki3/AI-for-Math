@@ -1,4 +1,4 @@
-"""Project-level EI + RI v0.5.4 governance bridge for Mathematical Research Infrastructure (MRI)."""
+"""Project-level EI + RI v0.5.5 governance bridge for Mathematical Research Infrastructure (MRI)."""
 from __future__ import annotations
 
 import os
@@ -42,20 +42,73 @@ class NoveltyTier(str, Enum):
 
 @dataclass(frozen=True)
 class VerificationProfile:
-    """Orthogonal (E, M, N) verification profile preventing trust-axis conflation."""
+    """Orthogonal (E, M, N) verification profile preventing trust-axis conflation (M-I4 / RI I7)."""
 
     engineering: EngineeringTier
     math_validity: MathValidityTier
     novelty: NoveltyTier
     note: str = ""
+    semantic_bridge_complete: bool = True
 
-    def to_dict(self) -> dict[str, str]:
+    def __post_init__(self) -> None:
+        if type(self.semantic_bridge_complete) is not bool:
+            raise TypeError(
+                f"semantic_bridge_complete must be a strict bool, got {type(self.semantic_bridge_complete).__name__}"
+            )
+        if not self.semantic_bridge_complete and self.math_validity in (
+            MathValidityTier.M3_COMPLETE_PROOF,
+            MathValidityTier.M4_KERNEL_VERIFIED,
+        ):
+            raise ValueError(
+                "Incomplete semantic bridge caps mathematical validity at <= M2_EXACT_CERTIFIED "
+                f"(refused {self.math_validity.value})"
+            )
+
+    def to_dict(self) -> dict[str, Any]:
         return {
             "engineering": self.engineering.value,
             "math_validity": self.math_validity.value,
             "novelty": self.novelty.value,
             "note": self.note,
+            "semantic_bridge_complete": self.semantic_bridge_complete,
         }
+
+    def to_ri_attestation(
+        self,
+        *,
+        subject: str,
+        artifact_sha256: str,
+        verifier_kind: str,
+        independent_verifiers: tuple[str, ...],
+        assumptions_whitelist: tuple[str, ...] = (),
+    ) -> Any:
+        """Convert this profile into a pinned RI v0.5.5 VerificationAttestation."""
+        import_ri()
+        from ri.contracts import (  # type: ignore[import-not-found]
+            EngineeringTier as RIEngineeringTier,
+            NoveltyTier as RINoveltyTier,
+            ValidityTier as RIValidityTier,
+            VerificationAttestation,
+        )
+
+        eng_map = {
+            EngineeringTier.E0_UNVERIFIED: RIEngineeringTier.E0_UNVERIFIED,
+            EngineeringTier.E1_LOGGED: RIEngineeringTier.E1_LOGGED,
+            EngineeringTier.E2_ENV_REPRODUCIBLE: RIEngineeringTier.E2_ENV_REPRODUCIBLE,
+            EngineeringTier.E3_RI_SCORE_REPLAY_VERIFIED: RIEngineeringTier.E3_SCORE_REPLAY_VERIFIED,
+        }
+        return VerificationAttestation(
+            subject=subject,
+            artifact_sha256=artifact_sha256,
+            verifier_kind=verifier_kind,
+            independent_verifiers=independent_verifiers,
+            assumptions_whitelist=assumptions_whitelist,
+            semantic_bridge_complete=self.semantic_bridge_complete,
+            engineering=eng_map[self.engineering],
+            validity=RIValidityTier(self.math_validity.value),
+            novelty=RINoveltyTier(self.novelty.value),
+            note=self.note,
+        )
 
 
 class MathTrustTier(str, Enum):
@@ -67,12 +120,12 @@ class MathTrustTier(str, Enum):
     L3_LEAN4_KERNEL_VERIFIED = "L3_LEAN4_KERNEL_VERIFIED"
 
 
-PINNED_RI_VERSION = "0.5.4.dev0"
-PINNED_RI_COMMIT = "fbb7dacff4a73696b0243026e285b15c5c67d189"
+PINNED_RI_VERSION = "0.5.5.dev0"
+PINNED_RI_COMMIT = "c307de982a3bb9ebd43e609c8e7dc68f9e0122d3"
 
 DEFAULT_RI_CANDIDATES = (
     Path(__file__).resolve().parents[1] / ".ri" / "runtime",
-    Path(r"D:\codex\cache\ri-0.5.4"),
+    Path(r"D:\codex\cache\ri-0.5.5"),
     Path(r"d:\桌面\Research Infrastructure"),
 )
 

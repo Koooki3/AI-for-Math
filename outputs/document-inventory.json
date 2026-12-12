@@ -1,0 +1,250 @@
+{
+  "baseline_commit": "86f459953037459f4afa51de307039af8709cc64",
+  "repo_skills_and_cursor_rules_count": 0,
+  "total_files": 32,
+  "total_bytes": 242699,
+  "files": [
+    {
+      "path": "projects\\degree-sensitivity\\docs\\paper-to-lean-correspondence.md",
+      "bytes": 19898,
+      "lines": 89,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\outputs\\03-tier2-m4-forced-antipode-and-s2-86-report.md",
+      "bytes": 18164,
+      "lines": 152,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\docs\\publication-readiness.md",
+      "bytes": 12963,
+      "lines": 72,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\outputs\\tier9-d8-and-multipair-report.md",
+      "bytes": 11647,
+      "lines": 79,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\outputs\\02-tier1-findings-and-forced-antipode-report.md",
+      "bytes": 11588,
+      "lines": 83,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\outputs\\tier5-clean-pair-and-trackB-report.md",
+      "bytes": 9925,
+      "lines": 67,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\docs\\04-research-state-and-next-actions.md",
+      "bytes": 9443,
+      "lines": 58,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\outputs\\01-tier0-audit-and-evidence-report.md",
+      "bytes": 9393,
+      "lines": 81,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\docs\\03-primary-source-audit-wei26-tao37a.md",
+      "bytes": 9247,
+      "lines": 76,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\outputs\\tier8-d6-m4-and-frontier-report.md",
+      "bytes": 8956,
+      "lines": 57,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\outputs\\tier3-spectral-rigidity-report.md",
+      "bytes": 8659,
+      "lines": 73,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\outputs\\tier12-branchB-sntc-and-orbit41-report.md",
+      "bytes": 8329,
+      "lines": 66,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\outputs\\tier4-selfdual-reduction-report.md",
+      "bytes": 8196,
+      "lines": 60,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\outputs\\tier13-global-w10-and-publication-readiness-report.md",
+      "bytes": 8129,
+      "lines": 50,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\outputs\\tier7-nae-unified-and-d5-exclusion-report.md",
+      "bytes": 8007,
+      "lines": 57,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\outputs\\tier11-subcube-congruence-and-trackA-report.md",
+      "bytes": 7955,
+      "lines": 62,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\docs\\05-competitor-audit-towell26.md",
+      "bytes": 7529,
+      "lines": 52,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\outputs\\tier10-d8-closure-and-trackA-report.md",
+      "bytes": 7102,
+      "lines": 51,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\outputs\\tier6-granular-and-papers-report.md",
+      "bytes": 7005,
+      "lines": 50,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\docs\\05-competitive-audit-arr2026.md",
+      "bytes": 6487,
+      "lines": 45,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "docs\\01-mri-paradigm-and-ei-ri-update.md",
+      "bytes": 6315,
+      "lines": 48,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "docs\\02-research-agenda-and-hypotheses.md",
+      "bytes": 6155,
+      "lines": 52,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "docs\\00-expert-proposal-registry.md",
+      "bytes": 5083,
+      "lines": 54,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\docs\\01-literature-and-novelty-audit.md",
+      "bytes": 4947,
+      "lines": 26,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "docs\\04-research-state-and-next-actions.md",
+      "bytes": 4489,
+      "lines": 37,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\outputs\\01-tier0-audit-errata.md",
+      "bytes": 4310,
+      "lines": 37,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\docs\\02-frozen-problem-statement.md",
+      "bytes": 3893,
+      "lines": 54,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "docs\\03-compute-and-formal-toolchain.md",
+      "bytes": 3637,
+      "lines": 41,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2583,
+      "lines": 30,
+      "classification": "MIXED_DUPLICATE_AND_CANDIDATE",
+      "planned_action": "ABLATE_THEN_PRUNE_DUPLICATES"
+    },
+    {
+      "path": "projects\\degree-sensitivity\\README.md",
+      "bytes": 2334,
+      "lines": 30,
+      "classification": "OTHER",
+      "planned_action": "AUDIT"
+    },
+    {
+      "path": ".ewk.json",
+      "bytes": 214,
+      "lines": 12,
+      "classification": "ENFORCEABLE_PROGRAMMATICALLY",
+      "planned_action": "RETAIN_AND_ENFORCE_IN_EWK_GUARD"
+    },
+    {
+      "path": "AGENTS.md",
+      "bytes": 117,
+      "lines": 1,
+      "classification": "IRREDUCIBLE_JUDGMENT",
+      "planned_action": "RETAIN_MINIMAL_ROOT (117B <= 128B)"
+    }
+  ],
+  "post_pruning": {
+    "selected_ablation_arm": "C_minimal_root",
+    "active_instruction_file": "AGENTS.md",
+    "active_instruction_bytes": 117,
+    "pruned_files": [
+      "docs/01-mri-paradigm-and-ei-ri-update.md",
+      "docs/03-compute-and-formal-toolchain.md",
+      "docs/04-research-state-and-next-actions.md",
+      "projects/degree-sensitivity/docs/04-research-state-and-next-actions.md"
+    ],
+    "compacted_files": [
+      "README.md",
+      "projects/degree-sensitivity/README.md"
+    ],
+    "remaining_baseline_docs_bytes": 215043,
+    "total_md_and_config_files_including_new_reports": 30,
+    "total_bytes_including_new_reports": 231376
+  }
+}
