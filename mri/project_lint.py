@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from mri.lean_gate import audit_lean_directory, audit_palomar_compliance
+from mri.sync_ri import verify_ri_deployment
 
 TEXT_EXTS = frozenset({".py", ".lean", ".tex", ".bib", ".md", ".json", ".sh", ".toml", ".yml", ".yaml"})
 STRAY_INSTRUCTION_FILES = (
@@ -62,13 +63,16 @@ def _tracked_files(repo_root: Path) -> list[Path]:
 
 
 def lint_text_encodings_and_eol(repo_root: Path) -> list[str]:
-    """Reject UTF-16/UTF-32 BOM, NUL bytes, invalid UTF-8 in text files, and CRLF in .sh scripts."""
+    """Reject UTF-8/UTF-16/UTF-32 BOM, NUL bytes, invalid UTF-8 in text files, and CRLF in .sh scripts."""
     findings: list[str] = []
     for path in _tracked_files(repo_root):
         if path.suffix.lower() not in TEXT_EXTS:
             continue
         rel = path.relative_to(repo_root).as_posix()
         raw = path.read_bytes()
+        if raw.startswith(b"\xef\xbb\xbf"):
+            findings.append(f"encoding: UTF-8 BOM detected in {rel}")
+            continue
         if raw.startswith((b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff", b"\xff\xfe", b"\xfe\xff")):
             findings.append(f"encoding: UTF-16/UTF-32 BOM detected in {rel}")
             continue
@@ -180,6 +184,14 @@ def lint_ei_instruction_governance(repo_root: Path) -> list[str]:
     return findings
 
 
+def lint_ri_deployment(repo_root: Path) -> list[str]:
+    """When local `.ri/runtime` is deployed, verify pin consistency and version parity with `mri/governance.py`."""
+    if not (repo_root / ".ri" / "runtime").is_dir():
+        return []
+    res = verify_ri_deployment(repo_root)
+    return list(res["findings"])
+
+
 def run_project_lint(repo_root: Path) -> LintReport:
     """Run all executable project-level MRI correctness & hygiene checks."""
     repo_root = Path(repo_root).resolve()
@@ -188,7 +200,8 @@ def run_project_lint(repo_root: Path) -> LintReport:
     findings.extend(lint_latex_papers(repo_root))
     findings.extend(lint_lean_suites(repo_root))
     findings.extend(lint_ei_instruction_governance(repo_root))
-    return LintReport(ok=(len(findings) == 0), checks_run=4, findings=findings)
+    findings.extend(lint_ri_deployment(repo_root))
+    return LintReport(ok=(len(findings) == 0), checks_run=5, findings=findings)
 
 
 def main() -> int:

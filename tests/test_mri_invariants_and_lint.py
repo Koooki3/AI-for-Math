@@ -35,9 +35,11 @@ from mri.lean_gate import _strip_lean_comments, audit_lean_directory, audit_palo
 from mri.project_lint import (
     lint_bibtex_entries,
     lint_ei_instruction_governance,
+    lint_ri_deployment,
     lint_text_encodings_and_eol,
     run_project_lint,
 )
+from mri.sync_ri import verify_ri_deployment
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -293,12 +295,24 @@ def test_mi4_verification_profile_anti_conflation() -> None:
 
 
 def test_mi5_project_lint_negative_controls_and_repo_pass(tmp_path: Path) -> None:
-    # Negative controls: UTF-16LE BOM, .sh CRLF, @inproceedings journal=, stray CLAUDE.md
+    # Negative controls: UTF-8 BOM, UTF-16LE BOM, .sh CRLF, @inproceedings journal=, stray CLAUDE.md, stale RI pin
+    (tmp_path / "utf8bom.json").write_bytes(b"\xef\xbb\xbf{}")
     (tmp_path / "utf16.json").write_bytes(b"\xff\xfe" + "{}".encode("utf-16-le"))
     (tmp_path / "run.sh").write_bytes(b"#!/bin/sh\r\necho hi\r\n")
     enc_findings = lint_text_encodings_and_eol(tmp_path)
+    assert any("UTF-8 BOM" in f for f in enc_findings)
     assert any("UTF-16" in f for f in enc_findings)
     assert any("CRLF" in f for f in enc_findings)
+
+    # Stale .ri/runtime pin negative control
+    stale_rt = tmp_path / ".ri" / "runtime" / "ri"
+    stale_rt.mkdir(parents=True)
+    (tmp_path / ".ri" / "PINNED_COMMIT.txt").write_bytes((PINNED_RI_COMMIT + "\n").encode("utf-8"))
+    (tmp_path / ".ri" / "runtime" / "PINNED_COMMIT.txt").write_bytes(("0" * 40 + "\n").encode("utf-8"))
+    (stale_rt / "__init__.py").write_text('__version__ = "0.5.4.dev0"\n', encoding="utf-8")
+    ri_findings = lint_ri_deployment(tmp_path)
+    assert any("00000000" in f for f in ri_findings)
+    assert any("0.5.4.dev0" in f for f in ri_findings)
 
     bib = tmp_path / "bad.bib"
     bib.write_text("@inproceedings{foo2025,\n  title={T},\n  journal={BadVenue}\n}\n", encoding="utf-8")
@@ -315,6 +329,8 @@ def test_mi5_project_lint_negative_controls_and_repo_pass(tmp_path: Path) -> Non
     # Positive control on the real repository
     report = run_project_lint(REPO_ROOT)
     assert report.ok is True, report.findings
+    assert report.checks_run == 5
+    assert verify_ri_deployment(REPO_ROOT)["ok"] is True
 
 
 # ---------------------------------------------------------------------------
